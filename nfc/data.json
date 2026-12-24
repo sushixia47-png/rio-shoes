@@ -1,5 +1,5 @@
 {
-  "seq": 77,
+  "seq": 83,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -41,21 +41,21 @@
           "print": {
             "done": true,
             "time": "2026-12-25 01:55:33",
-            "note": ""
+            "note": "手机打印打卡"
           },
           "wash": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-25 01:55:34",
+            "note": "手机清洗烘烤打卡"
           },
           "paint": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-25 01:55:34",
+            "note": "手机喷漆打卡"
           },
           "nfc": {
-            "done": false,
-            "time": "",
+            "done": true,
+            "time": "2026-12-25 01:55:35",
             "note": ""
           },
           "gift": {
@@ -515,6 +515,54 @@
   ],
   "issues": [],
   "events": [
+    {
+      "id": 83,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD007 · 云端实测客户",
+      "action": "闭环环节完成：NFC 安装",
+      "ok": true
+    },
+    {
+      "id": 82,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD007 · 云端实测客户",
+      "action": "保存「喷漆」环节备注",
+      "ok": true
+    },
+    {
+      "id": 81,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD007 · 云端实测客户",
+      "action": "闭环环节完成：喷漆",
+      "ok": true
+    },
+    {
+      "id": 80,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD007 · 云端实测客户",
+      "action": "保存「清洗烘烤」环节备注",
+      "ok": true
+    },
+    {
+      "id": 79,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD007 · 云端实测客户",
+      "action": "闭环环节完成：清洗烘烤",
+      "ok": true
+    },
+    {
+      "id": 78,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD007 · 云端实测客户",
+      "action": "保存「打印」环节备注",
+      "ok": true
+    },
     {
       "id": 77,
       "time": "12-25 01:55",
