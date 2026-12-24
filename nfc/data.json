@@ -1,0 +1,300 @@
+{
+  "seq": 50,
+  "settings": {
+    "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
+    "sim": true,
+    "brand_intro": "DUCHAN 3D · 参数化晶格 3D 打印高定鞋履实验室。",
+    "admin_pw": "duchan-admin",
+    "super_pw": "duchan-super"
+  },
+  "orders": [
+    {
+      "id": 1,
+      "order_no": "DD001",
+      "code": "RIO88",
+      "internal_name": "Rio 首发样鞋（未完工示范）",
+      "public_name": "Rio",
+      "model": "DUCHAN 3D · 曜石晶格高定版",
+      "size": "42码",
+      "color": "曜石黑 / 云白",
+      "feet": "左右一双",
+      "pattern": "曜石蜂窝晶格",
+      "effect_image": "",
+      "accent": "#e5c168",
+      "page_status": "published",
+      "stage": "baked",
+      "bake_checked": true,
+      "batch_id": 1,
+      "slot": "A",
+      "headline": "Rio · 专属高定 3D 晶格鞋",
+      "design_note": "参数化双密度蜂窝中底一体成型，左右双鞋均内置加密 NFC 数字纽扣。",
+      "likes": 18,
+      "modules": [
+        {
+          "type": "story",
+          "title": "匠造保养手记",
+          "body": "日常使用温水轻冲晶格即可焕新，请勿置于 65℃ 以上热源暴晒。"
+        },
+        {
+          "type": "egg",
+          "title": "Rio 专属高定礼遇函",
+          "body": "尊贵的 Rio：凭此 NFC 数字护照，可享终身免费晶格深度超声波清洁与焕新养护。"
+        }
+      ],
+      "loop": {
+        "locked": false,
+        "locked_at": "",
+        "lock_count": 0,
+        "steps": {
+          "print": {
+            "done": true,
+            "time": "2026-12-24 10:00:00",
+            "note": "整盘打印完成，晶格层纹均匀"
+          },
+          "wash": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "paint": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "nfc": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "gift": {
+            "done": false,
+            "time": "",
+            "note": ""
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "order_no": "DD002",
+      "code": "LIN43",
+      "internal_name": "林先生商务定制（制作中示范）",
+      "public_name": "林先生",
+      "model": "DUCHAN 3D · 深海流线晶格版",
+      "size": "43码",
+      "color": "深海蓝",
+      "feet": "左右一双",
+      "pattern": "深海流线纹理",
+      "effect_image": "",
+      "accent": "#2ce5ff",
+      "page_status": "published",
+      "stage": "washed",
+      "bake_checked": false,
+      "batch_id": 1,
+      "slot": "B",
+      "headline": "林先生 · 专属高定 3D 晶格鞋",
+      "design_note": "足弓分区动态支撑晶格，兼顾全天候行政通勤与高回弹脚感。",
+      "likes": 9,
+      "modules": [
+        {
+          "type": "egg",
+          "title": "林先生私享礼遇函",
+          "body": "尊贵的林先生：您的足型三维参数已永久加密封存，下次复购定制享 88 折直通礼遇。"
+        }
+      ],
+      "loop": {
+        "locked": false,
+        "locked_at": "",
+        "lock_count": 0,
+        "steps": {
+          "print": {
+            "done": true,
+            "time": "2026-12-24 10:10:00",
+            "note": "打印下机"
+          },
+          "wash": {
+            "done": true,
+            "time": "2026-12-24 11:20:00",
+            "note": "超声波清洗烘烤完成"
+          },
+          "paint": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "nfc": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "gift": {
+            "done": false,
+            "time": "",
+            "note": ""
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "order_no": "DD003",
+      "code": "KIK37",
+      "internal_name": "Kiki 星耀联名（已闭环锁定示范）",
+      "public_name": "Kiki",
+      "model": "DUCHAN 3D · 星耀极光轻量版",
+      "size": "37码",
+      "color": "星耀银",
+      "feet": "左右一双",
+      "pattern": "星耀极光渐变",
+      "effect_image": "",
+      "accent": "#12d692",
+      "page_status": "published",
+      "stage": "shipped",
+      "bake_checked": true,
+      "batch_id": 1,
+      "slot": "C",
+      "headline": "Kiki · 专属高定 3D 晶格鞋",
+      "design_note": "超轻量化镂空极光晶格纹理，单只克重仅 195g。",
+      "likes": 12,
+      "modules": [
+        {
+          "type": "story",
+          "title": "极光配色灵感",
+          "body": "采用多层珠光星耀银喷涂工艺，随光线角度呈现流动金属光泽。"
+        },
+        {
+          "type": "egg",
+          "title": "Kiki 专属星耀礼遇函",
+          "body": "尊贵的 Kiki：感谢定制 DUCHAN 3D 星耀极光款，凭此护照享专属养护礼遇。"
+        }
+      ],
+      "loop": {
+        "locked": true,
+        "locked_at": "2026-12-24 18:30:00",
+        "lock_count": 1,
+        "steps": {
+          "print": {
+            "done": true,
+            "time": "2026-12-24 09:30:00",
+            "note": "打印完成"
+          },
+          "wash": {
+            "done": true,
+            "time": "2026-12-24 11:00:00",
+            "note": "清洗烘烤完成"
+          },
+          "paint": {
+            "done": true,
+            "time": "2026-12-24 14:20:00",
+            "note": "星耀银喷漆完成"
+          },
+          "nfc": {
+            "done": true,
+            "time": "2026-12-24 16:00:00",
+            "note": "左右两颗纽扣同址写入校验通过"
+          },
+          "gift": {
+            "done": true,
+            "time": "2026-12-24 18:30:00",
+            "note": "礼盒封装完成并闭环锁单"
+          }
+        }
+      }
+    }
+  ],
+  "batches": [
+    {
+      "id": 1,
+      "batch_no": "P001",
+      "machine": "01",
+      "planned": "2026-12-24 14:00",
+      "status": "confirmed",
+      "version": 2,
+      "layout": "",
+      "marks": {
+        "A": [
+          0.167,
+          0.5
+        ],
+        "B": [
+          0.5,
+          0.5
+        ],
+        "C": [
+          0.833,
+          0.5
+        ]
+      }
+    }
+  ],
+  "tags": [
+    {
+      "id": 11,
+      "uid": "SIM8A92F011",
+      "order_id": 1,
+      "btn": 1,
+      "status": "active",
+      "placed": true,
+      "mode": "sim",
+      "time": "12-24 09:40"
+    },
+    {
+      "id": 12,
+      "uid": "SIM8A92F012",
+      "order_id": 1,
+      "btn": 2,
+      "status": "active",
+      "placed": true,
+      "mode": "sim",
+      "time": "12-24 09:42"
+    },
+    {
+      "id": 13,
+      "uid": "SIM9B31C201",
+      "order_id": 2,
+      "btn": 1,
+      "status": "active",
+      "placed": true,
+      "mode": "sim",
+      "time": "12-24 10:15"
+    },
+    {
+      "id": 14,
+      "uid": "SIM9B31C202",
+      "order_id": 2,
+      "btn": 2,
+      "status": "active",
+      "placed": false,
+      "mode": "sim",
+      "time": "12-24 10:16"
+    }
+  ],
+  "issues": [],
+  "events": [
+    {
+      "id": 31,
+      "time": "12-24 18:30",
+      "who": "管理员",
+      "target": "DD003 · Kiki",
+      "action": "礼盒包装完成 → 闭环锁定（第 1 次），专属页转为免密只读客户页",
+      "ok": true
+    },
+    {
+      "id": 32,
+      "time": "12-24 11:20",
+      "who": "管理员",
+      "target": "DD002 · 林先生",
+      "action": "闭环环节完成：清洗烘烤",
+      "ok": true
+    },
+    {
+      "id": 33,
+      "time": "12-24 10:00",
+      "who": "管理员",
+      "target": "DD001 · Rio",
+      "action": "闭环环节完成：打印",
+      "ok": true
+    }
+  ],
+  "unlock_logs": []
+}
