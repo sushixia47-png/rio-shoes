@@ -1,5 +1,5 @@
 {
-  "seq": 88,
+  "seq": 89,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -39,8 +39,8 @@
       "loop": {
         "steps": {
           "print": {
-            "done": false,
-            "time": "",
+            "done": true,
+            "time": "2026-12-25 01:55:59",
             "note": ""
           },
           "wash": {
@@ -576,6 +576,14 @@
   ],
   "issues": [],
   "events": [
+    {
+      "id": 89,
+      "time": "12-25 01:55",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "闭环环节完成：打印",
+      "ok": true
+    },
     {
       "id": 88,
       "time": "12-25 01:55",
