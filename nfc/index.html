@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
+<!-- DUCHAN NFC v5 Animated + Lattice Brand + Mini Pet -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -378,12 +380,268 @@ textarea { resize: vertical; min-height: 70px; }
   .modal-hd, .modal-bd, .modal-ft { padding: 12px 14px; }
   .lr-btn { padding: 5px 9px; font-size: 12px; }
 }
+
+/* ===== v5 Atmosphere, Brand, Micro-Animations & DUCHAN Mini Pet ===== */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(680px 360px at 14% -6%, rgba(229,193,104,0.12), transparent 65%),
+    radial-gradient(560px 320px at 88% 8%, rgba(34,201,140,0.06), transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(229,193,104,0.11) 1px, transparent 0);
+  background-size: auto, auto, 26px 26px;
+}
+
+/* Enhanced Brand Lockup */
+.brand-lockup {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.brand-emblem {
+  width: 36px; height: 36px; flex-shrink: 0; position: relative;
+  border-radius: 11px; overflow: hidden;
+  background: linear-gradient(145deg, #1b2030, #0d1018);
+  border: 1px solid rgba(229,193,104,0.48);
+  box-shadow: 0 4px 16px rgba(229,193,104,0.18), inset 0 1px 0 rgba(255,255,255,0.12);
+  display: grid; place-items: center;
+}
+.brand-emblem::after {
+  content: ""; position: absolute; inset: -40%;
+  background: linear-gradient(115deg, transparent 35%, rgba(245,220,147,0.32) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: brandShimmer 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.brand-emblem svg { width: 26px; height: 26px; display: block; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-main-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.brand-name {
+  font-size: 16px; font-weight: 900; letter-spacing: .8px; line-height: 1.15;
+  background: linear-gradient(135deg, #fff5d6 0%, #e5c168 62%, #c9993a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  white-space: nowrap;
+}
+.brand-rule {
+  width: 1px; height: 12px; background: linear-gradient(180deg, transparent, rgba(229,193,104,0.6), transparent);
+  flex-shrink: 0;
+}
+.brand-sub-pill {
+  font-size: 11px; font-weight: 600; color: var(--gold2);
+  background: rgba(229,193,104,0.11); border: 1px solid rgba(229,193,104,0.28);
+  padding: 1.5px 7px; border-radius: 999px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px;
+}
+
+@keyframes brandShimmer {
+  0%, 72%, 100% { transform: translateX(-120%); }
+  88% { transform: translateX(120%); }
+}
+
+/* Breathing Sync Pill */
+#syncPill.ok {
+  position: relative;
+  box-shadow: 0 0 14px rgba(34,201,140,0.16);
+}
+#syncPill.ok::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #3ff2b2; box-shadow: 0 0 8px #3ff2b2;
+  animation: syncPulse 2.2s ease-in-out infinite;
+  display: inline-block; margin-right: 2px;
+}
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+/* Order Card Stagger & Hover Glow */
+.wrap, .wrap-sm { padding-bottom: 92px; }
+.ocard {
+  position: relative; overflow: hidden;
+  animation: cardIn .34s cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(min(var(--idx, 0), 8) * 38ms);
+  transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .2s, box-shadow .2s;
+}
+.ocard::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229,193,104,0.35), transparent);
+  opacity: 0; transition: opacity .22s;
+}
+.ocard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(229,193,104,0.48);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.38), 0 0 0 1px rgba(229,193,104,0.12);
+}
+.ocard:hover::before { opacity: 1; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Smooth Modal & Media Transitions */
+.modal-mask { animation: maskIn .18s ease-out both; }
+.modal-box { animation: modalIn .22s cubic-bezier(.22,1,.36,1) both; }
+@keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.media-stage img.swap-in {
+  animation: mediaSwap .26s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes mediaSwap {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 5-Step Progress Glow & Check Pop */
+.step-item { transition: border-color .22s, background .22s, transform .18s; }
+.step-item.next {
+  box-shadow: 0 0 0 1px rgba(229,193,104,0.22), 0 6px 20px rgba(229,193,104,0.09);
+  animation: nextStepGlow 2.8s ease-in-out infinite;
+}
+.step-item.done .step-num { animation: checkPop .28s cubic-bezier(.22,1,.36,1); }
+@keyframes nextStepGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(229,193,104,0.2), 0 4px 16px rgba(229,193,104,0.07); }
+  50% { box-shadow: 0 0 0 1px rgba(229,193,104,0.45), 0 6px 22px rgba(229,193,104,0.16); }
+}
+@keyframes checkPop {
+  0% { transform: scale(0.7); }
+  70% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.locked-box {
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 26px rgba(34,201,140,0.12);
+}
+.locked-box::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(245,220,147,0.16) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: brandShimmer 4.8s ease-in-out infinite;
+}
+
+/* Celebration Sparkles */
+.sparkle-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden;
+}
+.sparkle-dot {
+  position: absolute; left: 50%; top: 44%;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold2);
+  box-shadow: 0 0 10px var(--gold);
+  animation: sparkleFly 1.15s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes sparkleFly {
+  0% { opacity: 1; transform: translate(-50%,-50%) scale(0.4); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(180deg); }
+}
+
+/* ===== DUCHAN Mini Lattice Assistant / Pet ===== */
+.duchan-pet {
+  position: fixed; right: 16px; bottom: 16px; z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.duchan-pet.modal-behind { opacity: 0; pointer-events: none !important; transform: scale(0.85); }
+.pet-bubble {
+  max-width: 248px;
+  background: rgba(18,22,33,0.95);
+  border: 1px solid rgba(229,193,104,0.48);
+  color: #f6e7bd;
+  font-size: 12.5px; font-weight: 600; line-height: 1.45;
+  padding: 8px 12px; border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.48);
+  opacity: 0; transform: translateY(8px) scale(0.95);
+  transition: opacity .22s, transform .22s;
+  pointer-events: none;
+}
+.pet-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+.pet-body-wrap {
+  position: relative; pointer-events: auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.pet-avatar-btn {
+  width: 58px; height: 58px; border-radius: 50%; padding: 0;
+  background: radial-gradient(circle at 35% 28%, #262c3e, #0f121a 72%);
+  border: 1.5px solid rgba(229,193,104,0.58);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.5), 0 0 18px rgba(229,193,104,0.22);
+  display: grid; place-items: center;
+  animation: petFloat 3.4s ease-in-out infinite;
+  transition: transform .16s, box-shadow .2s;
+}
+.pet-avatar-btn:hover { box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 0 24px rgba(229,193,104,0.38); }
+.pet-avatar-btn:active { transform: scale(0.92); }
+.pet-avatar-btn svg { width: 46px; height: 46px; display: block; }
+.pet-min-btn {
+  position: absolute; top: -4px; right: -4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #171b27; color: var(--gold2);
+  border: 1px solid rgba(229,193,104,0.45);
+  font-size: 12px; font-weight: 800; line-height: 1;
+  display: grid; place-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+.pet-min-btn:hover { background: var(--gold); color: #14120d; }
+
+/* Minimized gold badge */
+.duchan-pet.minimized .pet-avatar-btn {
+  width: 38px; height: 38px;
+  background: linear-gradient(145deg, #252015, #12151f);
+  border-color: rgba(229,193,104,0.65);
+  animation: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 12px rgba(229,193,104,0.2);
+}
+.duchan-pet.minimized .pet-avatar-btn svg { width: 22px; height: 22px; }
+.duchan-pet.minimized .pet-min-btn { display: none; }
+
+/* Pet moods & eye blink */
+.duchan-pet.happy .pet-avatar-btn { animation: petBounce .55s cubic-bezier(.22,1,.36,1); }
+.duchan-pet.celebrate .pet-avatar-btn { animation: petCelebrate .8s cubic-bezier(.22,1,.36,1); }
+.pet-eyes { transform-origin: 28px 28px; animation: petBlink 4.6s ease-in-out infinite; }
+.pet-halo { transform-origin: 28px 10px; animation: haloPulse 2.6s ease-in-out infinite; }
+@keyframes petFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes petBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-11px) scale(1.07); }
+  65% { transform: translateY(-2px) scale(0.97); }
+}
+@keyframes petCelebrate {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: translateY(-14px) scale(1.12) rotate(-8deg); }
+  60% { transform: translateY(-8px) scale(1.1) rotate(8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes petBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.35; }
+}
+
+@media (max-width: 600px) {
+  .brand-emblem { width: 32px; height: 32px; border-radius: 9px; }
+  .brand-emblem svg { width: 22px; height: 22px; }
+  .brand-name { font-size: 14.5px; }
+  .brand-sub-pill { font-size: 10.5px; max-width: 126px; padding: 1px 6px; }
+  .duchan-pet { right: 10px; bottom: 12px; }
+  .pet-avatar-btn { width: 46px; height: 46px; }
+  .pet-avatar-btn svg { width: 36px; height: 36px; }
+  .pet-bubble { max-width: 210px; font-size: 12px; }
+}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="modalRoot"></div>
 <div id="toast"></div>
+<div id="petRoot"></div>
 
 <script>
 (() => {
@@ -449,6 +707,128 @@ textarea { resize: vertical; min-height: 70px; }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.className = ''; }, isErr ? 3600 : 2400);
   }
+
+  // ===== v5 Brand Lockup, Celebration & DUCHAN Mini Lattice Pet =====
+  const PET_MIN_KEY = 'duchan_pet_min_v1';
+  const PET_STATE = { timer: null, moodTimer: null, tipIdx: 0 };
+
+  function renderBrandLockup(subText) {
+    return '<div class="brand-lockup">' +
+      '<div class="brand-emblem" aria-hidden="true">' +
+        '<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" stroke="#e5c168" stroke-width="1.8" fill="rgba(229,193,104,0.08)"/>' +
+          '<polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" stroke="rgba(245,220,147,0.45)" stroke-width="1" stroke-dasharray="2 2"/>' +
+          '<path d="M13.5 12.5H18.5C21.6 12.5 23.6 14.6 23.6 18C23.6 21.4 21.6 23.5 18.5 23.5H13.5V12.5ZM16.3 15V21H18.4C20 21 20.8 19.9 20.8 18C20.8 16.1 20 15 18.4 15H16.3Z" fill="#f5dc93"/>' +
+          '<circle cx="18" cy="3" r="1.6" fill="#f5dc93"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="brand-text">' +
+        '<div class="brand-main-row">' +
+          '<span class="brand-name">DUCHAN 3D</span>' +
+          '<span class="brand-rule"></span>' +
+          '<span class="brand-sub-pill">' + esc(subText || '3D 定制鞋履 · NFC 闭环') + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function triggerCelebrate() {
+    const layer = document.createElement('div');
+    layer.className = 'sparkle-layer';
+    const colors = ['#f5dc93', '#e5c168', '#5ef0b9', '#fff4d2', '#d4a648'];
+    for (let i = 0; i < 22; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'sparkle-dot';
+      const angle = (Math.PI * 2 * i) / 22 + (Math.random() * 0.25);
+      const dist = 70 + Math.random() * 145;
+      dot.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+      dot.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 20) + 'px');
+      dot.style.background = colors[i % colors.length];
+      dot.style.width = (6 + (i % 3) * 2) + 'px';
+      dot.style.height = dot.style.width;
+      layer.appendChild(dot);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 1250);
+  }
+
+  function isPureCustomerMode() {
+    return !!document.getElementById('clCustomerOnly');
+  }
+
+  function isPetMinimized() {
+    if (isPureCustomerMode()) {
+      return sessGet('duchan_cust_pet_open') !== '1';
+    }
+    return safeGet(PET_MIN_KEY) === '1';
+  }
+
+  function petSvgFull() {
+    return '<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g class="pet-halo">' +
+        '<path d="M21 11C24.8 7.6 31.2 7.6 35 11" stroke="#f5dc93" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M24 14.5C26.2 12.6 29.8 12.6 32 14.5" stroke="#e5c168" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</g>' +
+      '<rect x="11" y="17" width="34" height="29" rx="13" fill="url(#petGrad)" stroke="#e5c168" stroke-width="1.6"/>' +
+      '<path d="M16 39L22 35L28 39L34 35L40 39" stroke="rgba(229,193,104,0.28)" stroke-width="1.1" stroke-linecap="round"/>' +
+      '<rect x="16.5" y="22.5" width="23" height="12.5" rx="6.25" fill="#090b10" stroke="rgba(229,193,104,0.35)" stroke-width="1"/>' +
+      '<g class="pet-eyes">' +
+        '<circle cx="23.2" cy="28.8" r="2.5" fill="#f5dc93"/>' +
+        '<circle cx="32.8" cy="28.8" r="2.5" fill="#f5dc93"/>' +
+        '<circle cx="24" cy="28" r="0.8" fill="#ffffff"/>' +
+        '<circle cx="33.6" cy="28" r="0.8" fill="#ffffff"/>' +
+      '</g>' +
+      '<defs><linearGradient id="petGrad" x1="11" y1="17" x2="45" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#262d40"/><stop offset="1" stop-color="#111520"/></linearGradient></defs>' +
+    '</svg>';
+  }
+
+  function petSvgMini() {
+    return '<svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<polygon points="14,2.5 24,8.2 24,19.8 14,25.5 4,19.8 4,8.2" stroke="#f5dc93" stroke-width="1.7" fill="rgba(229,193,104,0.14)"/>' +
+      '<circle cx="11.2" cy="14" r="1.5" fill="#f5dc93"/>' +
+      '<circle cx="16.8" cy="14" r="1.5" fill="#f5dc93"/>' +
+    '</svg>';
+  }
+
+  function renderPet() {
+    const root = document.getElementById('petRoot');
+    if (!root) return;
+    const min = isPetMinimized();
+    const modalOpen = Boolean(document.getElementById('modalMask'));
+    root.innerHTML =
+      '<div class="duchan-pet' + (min ? ' minimized' : '') + (modalOpen ? ' modal-behind' : '') + '" id="duchanPet">' +
+        '<div class="pet-bubble" id="petBubble"></div>' +
+        '<div class="pet-body-wrap">' +
+          '<button type="button" class="pet-avatar-btn" id="petAvatarBtn" data-act="petTap" aria-label="DUCHAN Mini 助手" title="' + (min ? '展开 DUCHAN 小助手' : '点我互动') + '">' +
+            (min ? petSvgMini() : petSvgFull()) +
+          '</button>' +
+          '<button type="button" class="pet-min-btn" id="petMinBtn" data-act="petMinimize" title="收起小助手">−</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function syncPetModalState() {
+    const el = document.getElementById('duchanPet');
+    if (!el) return;
+    const modalOpen = Boolean(document.getElementById('modalMask'));
+    el.classList.toggle('modal-behind', modalOpen);
+  }
+
+  function petSay(msg, mood = 'happy') {
+    const pet = document.getElementById('duchanPet');
+    const bub = document.getElementById('petBubble');
+    if (!pet || !bub) return;
+    bub.textContent = msg;
+    bub.classList.add('show');
+    pet.classList.remove('happy', 'celebrate');
+    void pet.offsetWidth;
+    if (mood) pet.classList.add(mood);
+    clearTimeout(PET_STATE.timer);
+    clearTimeout(PET_STATE.moodTimer);
+    PET_STATE.moodTimer = setTimeout(() => pet.classList.remove('happy', 'celebrate'), 900);
+    PET_STATE.timer = setTimeout(() => bub.classList.remove('show'), 3600);
+  }
+
   async function copyText(txt) {
     try {
       await navigator.clipboard.writeText(txt);
@@ -874,7 +1254,7 @@ textarea { resize: vertical; min-height: 70px; }
         '</div>' +
         '<div class="media-stage">' +
           (showEffSrc
-            ? '<img src="' + esc(showEffSrc) + '" alt="鞋子效果图" />' +
+            ? '<img class="swap-in" src="' + esc(showEffSrc) + '" alt="鞋子效果图" />' +
               (effFallback ? '<div class="media-hint">未单独上传' + (st.eff === 'right' ? '右脚' : '左脚') + '，当前展示另一脚参考</div>' : '')
             : '<div class="media-empty">暂未上传效果图</div>') +
         '</div>' +
@@ -892,7 +1272,7 @@ textarea { resize: vertical; min-height: 70px; }
         (o.pattern ? '<div style="font-size:13px;color:var(--muted);margin-bottom:9px">图案名称：<b style="color:var(--text)">' + esc(o.pattern) + '</b></div>' : '') +
         '<div class="media-stage">' +
           (showPatSrc
-            ? '<img src="' + esc(showPatSrc) + '" alt="专属图案" />' +
+            ? '<img class="swap-in" src="' + esc(showPatSrc) + '" alt="专属图案" />' +
               (patFallback ? '<div class="media-hint">未单独上传' + (st.pat === 'right' ? '右脚' : '左脚') + '图案，当前展示另一脚参考</div>' : '')
             : '<div class="media-empty">' + (o.pattern ? ('专属图案：' + esc(o.pattern)) : '暂未上传图案图片') + '</div>') +
         '</div>' +
@@ -983,7 +1363,7 @@ textarea { resize: vertical; min-height: 70px; }
     document.title = 'DUCHAN 3D · 总后台登录';
     return '<div class="gate-wrap">' +
       '<form class="gate-card" id="adminLoginForm">' +
-        '<div class="brand"><div class="brand-dot">D</div><span>DUCHAN 3D · NFC 极简总后台</span></div>' +
+        renderBrandLockup('NFC 极简总后台') +
         '<div class="gate-title">管理员登录</div>' +
         '<div class="gate-sub">请输入普通管理员密码进入订单与工序管理</div>' +
         '<div class="fitem" style="margin-bottom:14px">' +
@@ -1011,13 +1391,13 @@ textarea { resize: vertical; min-height: 70px; }
       return true;
     });
 
-    const cards = list.length ? list.map(o => {
+    const cards = list.length ? list.map((o, idx) => {
       ensureOrderShape(o);
       const url = getOrderUrl(o.code);
       const done = countDoneSteps(o);
       const locked = !!o.loop.locked;
       const bars = STEPS.map(s => '<div class="mini-step ' + (o.loop.steps[s.key]?.done ? ('done' + (locked ? ' locked' : '')) : '') + '"></div>').join('');
-      return '<div class="ocard">' +
+      return '<div class="ocard" style="--idx:' + idx + '">' +
         '<div class="ocard-head" style="cursor:pointer" data-act="openDetail" data-code="' + esc(o.code) + '">' +
           '<div>' +
             '<div class="ocard-title">' + esc(o.public_name || '未命名客户') + (o.internal_name ? ' <span style="font-size:12px;font-weight:500;color:var(--muted)">(' + esc(o.internal_name) + ')</span>' : '') + '</div>' +
@@ -1046,7 +1426,7 @@ textarea { resize: vertical; min-height: 70px; }
 
     return '<div class="topbar">' +
       '<div class="topbar-inner">' +
-        '<div class="brand"><div class="brand-dot">D</div><span>DUCHAN 3D · NFC</span></div>' +
+        renderBrandLockup('3D 定制鞋履 · NFC 闭环') +
         '<div class="top-actions">' +
           syncPillHtml() +
           '<button type="button" class="btn sm" data-act="refreshCloud" title="从云端刷新">🔄</button>' +
@@ -1101,7 +1481,7 @@ textarea { resize: vertical; min-height: 70px; }
       document.title = '工序核验登录 · DUCHAN 3D';
       return '<div class="gate-wrap" id="clShoeLogin">' +
         '<form class="gate-card" id="shoeLoginForm" data-code="' + esc(o.code) + '">' +
-          '<div class="brand"><div class="brand-dot">D</div><span>DUCHAN 3D · 单鞋工序页</span></div>' +
+          renderBrandLockup('单鞋工序核验') +
           '<div class="gate-title">该鞋款尚未闭环完工</div>' +
           '<div class="gate-sub">订单 <b>' + esc(o.order_no || o.code) + '</b> · ' + esc(o.public_name || '') + '，请输入管理员密码进入 5 步打勾</div>' +
           '<div class="fitem" style="margin-bottom:14px">' +
@@ -1117,7 +1497,7 @@ textarea { resize: vertical; min-height: 70px; }
     document.title = (o.order_no || o.code) + ' · 工序打勾';
     return '<div class="topbar">' +
       '<div class="topbar-inner">' +
-        '<div class="brand"><div class="brand-dot">D</div><span>' + esc(o.order_no || o.code) + ' · ' + esc(o.public_name || '') + '</span></div>' +
+        renderBrandLockup((o.order_no || o.code) + ' · ' + (o.public_name || '工序闭环')) +
         '<div class="top-actions">' +
           syncPillHtml() +
           '<button type="button" class="btn sm" data-act="refreshCloud">🔄</button>' +
@@ -1143,6 +1523,7 @@ textarea { resize: vertical; min-height: 70px; }
       const authed = sessGet(SESS_ADMIN) === '1';
       app.innerHTML = authed ? renderAdminMain() : renderAdminLogin();
     }
+    renderPet();
     if (UI.detailCode) {
       const o = findOrder(UI.detailCode);
       if (o) openDetailModal(o.code, true);
@@ -1154,10 +1535,12 @@ textarea { resize: vertical; min-height: 70px; }
   function showModal(html, small = false) {
     document.getElementById('modalRoot').innerHTML =
       '<div class="modal-mask" id="modalMask"><div class="modal-box ' + (small ? 'sm' : '') + '">' + html + '</div></div>';
+    syncPetModalState();
   }
   function closeModal() {
     UI.detailCode = null;
     document.getElementById('modalRoot').innerHTML = '';
+    syncPetModalState();
   }
 
   function openDetailModal(code, keepState = false) {
@@ -1343,7 +1726,12 @@ textarea { resize: vertical; min-height: 70px; }
     o.updated_at = Date.now();
     render();
     const res = await ghPushNow();
-    if (res.ok) toast('✅ 已完成「' + STEPS.find(s => s.key === stepKey).name + '」并同步云端');
+    if (res.ok) {
+      const sObj = STEPS.find(s => s.key === stepKey);
+      const remain = 5 - countDoneSteps(o);
+      toast('✅ 已完成「' + sObj.name + '」并同步云端');
+      petSay('第 ' + sObj.num + ' 步「' + sObj.name + '」完成！离封箱还差 ' + remain + ' 步 ✨', 'happy');
+    }
     else if (res.noToken) toast('已保存到本机（未填 Token，仅本机可见）');
     else toast('已保存本机，但云端同步失败：' + res.err, true);
   }
@@ -1416,7 +1804,39 @@ textarea { resize: vertical; min-height: 70px; }
       else closeModal();
       return;
     }
-    if (act === 'copyUrl') { copyText(actEl.dataset.url); return; }
+    if (act === 'copyUrl') { copyText(actEl.dataset.url); petSay('📋 专属链接已复制，可直接写入两颗 NFC 纽扣', 'happy'); return; }
+    if (act === 'petMinimize') {
+      if (isPureCustomerMode()) sessDel('duchan_cust_pet_open');
+      else safeSet(PET_MIN_KEY, '1');
+      renderPet();
+      return;
+    }
+    if (act === 'petTap') {
+      if (isPetMinimized()) {
+        if (isPureCustomerMode()) sessSet('duchan_cust_pet_open', '1');
+        else safeDel(PET_MIN_KEY);
+        renderPet();
+      }
+      if (isPureCustomerMode()) {
+        const custTips = [
+          '✦ 欢迎开启 DUCHAN 3D 专属数字护照，点击上方可切换左右脚视角',
+          '👟 您可在卡片中自由切换左脚 / 右脚效果图与专属图案',
+          '🎁 别忘了轻触下方「专属高定彩蛋」查看礼遇文案'
+        ];
+        petSay(custTips[PET_STATE.tipIdx++ % custTips.length], 'happy');
+      } else {
+        const all = DB.orders || [];
+        const active = all.filter(x => !x.loop?.locked).length;
+        const locked = all.filter(x => !!x.loop?.locked).length;
+        const adminTips = [
+          '✦ 当前进行中 ' + active + ' 单 · 已闭环 ' + locked + ' 单，点卡片即可推进 5 步工序',
+          '💡 两颗 NFC 纽扣写入同一个专属网址，封箱锁单后客户免密直达',
+          '☁️ 右上角齿轮可管理密码与 GitHub 云端同步 Token'
+        ];
+        petSay(adminTips[PET_STATE.tipIdx++ % adminTips.length], 'happy');
+      }
+      return;
+    }
     if (act === 'openDetail') { openDetailModal(actEl.dataset.code); return; }
     if (act === 'openNewOrder') { openOrderEditor(null); return; }
     if (act === 'openEditOrder') { openOrderEditor(actEl.dataset.code); return; }
@@ -1424,8 +1844,9 @@ textarea { resize: vertical; min-height: 70px; }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
     if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
     if (act === 'refreshCloud') {
-      await ghPull({ force: true, notify: true });
+      const r = await ghPull({ force: true, notify: true });
       render();
+      if (r && r.ok) petSay('☁️ 云端数据已同步到最新', 'happy');
       return;
     }
     if (act === 'retryPush') {
@@ -1459,7 +1880,11 @@ textarea { resize: vertical; min-height: 70px; }
         closeModal();
         render();
       }
-      if (res.ok) toast('🔒 已闭环锁单并同步云端！客户碰 NFC 将免密只读');
+      if (res.ok) {
+        triggerCelebrate();
+        toast('🔒 已闭环锁单并同步云端！客户碰 NFC 将免密只读');
+        petSay('🎉 已闭环锁单！客户碰 NFC 即可免密开启专属护照', 'celebrate');
+      }
       else if (res.noToken) toast('🔒 已在本机闭环锁单（未填 Token，请填 Token 后同步云端）');
       else toast('已在本机锁单，但云端同步失败：' + res.err, true);
       return;
@@ -1605,7 +2030,10 @@ textarea { resize: vertical; min-height: 70px; }
       const res = await ghPushNow();
       openDetailModal(o.code);
       render();
-      if (res.ok) toast('✅ 订单已保存并同步云端！');
+      if (res.ok) {
+        toast('✅ 订单已保存并同步云端！');
+        petSay('✨ 订单「' + o.public_name + '」已保存并同步云端！', 'happy');
+      }
       else if (res.noToken) toast('✅ 已保存在本机（未填 Token，刷新不丢，填 Token 后自动上传）');
       else toast('订单已存本机，但云端同步失败：' + res.err, true);
       return;
