@@ -681,18 +681,18 @@ textarea { resize: vertical; min-height: 70px; }
       GH_STATE.status = 'syncing';
       updateSyncUI();
       let parsed = null, lastErr = '';
-      if (tok) {
-        try {
-          const url = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.path + '?ref=' + encodeURIComponent(cfg.branch) + '&_t=' + Date.now();
-          const r = await fetch(url, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
-          if (r.ok) {
-            const j = await r.json();
-            if (j && j.content) { parsed = JSON.parse(b64DecodeUtf8(j.content)); GH_STATE.sha = j.sha || ''; }
-          } else {
-            lastErr = 'HTTP ' + r.status;
-          }
-        } catch (e) { lastErr = e.message || '网络异常'; }
-      }
+      try {
+        const url = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.path + '?ref=' + encodeURIComponent(cfg.branch) + '&_t=' + Date.now();
+        const hdrs = { Accept: 'application/vnd.github+json' };
+        if (tok) hdrs.Authorization = 'Bearer ' + tok;
+        const r = await fetch(url, { headers: hdrs, cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.content) { parsed = JSON.parse(b64DecodeUtf8(j.content)); GH_STATE.sha = j.sha || ''; }
+        } else {
+          lastErr = 'HTTP ' + r.status;
+        }
+      } catch (e) { lastErr = e.message || '网络异常'; }
       if (!parsed) {
         const urls = [
           'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + cfg.branch + '/' + cfg.path + '?_t=' + Date.now(),
