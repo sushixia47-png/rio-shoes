@@ -1,5 +1,5 @@
 {
-  "seq": 50,
+  "seq": 55,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -8,6 +8,72 @@
     "super_pw": "duchan-super"
   },
   "orders": [
+    {
+      "id": 51,
+      "order_no": "DD004",
+      "code": "DCBNX",
+      "public_name": "未配Token不丢单测试",
+      "internal_name": "未配Token不丢单测试",
+      "model": "DUCHAN 3D · 本机防丢测试款",
+      "size": "40码",
+      "color": "曜石黑",
+      "accent": "#e5c168",
+      "page_status": "published",
+      "stage": "created",
+      "bake_checked": false,
+      "batch_id": null,
+      "slot": "",
+      "headline": "未配Token不丢单测试 · 专属高定 3D 晶格鞋",
+      "design_note": "参数化双密度晶格一体成型，左右鞋内置独立 NFC 数字纽扣。",
+      "likes": 1,
+      "modules": [
+        {
+          "type": "egg",
+          "title": "未配Token不丢单测试 专属礼遇函",
+          "body": "尊贵的藏家：凭此 NFC 数字护照可享终身免费晶格深度清洁养护。"
+        }
+      ],
+      "feet": "左右一双",
+      "pattern": "",
+      "effect_image": "",
+      "effect_left": "",
+      "effect_right": "",
+      "pattern_left": "",
+      "pattern_right": "",
+      "updated_at": 1798136963689,
+      "loop": {
+        "steps": {
+          "print": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "wash": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "paint": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "nfc": {
+            "done": false,
+            "time": "",
+            "note": ""
+          },
+          "gift": {
+            "done": false,
+            "time": "",
+            "note": ""
+          }
+        },
+        "locked": false,
+        "locked_at": "",
+        "lock_count": 0
+      }
+    },
     {
       "id": 1,
       "order_no": "DD001",
@@ -225,7 +291,7 @@
       "planned": "2026-12-24 14:00",
       "status": "confirmed",
       "version": 2,
-      "layout": "",
+      "layout": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20660%20320%22%3E%0A%20%20%20%20%3Crect%20width%3D%22660%22%20height%3D%22320%22%20fill%3D%22%2309132b%22%2F%3E%3Cg%20stroke%3D%22%231b2e59%22%20stroke-width%3D%221%22%3E%0A%20%20%20%20%3Cline%20x1%3D%22220%22%20y1%3D%220%22%20x2%3D%22220%22%20y2%3D%22320%22%2F%3E%3Cline%20x1%3D%22440%22%20y1%3D%220%22%20x2%3D%22440%22%20y2%3D%22320%22%2F%3E%3Cline%20x1%3D%220%22%20y1%3D%22160%22%20x2%3D%22660%22%20y2%3D%22160%22%2F%3E%3C%2Fg%3E%0A%20%20%20%20%3Crect%20x%3D%2214%22%20y%3D%2214%22%20width%3D%22632%22%20height%3D%22292%22%20rx%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%232ce5ff%22%20stroke-dasharray%3D%226%206%22%20opacity%3D%22.45%22%2F%3E%0A%20%20%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23e5c168%22%20stroke-width%3D%222.2%22%3E%0A%20%20%20%20%20%20%3Crect%20x%3D%2246%22%20y%3D%2256%22%20width%3D%22128%22%20height%3D%22208%22%20rx%3D%2234%22%20opacity%3D%22.8%22%2F%3E%3Crect%20x%3D%22266%22%20y%3D%2256%22%20width%3D%22128%22%20height%3D%22208%22%20rx%3D%2234%22%20stroke%3D%22%232ce5ff%22%20opacity%3D%22.8%22%2F%3E%3Crect%20x%3D%22486%22%20y%3D%2256%22%20width%3D%22128%22%20height%3D%22208%22%20rx%3D%2234%22%20stroke%3D%22%2312d692%22%20opacity%3D%22.8%22%2F%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3Ctext%20x%3D%22110%22%20y%3D%22290%22%20fill%3D%22%238fa3cc%22%20font-size%3D%2213%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E5%B7%A6%E8%88%B1%20%C2%B7%20%E6%99%B6%E6%A0%BC%E9%9E%8B%E5%AF%B9%20%231%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22330%22%20y%3D%22290%22%20fill%3D%22%238fa3cc%22%20font-size%3D%2213%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E4%B8%AD%E8%88%B1%20%C2%B7%20%E6%99%B6%E6%A0%BC%E9%9E%8B%E5%AF%B9%20%232%3C%2Ftext%3E%0A%20%20%20%20%3Ctext%20x%3D%22550%22%20y%3D%22290%22%20fill%3D%22%238fa3cc%22%20font-size%3D%2213%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%E5%8F%B3%E8%88%B1%20%C2%B7%20%E6%99%B6%E6%A0%BC%E9%9E%8B%E5%AF%B9%20%233%3C%2Ftext%3E%3C%2Fsvg%3E",
       "marks": {
         "A": [
           0.167,
@@ -308,6 +374,14 @@
       "who": "管理员",
       "target": "DD001 · Rio",
       "action": "闭环环节完成：打印",
+      "ok": true
+    },
+    {
+      "id": 52,
+      "time": "12-25 02:29",
+      "who": "管理员",
+      "target": "DD004 · 未配Token不丢单测试",
+      "action": "新建高定订单并发布护照，生成专属网址 https://sushixia47-png.github.io/rio-shoes/nfc/?DCBNX",
       "ok": true
     }
   ],
