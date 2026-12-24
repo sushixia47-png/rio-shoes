@@ -1,5 +1,5 @@
 {
-  "seq": 94,
+  "seq": 98,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -54,19 +54,19 @@
             "note": "手机喷漆打卡"
           },
           "nfc": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-25 01:56:00",
+            "note": "手机NFC安装打卡"
           },
           "gift": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-25 01:56:01",
+            "note": "手机礼盒包装锁单"
           }
         },
-        "locked": false,
-        "locked_at": "",
-        "lock_count": 0
+        "locked": true,
+        "locked_at": "2026-12-25 01:56:01",
+        "lock_count": 1
       }
     },
     {
@@ -576,6 +576,38 @@
   ],
   "issues": [],
   "events": [
+    {
+      "id": 98,
+      "time": "12-25 01:56",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "礼盒包装完成 → 闭环锁定（第 1 次），专属页转为免密只读客户页",
+      "ok": true
+    },
+    {
+      "id": 97,
+      "time": "12-25 01:56",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "闭环环节完成：礼盒包装",
+      "ok": true
+    },
+    {
+      "id": 96,
+      "time": "12-25 01:56",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "保存「NFC 安装」环节备注",
+      "ok": true
+    },
+    {
+      "id": 95,
+      "time": "12-25 01:56",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "闭环环节完成：NFC 安装",
+      "ok": true
+    },
     {
       "id": 94,
       "time": "12-25 01:56",
