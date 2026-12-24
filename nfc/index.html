@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DUCHAN 3D · NFC 智造中枢</title>
 <link rel="icon" href="data:,">
-<!-- v3 GitHub 云端同步闭环版：在 duchan_3d_nfc.html 原稿基础上新增闭环权限体系，原稿未改动 -->
+<!-- v3.1 GitHub 云端同步闭环版（防丢单 + 单一专属网址 + 左右脚效果图与图案切换） -->
 <style>
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 :root {
@@ -320,6 +320,23 @@ tbody tr:hover td { background: rgba(44,229,255,0.04); }
 .cl-nf .card { max-width: 420px; width: 100%; padding: 30px 22px; }
 .cl-log td { font-size: 12.5px; }
 .cl-thumb { width: 64px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+
+/* ===== v3.1 弹窗滚动优化、左右脚上传网格、防丢单提示条 ===== */
+.modal { padding: 14px; overflow-y: auto; align-items: flex-start !important; }
+.modal .box { max-height: calc(100vh - 28px); overflow-y: auto; margin: auto; padding-bottom: 20px; }
+.cl-up-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
+@media (max-width: 600px) { .cl-up-grid { grid-template-columns: minmax(0, 1fr); } }
+.cl-up-box { border: 1px solid var(--line-s); border-radius: 12px; padding: 10px; background: var(--inp); }
+.cl-up-box label { margin: 0 0 6px; font-size: 12.5px; }
+.cl-up-prev { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 54px; }
+.cl-up-prev img { width: 88px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-s); background: #070d1e; }
+.cust .c-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13.5px; font-weight: 800; color: #f8e3a3; }
+.cust .c-empty { padding: 24px 12px; text-align: center; border-radius: 14px; background: #070d1e; color: #8fa0c4; font-size: 12.5px; border: 1px dashed rgba(255,255,255,.14); }
+.cust .c-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.cust .c-tabs button { width: 100%; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+.gh-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 14px; margin-bottom: 12px; border: 1px solid rgba(245,165,36,.55); background: rgba(245,165,36,.13); color: var(--ink); font-size: 13px; cursor: pointer; }
+.gh-banner.err { border-color: rgba(255,77,109,.55); background: rgba(255,77,109,.14); }
+
 /* ===== v3 GitHub 云端实时同步样式 ===== */
 .gh-bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .gh-spin { display: inline-block; animation: ghSpin 1s linear infinite; }
@@ -1296,7 +1313,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* 首屏立即挂载渲染 */
-/* 原稿首屏 render() 由下方 v2 闭环脚本按网址分流后调用 */
+/* 原稿首屏 render() 由下方 v3.1 闭环云端脚本接管 */
 /* =====================================================================
    ===== v2 闭环改造：一鞋一网址 · 管理员密码 · 5 环节闭环 · 最高权限返工解锁 =====
    ===================================================================== */
@@ -1319,7 +1336,8 @@ function clMigrate() {
   if (!DB.settings.super_pw) DB.settings.super_pw = CL_DEFAULT_SUPER_PW;
   if (!Array.isArray(DB.unlock_logs)) DB.unlock_logs = [];
   if (!Array.isArray(DB.orders)) DB.orders = [];
-  ['batches','tags','issues','events'].forEach(k => { if (!Array.isArray(DB[k])) DB[k] = []; }); DB.batches.forEach(b => { if (!b.layout) b.layout = defaultPlateDataUrl(); });
+  ['batches','tags','issues','events'].forEach(k => { if (!Array.isArray(DB[k])) DB[k] = []; });
+  DB.batches.forEach(b => { if (!b.layout) b.layout = defaultPlateDataUrl(); });
   DB.orders.forEach(o => {
     if (!o.loop || typeof o.loop !== 'object') o.loop = {};
     if (!o.loop.steps || typeof o.loop.steps !== 'object') o.loop.steps = {};
@@ -1329,7 +1347,12 @@ function clMigrate() {
     if (o.loop.lock_count == null) o.loop.lock_count = 0;
     if (o.feet == null) o.feet = '左右一双';
     if (o.pattern == null) o.pattern = '';
-    if (o.effect_image == null) o.effect_image = '';
+    if (o.effect_image == null) o.effect_image = o.img || '';
+    if (o.effect_left == null) o.effect_left = o.effect_image || '';
+    if (o.effect_right == null) o.effect_right = '';
+    if (o.pattern_left == null) o.pattern_left = '';
+    if (o.pattern_right == null) o.pattern_right = '';
+    if (o.updated_at == null) o.updated_at = 0;
     if (!Array.isArray(o.modules)) o.modules = [];
   });
 }
@@ -1424,18 +1447,42 @@ function renderShoeLogin(o, msg = '') {
   setTimeout(() => { const i = $('#clShoePw'); if (i) i.focus(); }, 30);
 }
 
-/* ================= 客户展示内容 ================= */
+/* ================= 客户展示内容（左右脚效果图 + 左右脚图案切换） ================= */
+function clRenderMediaBox(primaryImg, fallbackImg, sideLabel, otherLabel, accent, kind) {
+  if (primaryImg) {
+    return '<img class="c-img" src="' + primaryImg + '" alt="' + esc(sideLabel) + '">';
+  }
+  if (fallbackImg) {
+    const mir = kind === 'eff' ? ' style="transform:scaleX(-1)"' : '';
+    return '<img class="c-img"' + mir + ' src="' + fallbackImg + '" alt="' + esc(sideLabel) + '"><div class="c-cap" style="color:#f5a524">' + esc(sideLabel) + '暂未单独上传，当前展示' + esc(otherLabel) + (kind === 'eff' ? '镜像参考' : '参考') + '</div>';
+  }
+  if (kind === 'eff') {
+    const mir = sideLabel.includes('右') ? ' style="transform:scaleX(-1)"' : '';
+    return '<div class="c-svg"' + mir + '>' + shoeSvg(accent, '#09132b').replace('width="52" height="34"', 'width="220" height="132"') + '</div>';
+  }
+  return '<div class="c-empty">暂未上传' + esc(sideLabel) + '图片</div>';
+}
+
 function customerHtml(o) {
   const steps = LOOP_STEPS.map(([k, n]) => ({ name: n, done: isLocked(o) ? true : o.loop.steps[k].done }));
   const nowIdx = steps.findIndex(s => !s.done);
   const egg = (o.modules || []).find(m => m.type === 'egg');
   const stories = (o.modules || []).filter(m => m.type === 'story');
-  const img = o.effect_image || '';
   const url = chipUrl(o);
   const c = esc(o.code);
-  const media = img
-    ? `<img class="c-img" id="cImg_${c}" src="${img}" alt="${esc(o.public_name)} 效果图">`
-    : `<div class="c-svg" id="cSvg_${c}">${shoeSvg(o.accent, '#09132b').replace('width="52" height="34"', 'width="220" height="132"')}</div>`;
+  const effL = o.effect_left || o.effect_image || '';
+  const effR = o.effect_right || '';
+  const patL = o.pattern_left || '';
+  const patR = o.pattern_right || '';
+  const initEffSide = effL ? 'left' : (effR ? 'right' : 'left');
+  const initPatSide = patL ? 'left' : (patR ? 'right' : 'left');
+  const initEffBox = initEffSide === 'left'
+    ? clRenderMediaBox(effL, effR, '左脚效果图', '右脚效果图', o.accent, 'eff')
+    : clRenderMediaBox(effR, effL, '右脚效果图', '左脚效果图', o.accent, 'eff');
+  const initPatBox = initPatSide === 'left'
+    ? clRenderMediaBox(patL, patR, '左脚图案', '右脚图案', o.accent, 'pat')
+    : clRenderMediaBox(patR, patL, '右脚图案', '左脚图案', o.accent, 'pat');
+
   return `<div class="cust" data-cust="${c}">
     <div class="c-card c-hero">
       <div class="row" style="justify-content:space-between">
@@ -1450,18 +1497,30 @@ function customerHtml(o) {
         <div><small>鞋款</small>${esc(o.model)}</div>
         <div><small>配色</small>${esc(o.color)}</div>
         <div><small>左右脚</small>${esc(o.feet || '左右一双')}</div>
-        <div><small>图案</small>${esc(o.pattern || '—')}</div>
+        <div><small>图案</small>${esc(o.pattern || '定制图案')}</div>
       </div>
     </div>
-    <div class="c-card">
-      ${media}
+
+    <div class="c-card" data-eff-card>
+      <div class="c-sec-hd"><span>👟 鞋子效果图</span><span class="pill" data-eff-badge>${initEffSide === 'left' ? '左脚' : '右脚'}</span></div>
+      <div data-eff-box>${initEffBox}</div>
       <div class="c-tabs">
-        <button type="button" class="on" data-cview="left" data-code="${c}">左脚</button>
-        <button type="button" data-cview="right" data-code="${c}">右脚</button>
-        <button type="button" data-cview="pattern" data-code="${c}">图案</button>
+        <button type="button" class="${initEffSide === 'left' ? 'on' : ''}" data-ceff="left" data-code="${c}">左脚效果图</button>
+        <button type="button" class="${initEffSide === 'right' ? 'on' : ''}" data-ceff="right" data-code="${c}">右脚效果图</button>
       </div>
-      <div class="c-cap" id="cCap_${c}">左脚效果展示</div>
+      <div class="c-cap" data-eff-cap>${initEffSide === 'left' ? '当前展示：左脚效果图' : '当前展示：右脚效果图'}</div>
     </div>
+
+    <div class="c-card" data-pat-card>
+      <div class="c-sec-hd"><span>🎨 专属图案</span><span class="pill" data-pat-badge>${esc(o.pattern || (initPatSide === 'left' ? '左脚图案' : '右脚图案'))}</span></div>
+      <div data-pat-box>${initPatBox}</div>
+      <div class="c-tabs">
+        <button type="button" class="${initPatSide === 'left' ? 'on' : ''}" data-cpat="left" data-code="${c}">左脚图案</button>
+        <button type="button" class="${initPatSide === 'right' ? 'on' : ''}" data-cpat="right" data-code="${c}">右脚图案</button>
+      </div>
+      <div class="c-cap" data-pat-cap>${initPatSide === 'left' ? '当前展示：左脚图案' : '当前展示：右脚图案'}${o.pattern ? ' · ' + esc(o.pattern) : ''}</div>
+    </div>
+
     <div class="c-card">
       <div class="row" style="justify-content:space-between"><b style="color:#f8e3a3;font-size:13.5px">匠造进度</b><span class="pill ok">${steps.filter(s => s.done).length} / 5</span></div>
       <div class="c-flow">${steps.map((s, i) => `<div><div class="d ${s.done ? 'done' : i === nowIdx ? 'now' : ''}">${s.done ? '✓' : i + 1}</div><span>${esc(s.name)}</span></div>`).join('')}</div>
@@ -1473,19 +1532,37 @@ function customerHtml(o) {
     <div class="c-card">
       <div class="muted" style="margin-bottom:6px">本双鞋专属网址（左右两只鞋 NFC 纽扣共用）</div>
       <div class="c-url">${esc(url)}</div>
-      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm gold" data-ccopy="${esc(url)}">复制链接</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm gold" data-ccopy="${esc(url)}">复制专属网址</button></div>
     </div>
     <div class="c-foot">DUCHAN 3D · DIGITAL PASSPORT</div>
   </div>`;
 }
-function clApplyCustView(code, v) {
-  const img = document.getElementById('cImg_' + code), svg = document.getElementById('cSvg_' + code), cap = document.getElementById('cCap_' + code);
-  const t = v === 'right' ? 'scaleX(-1)' : 'none';
-  if (img) { img.style.transform = t; img.style.filter = v === 'pattern' ? 'saturate(1.35) contrast(1.08)' : ''; }
-  if (svg) { svg.style.transform = t; svg.style.filter = v === 'pattern' ? 'hue-rotate(40deg)' : ''; }
-  const o = clFindOrder(code);
-  if (cap) cap.textContent = v === 'right' ? '右脚效果展示（镜像视图）' : v === 'pattern' ? ('图案展示：' + ((o && o.pattern) || '默认晶格纹理')) : '左脚效果展示';
-  $$(`[data-cview][data-code="${CSS.escape(code)}"]`).forEach(b => b.classList.toggle('on', b.dataset.cview === v));
+
+function clSwitchCustMedia(btn, kind, side) {
+  const card = btn.closest(kind === 'eff' ? '[data-eff-card]' : '[data-pat-card]');
+  const o = clFindOrder(btn.dataset.code);
+  if (!card || !o) return;
+  if (kind === 'eff') {
+    const effL = o.effect_left || o.effect_image || '', effR = o.effect_right || '';
+    const box = card.querySelector('[data-eff-box]');
+    const cap = card.querySelector('[data-eff-cap]');
+    const badge = card.querySelector('[data-eff-badge]');
+    if (box) box.innerHTML = side === 'left'
+      ? clRenderMediaBox(effL, effR, '左脚效果图', '右脚效果图', o.accent, 'eff')
+      : clRenderMediaBox(effR, effL, '右脚效果图', '左脚效果图', o.accent, 'eff');
+    if (cap) cap.textContent = side === 'left' ? '当前展示：左脚效果图' : '当前展示：右脚效果图';
+    if (badge) badge.textContent = side === 'left' ? '左脚' : '右脚';
+    $$('[data-ceff]', card).forEach(b => b.classList.toggle('on', b.dataset.ceff === side));
+  } else {
+    const patL = o.pattern_left || '', patR = o.pattern_right || '';
+    const box = card.querySelector('[data-pat-box]');
+    const cap = card.querySelector('[data-pat-cap]');
+    if (box) box.innerHTML = side === 'left'
+      ? clRenderMediaBox(patL, patR, '左脚图案', '右脚图案', o.accent, 'pat')
+      : clRenderMediaBox(patR, patL, '右脚图案', '左脚图案', o.accent, 'pat');
+    if (cap) cap.textContent = (side === 'left' ? '当前展示：左脚图案' : '当前展示：右脚图案') + (o.pattern ? ' · ' + o.pattern : '');
+    $$('[data-cpat]', card).forEach(b => b.classList.toggle('on', b.dataset.cpat === side));
+  }
 }
 
 /* ================= 单鞋专属页：内部流程 ================= */
@@ -1595,7 +1672,7 @@ function clDecorateUrls(main) {
   const tip = document.createElement('div');
   tip.className = 'card';
   const o0 = DB.orders[0] || { code: 'RIO88' };
-  tip.innerHTML = `<div class="row" style="justify-content:space-between"><div><b>🔗 写入芯片的基准域名：</b><code>${esc(DB.settings.base_url)}</code><div class="muted">每双鞋一个专属网址（基准域名 + 唯一 5 位短码），左右两颗 NFC 纽扣写同一网址。${clIsLocalHost() ? '当前为本地打开，可点订单里的「本地打开」用当前页面地址测试专属页。' : ''}</div></div>
+  tip.innerHTML = `<div class="row" style="justify-content:space-between"><div><b>🔗 写入芯片的基准域名：</b><code>${esc(DB.settings.base_url)}</code><div class="muted">每双鞋一个专属网址（基准域名 + 唯一 5 位短码），左右两颗 NFC 纽扣写同一网址。</div></div>
     <button class="btn sm" data-act="copyUrl" data-url="${esc(adminEntryUrl())}">复制总后台独立入口</button></div>`;
   const head = main.querySelector('.head');
   if (head) head.after(tip);
@@ -1636,7 +1713,7 @@ function clDecorateOrders(main) {
   if (!tbl) return;
   tbl.innerHTML = `<thead><tr><th>效果图</th><th>订单号 / 短码</th><th>客户称呼</th><th>鞋款 / 尺码 / 左右脚 / 图案</th><th>闭环 5 环节</th><th>闭环状态</th><th>产线工序</th><th>专属网址</th><th>操作</th></tr></thead><tbody>
     ${rows.map(o => `<tr data-oid="${o.id}">
-      <td>${o.effect_image ? `<img class="cl-thumb" src="${o.effect_image}" alt="">` : `<div class="shoe-thumb">${shoeSvg(o.accent)}</div>`}</td>
+      <td>${(o.effect_left || o.effect_right || o.effect_image) ? `<img class="cl-thumb" src="${o.effect_left || o.effect_right || o.effect_image}" alt="">` : `<div class="shoe-thumb">${shoeSvg(o.accent)}</div>`}</td>
       <td><b>${esc(o.order_no)}</b><div class="muted">短码 ${esc(o.code)}</div></td>
       <td><b>${esc(o.public_name)}</b><div class="muted">${esc(o.internal_name)}</div></td>
       <td>${esc(o.model)}<div class="muted">${esc(o.size)} · ${esc(o.color)} · ${esc(o.feet || '左右一双')}${o.pattern ? ' · 图案：' + esc(o.pattern) : ''}</div></td>
@@ -1649,7 +1726,7 @@ function clDecorateOrders(main) {
         <button class="btn sm" data-act="editOrder" data-id="${o.id}" ${isLocked(o) ? 'disabled title="已闭环锁定，需最高权限解锁后才能修改"' : ''}>编辑 / 装修</button>
         <button class="btn sm navy" data-act="previewOrder" data-id="${o.id}">📱 预览</button>
         <button class="btn sm" data-act="copyUrl" data-url="${esc(chipUrl(o))}">复制网址</button>
-        <a class="btn sm" href="${esc(localShoeUrl(o))}" target="_blank" rel="noopener">本地打开</a>
+        <a class="btn sm" href="${esc(localShoeUrl(o))}" target="_blank" rel="noopener">打开专属页</a>
       </div></td></tr>`).join('') || `<tr><td colspan="9" class="muted" style="text-align:center;padding:26px">无匹配订单</td></tr>`}
   </tbody>`;
 }
@@ -1659,7 +1736,7 @@ function clDecorateSettings(main) {
   const c1 = document.createElement('div');
   c1.className = 'card';
   c1.innerHTML = `<h3>🔗 专属网址与后台入口</h3>
-    <div class="muted">写入 NFC 芯片的专属网址 = 上方「基础地址」+ <code>/?短码</code>，例如 <code>${esc(chipUrl(o0))}</code>。本地打开本文件测试时，也可以直接用当前页面地址加 <code>?短码</code>：<code>${esc(localShoeUrl(o0))}</code></div>
+    <div class="muted">写入 NFC 芯片的专属网址 = 上方「基础地址」+ <code>/?短码</code>，例如 <code>${esc(chipUrl(o0))}</code></div>
     <div class="row" style="margin-top:8px"><span>总后台独立入口：</span><code>${esc(adminEntryUrl())}</code><button class="btn sm" data-act="copyUrl" data-url="${esc(adminEntryUrl())}">复制</button></div>`;
   const c2 = document.createElement('div');
   c2.className = 'card';
@@ -1702,10 +1779,8 @@ function clShowDetail(oid) {
       <button class="btn sm" onclick="closeModal()">✕</button></div>
     <div class="card" style="margin-bottom:12px">
       <div class="muted">写入芯片的专属网址（两颗纽扣共用）</div><div class="url-box" style="margin:6px 0" id="clDetailChipUrl">${esc(chipUrl(o))}</div>
-      <div class="muted">本地测试地址</div><div class="url-box" style="margin:6px 0">${esc(localShoeUrl(o))}</div>
       <div class="row" style="gap:6px">
         <button class="btn sm gold" data-act="copyUrl" data-url="${esc(chipUrl(o))}">复制专属网址</button>
-        <button class="btn sm" data-act="copyUrl" data-url="${esc(localShoeUrl(o))}">复制本地测试地址</button>
         <a class="btn sm navy" href="${esc(localShoeUrl(o))}" target="_blank" rel="noopener">打开专属页</a>
         <button class="btn sm" data-act="editOrder" data-id="${o.id}" ${isLocked(o) ? 'disabled' : ''}>编辑订单</button>
       </div>
@@ -1726,13 +1801,40 @@ function clRefreshDetailIfOpen(oid) {
   CL_DETAIL_OPEN = null; CL_LAST_DETAIL = null;
 }
 
-/* ---------- 订单编辑：补充字段（订单号、左右脚、图案、效果图） ---------- */
-let CL_PENDING_IMG = null;
+/* ---------- 订单编辑：补充字段（订单号、左右脚、左/右脚效果图、图案名称与左/右脚图案图片） ---------- */
+let CL_MEDIA = { effL: null, effR: null, patL: null, patR: null };
+function clCompressImg(file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const max = 800, k = Math.min(1, max / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      try { cb(cv.toDataURL('image/jpeg', 0.75)); } catch (err) { cb(fr.result); }
+    };
+    im.onerror = () => cb(fr.result);
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function clRenderUpPrev(el, src, key) {
+  if (!el) return;
+  el.innerHTML = src
+    ? '<img src="' + src + '" alt=""><button type="button" class="btn sm danger" data-clear-media="' + key + '">清除</button>'
+    : '<span class="muted">未上传</span>';
+}
+
 const _clOrigEditor = showOrderEditor;
 showOrderEditor = function (oid) {
   const o = oid ? DB.orders.find(x => x.id === +oid) : null;
   if (o && isLocked(o)) return notify(`🔒 ${o.order_no} 已闭环锁定为只读，普通管理员不能修改；如需返工请先由最高权限解锁`, true);
-  CL_PENDING_IMG = null;
+  CL_MEDIA = {
+    effL: o ? (o.effect_left || o.effect_image || '') : '',
+    effR: o ? (o.effect_right || '') : '',
+    patL: o ? (o.pattern_left || '') : '',
+    patR: o ? (o.pattern_right || '') : ''
+  };
   _clOrigEditor(oid);
   const box = $('#modal .box');
   const anchor = $('#eoHead', box);
@@ -1744,29 +1846,47 @@ showOrderEditor = function (oid) {
     </div>
     <div class="cols">
       <label>左右脚<select id="eoFeet">${FEET_OPTS.map(f => `<option ${((o && o.feet) || '左右一双') === f ? 'selected' : ''}>${f}</option>`).join('')}</select></label>
-      <label>图案<input id="eoPattern" value="${esc(o ? o.pattern : '')}" placeholder="如 榴莲尖刺渐变 / 小恐龙蜂窝"></label>
+      <label>图案名称 / 说明（可选）<input id="eoPattern" value="${esc(o ? o.pattern : '')}" placeholder="如 榴莲尖刺渐变 / 小恐龙蜂窝"></label>
     </div>
-    <label>效果图（客户展示页展示）<input type="file" id="eoImg" accept="image/*"></label>
-    <div class="row" id="eoImgPrev" style="margin:-6px 0 10px">${o && o.effect_image ? `<img class="cl-thumb" style="width:120px;height:80px" src="${o.effect_image}">` : '<span class="muted">未上传效果图时展示默认鞋款示意图</span>'}</div>`;
+    <div class="muted" style="margin:4px 0 2px;font-weight:700">👟 鞋子效果图（客户页可切换左/右脚）</div>
+    <div class="cl-up-grid">
+      <div class="cl-up-box">
+        <label>左脚效果图<input type="file" id="eoImgL" accept="image/*"></label>
+        <div class="cl-up-prev" id="eoImgLPrev"></div>
+      </div>
+      <div class="cl-up-box">
+        <label>右脚效果图<input type="file" id="eoImgR" accept="image/*"></label>
+        <div class="cl-up-prev" id="eoImgRPrev"></div>
+      </div>
+    </div>
+    <div class="muted" style="margin:4px 0 2px;font-weight:700">🎨 专属图案图片（客户页可切换左/右脚图案）</div>
+    <div class="cl-up-grid">
+      <div class="cl-up-box">
+        <label>左脚图案图片<input type="file" id="eoPatL" accept="image/*"></label>
+        <div class="cl-up-prev" id="eoPatLPrev"></div>
+      </div>
+      <div class="cl-up-box">
+        <label>右脚图案图片<input type="file" id="eoPatR" accept="image/*"></label>
+        <div class="cl-up-prev" id="eoPatRPrev"></div>
+      </div>
+    </div>`;
   anchor.closest('label').before(extra);
-  $('#eoImg', box).onchange = e => {
-    const f = e.target.files[0]; if (!f) return;
-    const fr = new FileReader();
-    fr.onload = () => {
-      const show = () => { $('#eoImgPrev').innerHTML = `<img class="cl-thumb" style="width:120px;height:80px" src="${CL_PENDING_IMG}">`; };
-      const im = new Image();
-      im.onload = () => {
-        const max = 800, k = Math.min(1, max / Math.max(im.width, im.height));
-        const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-        try { CL_PENDING_IMG = cv.toDataURL('image/jpeg', 0.75); } catch (err) { CL_PENDING_IMG = fr.result; }
-        show();
-      };
-      im.onerror = () => { CL_PENDING_IMG = fr.result; show(); };
-      im.src = fr.result;
+  const binds = [['eoImgL', 'eoImgLPrev', 'effL'], ['eoImgR', 'eoImgRPrev', 'effR'], ['eoPatL', 'eoPatLPrev', 'patL'], ['eoPatR', 'eoPatRPrev', 'patR']];
+  binds.forEach(([inpId, prevId, key]) => {
+    clRenderUpPrev($('#' + prevId, box), CL_MEDIA[key], key);
+    $('#' + inpId, box).onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      clCompressImg(f, dataUrl => { CL_MEDIA[key] = dataUrl; clRenderUpPrev($('#' + prevId, box), dataUrl, key); });
     };
-    fr.readAsDataURL(f);
-  };
+  });
+  box.addEventListener('click', ev => {
+    const clr = ev.target.closest('[data-clear-media]');
+    if (!clr) return;
+    const k = clr.dataset.clearMedia;
+    CL_MEDIA[k] = '';
+    const map = { effL: 'eoImgLPrev', effR: 'eoImgRPrev', patL: 'eoPatLPrev', patR: 'eoPatRPrev' };
+    clRenderUpPrev($('#' + map[k], box), '', k);
+  });
 };
 
 function clUniqueCode() {
@@ -1825,8 +1945,10 @@ function clGuardLocked(act, d) {
 
 /* ---------- 点击事件（v2，捕获阶段先于原有处理） ---------- */
 document.addEventListener('click', e => {
-  const cv = e.target.closest('[data-cview]');
-  if (cv) { clApplyCustView(cv.dataset.code, cv.dataset.cview); return; }
+  const ceff = e.target.closest('[data-ceff]');
+  if (ceff) { clSwitchCustMedia(ceff, 'eff', ceff.dataset.ceff); return; }
+  const cpat = e.target.closest('[data-cpat]');
+  if (cpat) { clSwitchCustMedia(cpat, 'pat', cpat.dataset.cpat); return; }
   const cc = e.target.closest('[data-ccopy]');
   if (cc) { copyText(cc.dataset.ccopy, cc); return; }
   const egg = e.target.closest('.c-egg');
@@ -1864,14 +1986,14 @@ document.addEventListener('click', e => {
     const o = DB.orders.find(x => x.id === +d.oid); if (!o) return;
     if (isLocked(o)) return notify('🔒 订单已闭环锁定为只读，不能修改备注', true);
     LOOP_STEPS.forEach(([sk]) => { const ta = $(`textarea[data-cl-note="${sk}"][data-oid="${o.id}"]`); if (ta && !ta.disabled) o.loop.steps[sk].note = ta.value.trim(); });
-    saveDB(); addEvent(`${o.order_no} · ${o.public_name}`, `保存「${(LOOP_STEPS.find(s => s[0] === d.k) || [])[1]}」环节备注`);
+    o.updated_at = Date.now(); saveDB(); addEvent(`${o.order_no} · ${o.public_name}`, `保存「${(LOOP_STEPS.find(s => s[0] === d.k) || [])[1]}」环节备注`);
     notify('✦ 环节备注已保存'); clRefreshDetailIfOpen(o.id); return;
   }
   if (act === 'clLockAsk') { clLockAsk(d.oid); return; }
   if (act === 'clLockDo') {
     const o = DB.orders.find(x => x.id === +d.oid); if (!o) return;
     if (LOOP_STEPS.some(([k]) => !o.loop.steps[k].done)) { closeModal(); return notify('闭环拦截：还有环节未完成，不能锁定', true); }
-    o.loop.locked = true; o.loop.locked_at = fullNow(); o.loop.lock_count = (o.loop.lock_count || 0) + 1;
+    o.loop.locked = true; o.loop.locked_at = fullNow(); o.updated_at = Date.now(); o.loop.lock_count = (o.loop.lock_count || 0) + 1;
     sessDel(SESS_SHOE + o.code);
     saveDB(); addEvent(`${o.order_no} · ${o.public_name}`, `礼盒包装完成 → 闭环锁定（第 ${o.loop.lock_count} 次），专属页转为免密只读客户页`);
     closeModal(); sparks(actEl); notify(`🔒 ${o.order_no} 已闭环锁定`);
@@ -1884,7 +2006,7 @@ document.addEventListener('click', e => {
     const er = $('#clUnlockErr');
     if (pw !== DB.settings.super_pw) { if (er) er.textContent = pw && pw === DB.settings.admin_pw ? '普通管理员密码无权解锁，必须使用最高权限密码' : '最高权限密码错误，解锁被拒绝'; return; }
     if (!reason) { if (er) er.textContent = '请填写解锁原因'; return; }
-    o.loop.locked = false;
+    o.loop.locked = false; o.updated_at = Date.now();
     DB.unlock_logs.unshift({ id: ++DB.seq, order_id: o.id, order_no: o.order_no, time: fullNow(), reason, by: '最高权限（超级管理员）', locked_at: o.loop.locked_at });
     saveDB(); addEvent(`${o.order_no} · ${o.public_name}`, `最高权限返工解锁：${reason}`, false);
     closeModal(); notify(`🔓 ${o.order_no} 已解锁回可读写状态，专属页重新需要管理员密码`);
@@ -1916,15 +2038,23 @@ document.addEventListener('click', e => {
     const feet = $('#eoFeet') ? $('#eoFeet').value : '左右一双';
     const pattern = $('#eoPattern') ? $('#eoPattern').value.trim() : '';
     const wantNo = $('#eoNo') ? $('#eoNo').value.trim() : '';
+    const effL = CL_MEDIA.effL || '', effR = CL_MEDIA.effR || '', patL = CL_MEDIA.patL || '', patR = CL_MEDIA.patR || '';
+    const mainEff = effL || effR || '';
     let saved;
     if (+d.id) {
       const o = DB.orders.find(x => x.id === +d.id);
       if (!o) return;
       if (isLocked(o)) return notify('🔒 订单已闭环锁定为只读', true);
       if (wantNo && wantNo !== o.order_no && DB.orders.some(x => x.id !== o.id && x.order_no === wantNo)) return notify('订单号已存在，请换一个', true);
-      Object.assign(o, { public_name: pub, internal_name: $('#eoInt').value.trim()||pub, model: $('#eoModel').value.trim(), size: $('#eoSize').value.trim(), color: $('#eoColor').value.trim(), headline: $('#eoHead').value.trim()||`${pub} · 专属高定 3D 晶格鞋`, design_note: $('#eoNote').value.trim(), page_status: 'published', feet, pattern });
+      Object.assign(o, {
+        public_name: pub, internal_name: $('#eoInt').value.trim()||pub, model: $('#eoModel').value.trim(),
+        size: $('#eoSize').value.trim(), color: $('#eoColor').value.trim(),
+        headline: $('#eoHead').value.trim()||`${pub} · 专属高定 3D 晶格鞋`, design_note: $('#eoNote').value.trim(),
+        page_status: 'published', feet, pattern,
+        effect_image: mainEff, effect_left: effL, effect_right: effR, pattern_left: patL, pattern_right: patR,
+        updated_at: Date.now()
+      });
       if (wantNo) o.order_no = wantNo;
-      if (CL_PENDING_IMG) o.effect_image = CL_PENDING_IMG;
       const eggM = (o.modules||[]).find(m => m.type === 'egg');
       if (eggM) eggM.body = $('#eoEgg').value.trim(); else o.modules.push({ type:'egg', title:`${pub} 专属礼遇函`, body:$('#eoEgg').value.trim() });
       addEvent(o.order_no, '更新并发布客户数字护照');
@@ -1933,14 +2063,40 @@ document.addEventListener('click', e => {
       if (wantNo && DB.orders.some(x => x.order_no === wantNo)) return notify('订单号已存在，请换一个', true);
       const no = wantNo || clNextOrderNo();
       const code = clUniqueCode();
-      saved = { id: ++DB.seq, order_no: no, code, public_name: pub, internal_name: $('#eoInt').value.trim()||pub, model: $('#eoModel').value.trim(), size: $('#eoSize').value.trim()||'42码', color: $('#eoColor').value.trim()||'曜石黑', accent: '#e5c168', page_status: 'published', stage: 'created', bake_checked: false, batch_id: null, slot: '', headline: $('#eoHead').value.trim()||`${pub} · 专属高定 3D 晶格鞋`, design_note: $('#eoNote').value.trim(), likes: 1, modules: [{ type:'egg', title:`${pub} 专属礼遇函`, body:$('#eoEgg').value.trim() }], feet, pattern, effect_image: CL_PENDING_IMG || '' };
+      saved = {
+        id: ++DB.seq, order_no: no, code, public_name: pub, internal_name: $('#eoInt').value.trim()||pub,
+        model: $('#eoModel').value.trim(), size: $('#eoSize').value.trim()||'42码', color: $('#eoColor').value.trim()||'曜石黑',
+        accent: '#e5c168', page_status: 'published', stage: 'created', bake_checked: false, batch_id: null, slot: '',
+        headline: $('#eoHead').value.trim()||`${pub} · 专属高定 3D 晶格鞋`, design_note: $('#eoNote').value.trim(),
+        likes: 1, modules: [{ type:'egg', title:`${pub} 专属礼遇函`, body:$('#eoEgg').value.trim() }],
+        feet, pattern, effect_image: mainEff, effect_left: effL, effect_right: effR, pattern_left: patL, pattern_right: patR,
+        updated_at: Date.now()
+      };
       DB.orders.unshift(saved);
       clMigrate();
       addEvent(saved.order_no + ' · ' + pub, '新建高定订单并发布护照，生成专属网址 ' + chipUrl(saved));
     }
-    CL_PENDING_IMG = null;
-    saveDB(); closeModal(); sparks(actEl); notify('✦ 订单已保存，专属网址：' + chipUrl(saved)); render();
-    if (!+d.id) clShowDetail(saved.id);
+    const isNew = !+d.id;
+    const origBtnTxt = actEl.textContent;
+    actEl.disabled = true;
+    if (window.__ghHasToken && window.__ghHasToken()) actEl.textContent = '☁️ 同步云端中...';
+    saveDB();
+    (async () => {
+      try {
+        if (window.__ghHasToken && window.__ghHasToken() && window.__ghWaitIdle) {
+          const st = await window.__ghWaitIdle();
+          closeModal(); sparks(actEl); render();
+          if (st.status === 'synced') notify('✦ 订单已保存并同步到云端：' + chipUrl(saved));
+          else notify('⚠️ 已保存在本机，但云端同步失败：' + (st.err || '请检查 Token 权限'), true);
+        } else {
+          closeModal(); sparks(actEl); render();
+          notify('✓ 已保存在本机（未填同步 Token，暂未同步到其他设备）');
+        }
+        if (isNew) clShowDetail(saved.id);
+      } finally {
+        actEl.disabled = false; actEl.textContent = origBtnTxt;
+      }
+    })();
     return;
   }
   if (act === 'applyFilter') {
@@ -1981,7 +2137,7 @@ document.addEventListener('change', e => {
     if (t.checked) {
       const miss = LOOP_STEPS.slice(0, i).filter(([pk]) => !o.loop.steps[pk].done).map(([, n]) => n);
       if (miss.length) { t.checked = false; return notify(`前置环节拦截：请先完成 ${miss.join('、')}`, true); }
-      o.loop.steps[k] = { ...o.loop.steps[k], done: true, time: fullNow() };
+      o.loop.steps[k] = { ...o.loop.steps[k], done: true, time: fullNow() }; o.updated_at = Date.now();
       addEvent(`${o.order_no} · ${o.public_name}`, `闭环环节完成：${name}`);
       saveDB();
       if (k === 'gift') { notify('✦ 礼盒包装已完成，请确认后执行闭环锁定'); clRefreshDetailIfOpen(o.id); clLockAsk(o.id); return; }
@@ -1989,7 +2145,7 @@ document.addEventListener('change', e => {
     } else {
       const later = LOOP_STEPS.slice(i + 1).filter(([lk]) => o.loop.steps[lk].done).map(([, n]) => n);
       if (later.length) { t.checked = true; return notify(`请先取消后面的环节：${later.join('、')}`, true); }
-      o.loop.steps[k] = { ...o.loop.steps[k], done: false, time: '' };
+      o.loop.steps[k] = { ...o.loop.steps[k], done: false, time: '' }; o.updated_at = Date.now();
       addEvent(`${o.order_no} · ${o.public_name}`, `取消闭环环节勾选：${name}`, false);
       saveDB(); notify(`已取消「${name}」勾选`);
     }
@@ -2030,13 +2186,14 @@ window.addEventListener('storage', ev => {
   else if (adminAuthed() && $('#modal').classList.contains('hidden')) render();
 });
 
-/* 首屏：由 v3 云端同步模块接管 */
+/* 首屏：由 v3.1 云端同步模块接管 */
 if (CL_ROUTE.kind !== 'shoe') render();
 /* =====================================================================
-   ===== v3 GitHub 云端实时同步（sushixia47-png/rio-shoes · nfc/data.json） =====
+   ===== v3.1 GitHub 云端实时同步（防丢单合并 + 补填Token自动补传） =====
    ===================================================================== */
 const GH_CFG_KEY = 'duchan_cl_gh_cfg_v1';
 const GH_TOK_KEY = 'duchan_cl_gh_token_v1';
+const GH_DIRTY_KEY = 'duchan_cl_gh_dirty_v1';
 const GH_DEFAULT_CFG = { owner: 'sushixia47-png', repo: 'rio-shoes', branch: 'main', path: 'nfc/data.json' };
 
 function ghGetCfg() {
@@ -2064,6 +2221,13 @@ function ghSetToken(tok) {
     try { window['local' + 'Storage'].removeItem(GH_TOK_KEY); } catch (e) {}
   }
 }
+function ghIsDirty() { return !!safeGet(GH_DIRTY_KEY); }
+function ghMarkDirty() { safeSet(GH_DIRTY_KEY, String(Date.now())); }
+function ghClearDirty() {
+  delete MEM_STORE[GH_DIRTY_KEY];
+  try { window['local' + 'Storage'].removeItem(GH_DIRTY_KEY); } catch (e) {}
+}
+window.__ghHasToken = () => !!ghGetToken();
 
 function ghB64Decode(b64) {
   const bin = atob(String(b64 || '').replace(/\s+/g, ''));
@@ -2086,6 +2250,60 @@ function ghCleanDB() {
   return copy;
 }
 
+/* ---------- 安全合并：绝不静默覆盖本机未同步订单 ---------- */
+function ghMergeById(localArr, remoteArr) {
+  const map = new Map();
+  (Array.isArray(remoteArr) ? remoteArr : []).forEach(x => { if (x && x.id != null) map.set(x.id, x); });
+  (Array.isArray(localArr) ? localArr : []).forEach(x => { if (x && x.id != null) map.set(x.id, x); });
+  return [...map.values()];
+}
+
+function ghMergeRemote(remote) {
+  if (!ghIsDirty()) {
+    DB = remote;
+    clMigrate();
+    _v2SaveDB();
+    return;
+  }
+  const local = DB;
+  const rOrders = Array.isArray(remote.orders) ? remote.orders : [];
+  const lOrders = Array.isArray(local.orders) ? local.orders : [];
+  const rByCode = new Map(rOrders.map(o => [String(o.code).toUpperCase(), o]));
+  const mergedOrders = [];
+  const seen = new Set();
+
+  // 先保留本机订单（新建的或本机更新的）
+  for (const lo of lOrders) {
+    const k = String(lo.code).toUpperCase();
+    seen.add(k);
+    const ro = rByCode.get(k);
+    if (!ro) {
+      mergedOrders.push(lo);
+    } else {
+      const lu = lo.updated_at || 0, ru = ro.updated_at || 0;
+      mergedOrders.push(lu >= ru ? lo : ro);
+    }
+  }
+  // 再补上云端独有的订单
+  for (const ro of rOrders) {
+    const k = String(ro.code).toUpperCase();
+    if (!seen.has(k)) mergedOrders.push(ro);
+  }
+
+  DB = {
+    seq: Math.max(remote.seq || 0, local.seq || 0) + 1,
+    settings: { ...(remote.settings || {}), ...(local.settings || {}) },
+    orders: mergedOrders,
+    batches: ghMergeById(local.batches, remote.batches),
+    tags: ghMergeById(local.tags, remote.tags),
+    issues: ghMergeById(local.issues, remote.issues),
+    events: ghMergeById(local.events, remote.events).slice(0, 80),
+    unlock_logs: ghMergeById(local.unlock_logs, remote.unlock_logs)
+  };
+  clMigrate();
+  _v2SaveDB();
+}
+
 function ghStatusHtml() {
   const tok = ghGetToken();
   if (GH_STATE.status === 'syncing' || GH_STATE.status === 'loading') {
@@ -2097,6 +2315,9 @@ function ghStatusHtml() {
   if (!tok) {
     return '<span class="pill warn" id="ghStatusPill" title="可实时读取云端；填 Token 后可写入云端">⚠️ 仅本地（未配 Token）</span>';
   }
+  if (ghIsDirty()) {
+    return '<span class="pill warn" id="ghStatusPill">⚠️ 有未上传改动</span>';
+  }
   return '<span class="pill ok" id="ghStatusPill" title="最近同步：' + esc(GH_STATE.lastSync || '刚刚') + '">☁️ 云端已同步</span>';
 }
 
@@ -2107,6 +2328,7 @@ function ghUpdateBars() {
     const tb = bar.querySelector('[data-act="ghTokenModal"]');
     if (tb) tb.textContent = ghGetToken() ? '⚙️ 同步 Token' : '⚙️ 填入同步 Token';
   });
+  ghRefreshBanner();
 }
 
 function ghMountBar(container) {
@@ -2118,6 +2340,25 @@ function ghMountBar(container) {
     '<button class="btn sm" data-act="ghPullNow" title="从 GitHub 拉取最新数据">🔄 同步云端</button>' +
     '<button class="btn sm" data-act="ghTokenModal">' + (ghGetToken() ? '⚙️ 同步 Token' : '⚙️ 填入同步 Token') + '</button>';
   container.prepend(wrap);
+}
+
+function ghBannerHtml() {
+  if (!ghGetToken()) {
+    return '<div class="gh-banner" id="ghWarnBanner" data-act="ghTokenModal"><span>⚠️ <b>当前未填同步 Token</b>，新建或修改的订单仅保存在本机（其他设备看不到），刷新不会丢失。点此处填入 Token 后立即自动同步到云端 →</span><span class="btn sm gold">立即填入 Token</span></div>';
+  }
+  if (ghIsDirty() && GH_STATE.status === 'error') {
+    return '<div class="gh-banner err" id="ghWarnBanner" data-act="ghPushNow"><span>❌ 上次云端同步失败（' + esc(GH_STATE.err) + '），您的本地修改已安全保留。点击重试上传 →</span><span class="btn sm danger">重试上传</span></div>';
+  }
+  return '';
+}
+
+function ghRefreshBanner() {
+  const old = $('#ghWarnBanner');
+  const html = ghBannerHtml();
+  if (!html) { if (old) old.remove(); return; }
+  if (old) { old.outerHTML = html; return; }
+  const host = $('main .stage-anim') || $('#clShoeWork .cl-grid');
+  if (host) host.insertAdjacentHTML('beforebegin', html);
 }
 
 /* ---------- 从 GitHub 拉取最新 data.json（API → raw → 本地相对路径） ---------- */
@@ -2163,21 +2404,19 @@ async function ghPull(opts = {}) {
     }
 
     if (parsed && Array.isArray(parsed.orders)) {
-      DB = parsed;
-      clMigrate();
-      _v2SaveDB();
-      GH_STATE.status = tok ? 'synced' : 'local';
+      ghMergeRemote(parsed);
+      GH_STATE.status = tok ? (ghIsDirty() ? 'local' : 'synced') : 'local';
       GH_STATE.lastSync = fullNow();
       GH_STATE.err = '';
       GH_STATE.booted = true;
-      if (opts.notify) notify('☁️ 已从云端同步最新数据');
+      if (opts.notify) notify(ghIsDirty() ? '☁️ 已拉取云端并与本机未同步改动安全合并' : '☁️ 已从云端同步最新数据');
       if (opts.rerender !== false) ghSafeRerender(!!opts.forceRender);
       return { ok: true, source };
     } else {
       GH_STATE.booted = true;
       GH_STATE.status = prev === 'init' ? (tok ? 'error' : 'local') : prev;
       GH_STATE.err = lastErr || '未读取到云端数据';
-      if (opts.notify) notify('云端拉取失败：' + GH_STATE.err, true);
+      if (opts.notify) notify('云端拉取失败（已保留本地数据）：' + GH_STATE.err, true);
       if (opts.rerender !== false) ghSafeRerender(!!opts.forceRender);
       return { ok: false, err: GH_STATE.err };
     }
@@ -2196,12 +2435,13 @@ let GH_PUSH_PROM = null;
 let GH_DEBOUNCE = null;
 
 function ghSchedulePush() {
+  ghMarkDirty();
   if (!ghGetToken()) { GH_STATE.status = 'local'; ghUpdateBars(); return; }
   GH_STATE.pendingPush = true;
   GH_STATE.status = 'syncing';
   ghUpdateBars();
   clearTimeout(GH_DEBOUNCE);
-  GH_DEBOUNCE = setTimeout(() => { ghDrainPush(); }, 180);
+  GH_DEBOUNCE = setTimeout(() => { ghDrainPush(); }, 100);
 }
 
 function ghDrainPush() {
@@ -2252,7 +2492,7 @@ async function ghPushOnce(attempt = 0) {
       return await ghPushOnce(attempt + 1);
     }
     if (!res.ok) {
-      const msg = res.status === 401 ? 'Token 无效或已过期' : res.status === 403 ? 'Token 缺少写入权限' : '写入失败 (' + res.status + ')';
+      const msg = res.status === 401 ? 'Token 无效或已过期' : res.status === 403 ? 'Token 缺少写入权限（请勾选 Contents: Read and write）' : '写入失败 (' + res.status + ')';
       GH_STATE.status = 'error';
       GH_STATE.err = msg;
       notify('☁️ 云端写入失败：' + msg, true);
@@ -2260,6 +2500,7 @@ async function ghPushOnce(attempt = 0) {
     }
     const j = await res.json();
     if (j && j.content && j.content.sha) GH_STATE.sha = j.content.sha;
+    ghClearDirty();
     GH_STATE.status = 'synced';
     GH_STATE.lastSync = fullNow();
     GH_STATE.err = '';
@@ -2289,8 +2530,10 @@ saveDB = function () {
 function ghShowTokenModal() {
   const hasTok = !!ghGetToken();
   const cfg = ghGetCfg();
+  const dirtyNote = ghIsDirty() ? '<p style="color:var(--warn);font-size:13px;margin:4px 0 8px">✦ 检测到本机有尚未同步到云端的订单/改动，保存 Token 后将自动合并上传到云端，不会丢失。</p>' : '';
   openModal(
     '<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">☁️ 设置 GitHub 同步 Token</h3><button class="btn sm" onclick="closeModal()">✕</button></div>' +
+    dirtyNote +
     '<p class="muted">当前云端仓库：<code>' + esc(cfg.owner) + '/' + esc(cfg.repo) + '</code>（分支 <code>' + esc(cfg.branch) + '</code> · <code>' + esc(cfg.path) + '</code>）</p>' +
     '<p class="muted">Token 仅保存在<b>本机浏览器本地存储</b>中，绝不写入公开仓库或 <code>data.json</code>。填好后，本设备的新建/打勾/锁单/解锁会自动实时写回云端。</p>' +
     '<label>GitHub Fine-grained PAT（仅需 rio-shoes 的 Contents: Read and write）<input id="ghQuickTok" type="password" autocomplete="off" placeholder="' + (hasTok ? '已配置 Token（输入新值可替换）' : '粘贴 github_pat_...') + '"></label>' +
@@ -2308,6 +2551,7 @@ clDecorateAdmin = function () {
   _v2DecorateAdmin();
   const tb = $('.topbar .row:last-child');
   if (tb) ghMountBar(tb);
+  ghRefreshBanner();
 };
 
 const _v2DecorateSettings = clDecorateSettings;
@@ -2346,7 +2590,7 @@ renderShoeRoute = function () {
   }
   _v2RenderShoeRoute();
   const workTop = $('#clShoeWork .cl-top .row:last-child');
-  if (workTop) ghMountBar(workTop);
+  if (workTop) { ghMountBar(workTop); ghRefreshBanner(); }
 };
 
 /* ---------- 点击事件（v3 云端同步） ---------- */
@@ -2372,10 +2616,20 @@ document.addEventListener('click', async e => {
     e.stopImmediatePropagation();
     const v = ($('#ghQuickTok') || {}).value || '';
     if (!v.trim()) return notify('请粘贴 GitHub Token', true);
+    const hadDirty = ghIsDirty();
     ghSetToken(v.trim());
+    GH_STATE.sha = '';
     closeModal();
-    notify('✦ Token 已保存在本机浏览器，正在同步云端...');
-    await ghPull({ force: true, forceRender: true });
+    notify(hadDirty ? '✦ Token 已保存，正在把本机未同步订单合并上传至云端...' : '✦ Token 已保存在本机浏览器，正在同步云端...');
+    const r = await ghPull({ force: true, forceRender: true });
+    if (hadDirty && r.ok) {
+      GH_STATE.pendingPush = true;
+      await ghDrainPush();
+      if (GH_STATE.status === 'synced') {
+        notify('☁️ 本机未同步订单已自动上传至云端！');
+        ghSafeRerender(true);
+      }
+    }
     return;
   }
   if (act === 'ghClearToken') {
@@ -2383,7 +2637,7 @@ document.addEventListener('click', async e => {
     ghSetToken('');
     GH_STATE.status = 'local';
     closeModal();
-    notify('已清除本机同步 Token（仅本地模式）');
+    notify('已清除本机同步 Token（仅本地模式，本地数据保留）');
     ghSafeRerender(true);
     return;
   }
@@ -2399,12 +2653,15 @@ document.addEventListener('click', async e => {
     const tok = ($('#ghSetTok').value || '').trim();
     if (tok) ghSetToken(tok);
     GH_STATE.sha = '';
-    notify('✦ 云端配置已保存，正在拉取验证...');
+    notify('✦ 云端配置已保存，正在拉取并验证写入...');
     const r = await ghPull({ force: true, forceRender: true });
     if (r.ok && ghGetToken()) {
       GH_STATE.pendingPush = true;
       await ghDrainPush();
-      if (GH_STATE.status === 'synced') notify('☁️ GitHub 云端读写测试通过！');
+      if (GH_STATE.status === 'synced') {
+        notify('☁️ GitHub 云端读写测试通过！');
+        ghSafeRerender(true);
+      }
     }
     return;
   }
