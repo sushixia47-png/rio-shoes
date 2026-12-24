@@ -1,5 +1,5 @@
 {
-  "seq": 98,
+  "seq": 100,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -64,7 +64,7 @@
             "note": "手机礼盒包装锁单"
           }
         },
-        "locked": true,
+        "locked": false,
         "locked_at": "2026-12-25 01:56:01",
         "lock_count": 1
       }
@@ -577,6 +577,14 @@
   "issues": [],
   "events": [
     {
+      "id": 100,
+      "time": "12-25 01:56",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "最高权限返工解锁：线上跨设备返工实测",
+      "ok": false
+    },
+    {
       "id": 98,
       "time": "12-25 01:56",
       "who": "管理员",
@@ -945,5 +953,15 @@
       "ok": true
     }
   ],
-  "unlock_logs": []
+  "unlock_logs": [
+    {
+      "id": 99,
+      "order_id": 87,
+      "order_no": "DD008",
+      "time": "2026-12-25 01:56:07",
+      "reason": "线上跨设备返工实测",
+      "by": "最高权限（超级管理员）",
+      "locked_at": "2026-12-25 01:56:01"
+    }
+  ]
 }
