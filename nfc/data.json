@@ -1,5 +1,5 @@
 {
-  "seq": 61,
+  "seq": 66,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -41,17 +41,17 @@
           "print": {
             "done": true,
             "time": "2026-12-25 01:54:42",
-            "note": ""
+            "note": "手机打印打卡"
           },
           "wash": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-25 01:54:42",
+            "note": "手机清洗烘烤打卡"
           },
           "paint": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-25 01:54:43",
+            "note": "手机喷漆打卡"
           },
           "nfc": {
             "done": false,
@@ -393,6 +393,46 @@
   ],
   "issues": [],
   "events": [
+    {
+      "id": 66,
+      "time": "12-25 01:54",
+      "who": "管理员",
+      "target": "DD005 · 云端实测客户",
+      "action": "保存「喷漆」环节备注",
+      "ok": true
+    },
+    {
+      "id": 65,
+      "time": "12-25 01:54",
+      "who": "管理员",
+      "target": "DD005 · 云端实测客户",
+      "action": "闭环环节完成：喷漆",
+      "ok": true
+    },
+    {
+      "id": 64,
+      "time": "12-25 01:54",
+      "who": "管理员",
+      "target": "DD005 · 云端实测客户",
+      "action": "保存「清洗烘烤」环节备注",
+      "ok": true
+    },
+    {
+      "id": 63,
+      "time": "12-25 01:54",
+      "who": "管理员",
+      "target": "DD005 · 云端实测客户",
+      "action": "闭环环节完成：清洗烘烤",
+      "ok": true
+    },
+    {
+      "id": 62,
+      "time": "12-25 01:54",
+      "who": "管理员",
+      "target": "DD005 · 云端实测客户",
+      "action": "保存「打印」环节备注",
+      "ok": true
+    },
     {
       "id": 61,
       "time": "12-25 01:54",
