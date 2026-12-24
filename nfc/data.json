@@ -1,5 +1,5 @@
 {
-  "seq": 100,
+  "seq": 101,
   "settings": {
     "base_url": "https://sushixia47-png.github.io/rio-shoes/nfc",
     "sim": true,
@@ -64,9 +64,9 @@
             "note": "手机礼盒包装锁单"
           }
         },
-        "locked": false,
-        "locked_at": "2026-12-25 01:56:01",
-        "lock_count": 1
+        "locked": true,
+        "locked_at": "2026-12-25 01:56:10",
+        "lock_count": 2
       }
     },
     {
@@ -576,6 +576,14 @@
   ],
   "issues": [],
   "events": [
+    {
+      "id": 101,
+      "time": "12-25 01:56",
+      "who": "管理员",
+      "target": "DD008 · 云端实测客户",
+      "action": "礼盒包装完成 → 闭环锁定（第 2 次），专属页转为免密只读客户页",
+      "ok": true
+    },
     {
       "id": 100,
       "time": "12-25 01:56",
