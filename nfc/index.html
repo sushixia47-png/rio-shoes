@@ -763,7 +763,7 @@ body::before {
   height: 100%;
 }
 .ocard:hover { background: #1A1A20; border-color: rgba(214,182,118,0.30); }
-.ocard-title { font-size: 18px; font-weight: 700; color: #F4F1EA; }
+.ocard-title { font-size: 18px; font-weight: 700; color: #F4F1EA; min-width: 0; }
 .ocard-note { font-size: 12px; font-weight: 500; color: #9E9A91; }
 .ocard-sub {
   font-size: 12px; color: #8A857C;
@@ -961,8 +961,13 @@ body::before {
   .media-tab { font-size: 12px; white-space: nowrap; padding: 8px 4px; }
 }
 @media (max-width: 480px) {
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .toolbar > .btn.gold { flex: 0 0 auto; padding-left: 10px; padding-right: 10px; }
+  .toolbar .tabs { flex: 1 1 auto; min-width: 0; justify-content: space-between; }
+  .toolbar .tab { padding: 6px 7px; font-size: 12px; white-space: nowrap; }
   .toolbar .search-box { flex: 1 1 100%; width: 100%; min-width: 0; }
+  .ocard-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ocard-head > div { min-width: 0; }
   .order-grid { grid-template-columns: 1fr; }
   .pet-avatar-btn { width: 40px; height: 40px; }
   .pet-avatar-btn svg { width: 26px; height: 26px; }
