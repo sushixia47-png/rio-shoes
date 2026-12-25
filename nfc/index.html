@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.1 Direct Check: unfinished shoe page skips admin password -->
+<!-- DUCHAN NFC v5.2 Unified Media: effect + pattern in one 4-tab card -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -637,6 +637,48 @@ body::before {
   .pet-bubble { max-width: 210px; font-size: 12px; }
 }
 
+
+/* v5.2 unified media tabs */
+.media-hd { align-items: flex-start; }
+.media-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  gap: 4px;
+  background: rgba(0,0,0,0.35);
+  padding: 3px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  margin-left: auto;
+}
+.media-tab {
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.media-tab.active {
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  color: #14120d;
+}
+.pattern-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: -2px 0 9px;
+}
+.pattern-note b { color: var(--text); }
+@media (max-width: 720px) {
+  .media-hd { flex-direction: column; align-items: stretch; }
+  .media-tabs {
+    width: 100%;
+    margin-left: 0;
+    grid-template-columns: 1fr 1fr;
+  }
+  .media-tab { padding: 8px 6px; font-size: 12.5px; }
+}
+
 </style>
 </head>
 <body>
@@ -1218,7 +1260,7 @@ body::before {
     return (DB.orders || []).find(o => String(o.code || '').toUpperCase() === k) || null;
   }
   function getLR(prefix) {
-    if (!UI.lrState[prefix]) UI.lrState[prefix] = { eff: 'left', pat: 'left', eggOpen: false };
+    if (!UI.lrState[prefix]) UI.lrState[prefix] = { view: 'effL', eff: 'left', pat: 'left', eggOpen: false };
     return UI.lrState[prefix];
   }
 
@@ -1230,13 +1272,16 @@ body::before {
     const effR = o.effect_right || '';
     const patL = o.pattern_left || '';
     const patR = o.pattern_right || '';
-    const curEff = st.eff === 'right' ? effR : effL;
-    const effFallback = !curEff && (st.eff === 'right' ? effL : effR);
-    const showEffSrc = curEff || effFallback || '';
-    const curPat = st.pat === 'right' ? patR : patL;
-    const patFallback = !curPat && (st.pat === 'right' ? patL : patR);
-    const showPatSrc = curPat || patFallback || '';
+    const view = st.view || 'effL';
+    const mediaMap = {
+      effL: { src: effL, label: '左脚效果图', empty: '暂未上传左脚效果图', kind: 'effect' },
+      effR: { src: effR, label: '右脚效果图', empty: '暂未上传右脚效果图', kind: 'effect' },
+      patL: { src: patL, label: '左脚图案', empty: '暂未上传左脚图案', kind: 'pattern' },
+      patR: { src: patR, label: '右脚图案', empty: '暂未上传右脚图案', kind: 'pattern' }
+    };
+    const cur = mediaMap[view] || mediaMap.effL;
     const eggText = getEggText(o);
+    const tab = (key, label) => '<button type="button" class="media-tab ' + (view === key ? 'active' : '') + '" data-cview="' + key + '" data-cpfx="' + esc(prefix) + '">' + label + '</button>';
 
     return '<div class="cust-shell" data-cbox="' + esc(prefix) + '">' +
       '<div class="cust-card cust-hero">' +
@@ -1251,38 +1296,22 @@ body::before {
         '</div>' +
       '</div>' +
 
-      // Effect Image Card
-      '<div class="cust-card">' +
-        '<div class="sec-hd">' +
-          '<div class="sec-title">👟 鞋子效果图</div>' +
-          '<div class="lr-switch">' +
-            '<button type="button" class="lr-btn ' + (st.eff === 'left' ? 'active' : '') + '" data-ceff="left" data-cpfx="' + esc(prefix) + '">左脚效果图</button>' +
-            '<button type="button" class="lr-btn ' + (st.eff === 'right' ? 'active' : '') + '" data-ceff="right" data-cpfx="' + esc(prefix) + '">右脚效果图</button>' +
+      // Unified effect + pattern card
+      '<div class="cust-card media-card">' +
+        '<div class="sec-hd media-hd">' +
+          '<div class="sec-title">👟 鞋子效果图与图案</div>' +
+          '<div class="media-tabs" role="tablist">' +
+            tab('effL', '左脚效果图') +
+            tab('effR', '右脚效果图') +
+            tab('patL', '左脚图案') +
+            tab('patR', '右脚图案') +
           '</div>' +
         '</div>' +
-        '<div class="media-stage">' +
-          (showEffSrc
-            ? '<img class="swap-in" src="' + esc(showEffSrc) + '" alt="鞋子效果图" />' +
-              (effFallback ? '<div class="media-hint">未单独上传' + (st.eff === 'right' ? '右脚' : '左脚') + '，当前展示另一脚参考</div>' : '')
-            : '<div class="media-empty">暂未上传效果图</div>') +
-        '</div>' +
-      '</div>' +
-
-      // Pattern Card
-      '<div class="cust-card">' +
-        '<div class="sec-hd">' +
-          '<div class="sec-title">🎨 专属图案</div>' +
-          '<div class="lr-switch">' +
-            '<button type="button" class="lr-btn ' + (st.pat === 'left' ? 'active' : '') + '" data-cpat="left" data-cpfx="' + esc(prefix) + '">左脚图案</button>' +
-            '<button type="button" class="lr-btn ' + (st.pat === 'right' ? 'active' : '') + '" data-cpat="right" data-cpfx="' + esc(prefix) + '">右脚图案</button>' +
-          '</div>' +
-        '</div>' +
-        (o.pattern ? '<div style="font-size:13px;color:var(--muted);margin-bottom:9px">图案名称：<b style="color:var(--text)">' + esc(o.pattern) + '</b></div>' : '') +
-        '<div class="media-stage">' +
-          (showPatSrc
-            ? '<img class="swap-in" src="' + esc(showPatSrc) + '" alt="专属图案" />' +
-              (patFallback ? '<div class="media-hint">未单独上传' + (st.pat === 'right' ? '右脚' : '左脚') + '图案，当前展示另一脚参考</div>' : '')
-            : '<div class="media-empty">' + (o.pattern ? ('专属图案：' + esc(o.pattern)) : '暂未上传图案图片') + '</div>') +
+        ((cur.kind === 'pattern' && o.pattern) ? '<div class="pattern-note">图案名称：<b>' + esc(o.pattern) + '</b></div>' : '') +
+        '<div class="media-stage" data-media-view="' + esc(view) + '">' +
+          (cur.src
+            ? '<img class="swap-in" src="' + esc(cur.src) + '" alt="' + esc(cur.label) + '" />'
+            : '<div class="media-empty">' + esc(cur.empty) + (cur.kind === 'pattern' && o.pattern ? ('<div style="margin-top:6px">图案名称：' + esc(o.pattern) + '</div>') : '') + '</div>') +
         '</div>' +
       '</div>' +
 
@@ -1747,21 +1776,11 @@ body::before {
   }
 
   document.addEventListener('click', async (e) => {
-    // Customer L/R switchers
-    const ceff = e.target.closest('[data-ceff]');
-    if (ceff) {
-      const pfx = ceff.dataset.cpfx;
-      getLR(pfx).eff = ceff.dataset.ceff;
-      const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
-      const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
-      const o = findOrder(code);
-      if (box && o) box.outerHTML = renderCustomerPage(o, pfx);
-      return;
-    }
-    const cpat = e.target.closest('[data-cpat]');
-    if (cpat) {
-      const pfx = cpat.dataset.cpfx;
-      getLR(pfx).pat = cpat.dataset.cpat;
+    // Unified 4-tab media switcher
+    const cview = e.target.closest('[data-cview]');
+    if (cview) {
+      const pfx = cview.dataset.cpfx;
+      getLR(pfx).view = cview.dataset.cview;
       const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
       const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
       const o = findOrder(code);
