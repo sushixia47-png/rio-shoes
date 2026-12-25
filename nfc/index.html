@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.5 Station: 4-step unified workflow + USB HID workshop station mode -->
+<!-- DUCHAN NFC v5.6 Station Flow: 3-step station setup guide -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -1299,6 +1299,275 @@ body::before {
   .st-ime-hint { display: none; }
 }
 
+
+/* ===== v5.6 Station setup guide (unlocked ?mode=station) ===== */
+.st-guide {
+  background: linear-gradient(180deg, #16161b 0%, #121216 100%);
+  border: 1px solid rgba(214,182,118,0.34);
+  border-radius: 22px;
+  padding: 22px 22px 8px;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+}
+.st-guide-hd {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 0 4px 16px;
+  border-bottom: 1px solid rgba(214,182,118,0.16);
+  margin-bottom: 8px;
+}
+.st-guide-kicker {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #D6B676;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.st-guide-hd h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.25;
+  color: #F7F3EA;
+  font-weight: 800;
+}
+.st-guide-progress {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(214,182,118,0.14);
+  border: 1px solid rgba(214,182,118,0.42);
+  color: #F3E2B8;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.st-flow { list-style: none; margin: 0; padding: 6px 0 0; }
+.st-flow-item {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 14px;
+  position: relative;
+  padding: 14px 0 18px;
+}
+.st-flow-rail { position: relative; display: flex; justify-content: center; }
+.st-flow-item:not(:last-child) .st-flow-rail::after {
+  content: "";
+  position: absolute;
+  top: 48px;
+  bottom: -18px;
+  width: 2px;
+  background: linear-gradient(180deg, #D6B676, rgba(214,182,118,0.28));
+}
+.st-flow-num {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #D6B676;
+  background: #0D0D10;
+  border: 2px solid rgba(214,182,118,0.55);
+  position: relative;
+  z-index: 1;
+}
+.st-flow-item.done .st-flow-num,
+.st-flow-item.current .st-flow-num {
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  color: #16130d;
+  border-color: #D6B676;
+  box-shadow: 0 0 18px rgba(214,182,118,0.28);
+}
+.st-flow-item.wait .st-flow-num {
+  color: #8d877c;
+  border-color: rgba(255,255,255,0.14);
+}
+.st-flow-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #F4F1EA;
+  margin: 8px 0 12px;
+}
+.st-flow-item.wait .st-flow-title { color: #b7b1a6; }
+.st-guide .st-zones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.st-guide .st-zone-btn {
+  min-height: 52px;
+  height: 52px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: #0F0F13;
+  border: 1.5px solid rgba(214,182,118,0.22);
+  color: #E7E1D6;
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.st-guide .st-zone-btn.active {
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  color: #16130d;
+  border-color: #D6B676;
+  box-shadow: 0 0 0 3px rgba(214,182,118,0.18), 0 8px 22px rgba(214,182,118,0.18);
+}
+.st-zone-check { font-weight: 900; }
+.st-empty-callout {
+  border: 1.5px solid #D6B676;
+  background: rgba(214,182,118,0.10);
+  color: #F6E7C1;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  box-shadow: 0 0 0 4px rgba(214,182,118,0.06);
+}
+.st-prof-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.st-prof-card {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 46px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0F0F13;
+  border: 1.5px solid rgba(255,255,255,0.12);
+}
+.st-prof-card.active {
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  border-color: #D6B676;
+  box-shadow: 0 0 0 3px rgba(214,182,118,0.16);
+}
+.st-prof-card .st-prof-pick {
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #F4F1EA;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.st-prof-card.active .st-prof-pick { color: #16130d; }
+.st-prof-card .st-prof-del {
+  min-width: 42px;
+  min-height: 46px;
+  padding: 0 12px;
+  font-size: 18px;
+  color: #b7b1a6;
+  border-left: 1px solid rgba(255,255,255,0.10);
+}
+.st-prof-card.active .st-prof-del {
+  color: #3a3224;
+  border-left-color: rgba(22,19,13,0.18);
+}
+.st-add-form {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.st-add-form input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+  color: #F7F3EA;
+  background: #0C0C0F;
+  border: 1.5px solid rgba(214,182,118,0.55);
+  border-radius: 14px;
+}
+.st-add-form input::placeholder { color: #b9b2a6; }
+.st-add-btn {
+  height: 46px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1.5px solid #D6B676;
+  color: #F3E2B8;
+  background: rgba(214,182,118,0.08);
+}
+.st-add-btn.solid {
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  color: #16130d;
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(214,182,118,0.22);
+}
+.st-ready-bar {
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.st-ready-bar.ready {
+  background: rgba(78,168,133,0.14);
+  border: 1px solid rgba(78,168,133,0.45);
+  color: #b7f0d6;
+}
+.st-ready-bar.wait {
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(214,182,118,0.38);
+  color: #d8c79a;
+}
+.st-lock-go {
+  width: 100%;
+  height: 54px;
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.st-lock-go.ready {
+  background: linear-gradient(135deg, #F0DCA8, #D6B676 55%, #C9A45E);
+  color: #16130d;
+  box-shadow: 0 10px 28px rgba(214,182,118,0.32), 0 0 24px rgba(214,182,118,0.18);
+}
+.st-lock-go.wait {
+  background: rgba(255,255,255,0.04);
+  color: #8f8a80;
+  border: 1px solid rgba(255,255,255,0.08);
+  cursor: not-allowed;
+}
+.st-guide-foot {
+  margin: 14px 4px 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: #8d887e;
+}
+@media (max-width: 760px) {
+  .st-guide { padding: 16px 12px 6px; }
+  .st-guide-hd h1 { font-size: 21px; }
+  .st-flow-item { grid-template-columns: 44px 1fr; gap: 10px; }
+  .st-flow-num { width: 40px; height: 40px; font-size: 13px; }
+  .st-flow-item:not(:last-child) .st-flow-rail::after { top: 42px; }
+  .st-guide .st-zones { grid-template-columns: repeat(2, 1fr); }
+  .st-guide .st-zone-btn { font-size: 15px; min-height: 50px; height: 50px; }
+  .st-add-form { flex-direction: column; }
+  .st-add-btn { width: 100%; }
+  .st-lock-go { font-size: 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -2409,6 +2678,11 @@ body::before {
   }
 
   async function handleStationScan(rawInput, source = 'hid') {
+    if (!ST.locked) {
+      ST.feedback = { type: 'warn', text: '请先按上方 3 步完成工位准备，并锁定本工位后再刷卡' };
+      render();
+      return;
+    }
     const code = extractOrderCode(rawInput);
     if (!code) { toast('未识别到有效订单短码', true); return; }
     const o = findOrder(code);
@@ -2519,26 +2793,72 @@ body::before {
       '</div>';
     } else {
       const stepTabs = STEPS.map(s =>
-        '<button type="button" class="st-zone-btn ' + (ST.step === s.key ? 'active' : '') + '" data-act="stPickStep" data-step="' + s.key + '">' + s.num + '. ' + esc(s.name) + '</button>'
+        '<button type="button" class="st-zone-btn ' + (ST.step === s.key ? 'active' : '') + '" data-act="stPickStep" data-step="' + s.key + '">' +
+          '<span>' + s.num + '. ' + esc(s.name) + '</span>' +
+          (ST.step === s.key ? '<span class="st-zone-check" aria-hidden="true">✓</span>' : '') +
+        '</button>'
       ).join('');
       const chips = curProfs.length ? curProfs.map(name =>
-        '<div class="st-prof-chip ' + (ST.operator === name ? 'active' : '') + '">' +
-          '<button type="button" class="st-prof-pick" data-act="stPickOp" data-op="' + esc(name) + '">' + esc(name) + '</button>' +
-          '<button type="button" class="st-prof-del" data-act="stDelOp" data-op="' + esc(name) + '" title="删除档案">×</button>' +
+        '<div class="st-prof-card ' + (ST.operator === name ? 'active' : '') + '">' +
+          '<button type="button" class="st-prof-pick" data-act="stPickOp" data-op="' + esc(name) + '">' +
+            (ST.operator === name ? '<span aria-hidden="true">✓</span>' : '') +
+            '<span>' + esc(name) + '</span>' +
+          '</button>' +
+          '<button type="button" class="st-prof-del" data-act="stDelOp" data-op="' + esc(name) + '" title="删除档案" aria-label="删除档案">×</button>' +
         '</div>'
-      ).join('') : '<span style="font-size:12.5px;color:var(--muted)">该工序暂无人员/工位档案，请在右侧新建</span>';
+      ).join('') : '';
+      const ready = !!(ST.step && ST.operator);
+      const doneSteps = ready ? 2 : 1;
+      const currentStep = ready ? 3 : 2;
+      const progressText = '已完成 ' + doneSteps + ' / 3 步 · 当前第 ' + currentStep + ' 步';
+      const emptyCallout = curProfs.length ? '' :
+        '<div class="st-empty-callout" id="stEmptyCallout">当前工序还没有你的工位档案，先输入名称点添加</div>';
+      const summary = ready
+        ? '<div class="st-ready-bar ready" id="stReadyBar">已就绪：' + esc(curStepObj.num + '. ' + curStepObj.name) + ' · ' + esc(ST.operator) + '</div>'
+        : '<div class="st-ready-bar wait" id="stReadyBar">请先在第 2 步添加并选择你的工位</div>';
+      const lockBtn = ready
+        ? '<button type="button" class="st-lock-go ready" id="stLockGo" data-act="stationLock">锁定本工位，开始刷卡感应 →</button>'
+        : '<button type="button" class="st-lock-go wait" id="stLockGo" data-act="stationLock" disabled>锁定本工位，开始刷卡感应 →</button>';
 
-      zoneBarHtml = '<div class="st-config-card" id="stConfigCard">' +
-        '<div class="st-zones" role="tablist">' + stepTabs + '</div>' +
-        '<div class="st-prof-row">' +
-          '<div class="st-prof-list">' + chips + '</div>' +
-          '<div class="st-prof-add">' +
-            '<input type="text" id="stNewProfInput" placeholder="新建人员/工位，如：打磨 1 号 · 张师傅" />' +
-            '<button type="button" class="btn sm" data-act="stAddOp">+ 新建</button>' +
-            '<button type="button" class="btn gold sm" data-act="stationLock" ' + (ST.operator ? '' : 'disabled') + '>锁定本工位</button>' +
+      zoneBarHtml = '<section class="st-guide" id="stGuide">' +
+        '<header class="st-guide-hd">' +
+          '<div>' +
+            '<div class="st-guide-kicker">车间工位感应</div>' +
+            '<h1>工位开班准备 · 3 步开启刷卡感应</h1>' +
           '</div>' +
-        '</div>' +
-      '</div>';
+          '<div class="st-guide-progress" id="stGuideProgress">' + progressText + '</div>' +
+        '</header>' +
+        '<ol class="st-flow">' +
+          '<li class="st-flow-item done" id="stFlow1">' +
+            '<div class="st-flow-rail"><span class="st-flow-num">01</span></div>' +
+            '<div class="st-flow-body">' +
+              '<div class="st-flow-title">STEP 1 · 选择你的工序分区</div>' +
+              '<div class="st-zones" role="tablist">' + stepTabs + '</div>' +
+            '</div>' +
+          '</li>' +
+          '<li class="st-flow-item ' + (ready ? 'done' : 'current') + '" id="stFlow2">' +
+            '<div class="st-flow-rail"><span class="st-flow-num">02</span></div>' +
+            '<div class="st-flow-body">' +
+              '<div class="st-flow-title">STEP 2 · 新建或选择你的个人 / 工位</div>' +
+              emptyCallout +
+              (chips ? '<div class="st-prof-cards" id="stProfCards">' + chips + '</div>' : '') +
+              '<form id="stAddProfForm" class="st-add-form">' +
+                '<input type="text" id="stNewProfInput" placeholder="输入你的工位或姓名，如：打磨 1 号 · 张师傅" autocomplete="off" />' +
+                '<button type="button" class="st-add-btn ' + (curProfs.length ? '' : 'solid') + '" id="stAddOpBtn" data-act="stAddOp">+ 添加我的工位</button>' +
+              '</form>' +
+            '</div>' +
+          '</li>' +
+          '<li class="st-flow-item ' + (ready ? 'current' : 'wait') + '" id="stFlow3">' +
+            '<div class="st-flow-rail"><span class="st-flow-num">03</span></div>' +
+            '<div class="st-flow-body">' +
+              '<div class="st-flow-title">STEP 3 · 锁定本工位，进入感应刷卡</div>' +
+              summary +
+              lockBtn +
+            '</div>' +
+          '</li>' +
+        '</ol>' +
+      '</section>' +
+      '<p class="st-guide-foot">锁定本工位后，页面将自动切换至全屏 NFC 刷卡与 4 图展示台</p>';
     }
 
     // Manual scan bar
@@ -2638,9 +2958,7 @@ body::before {
     '<div id="warnBannerSlot" style="padding:0 16px">' + warnBannerHtml() + '</div>' +
     '<div class="wrap st-wrap">' +
       zoneBarHtml +
-      scanBarHtml +
-      fbHtml +
-      stageHtml +
+      (ST.locked ? (scanBarHtml + fbHtml + stageHtml) : fbHtml) +
     '</div>';
   }
 
@@ -2648,6 +2966,11 @@ body::before {
   let hidBuf = '';
   let hidLastAt = 0;
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target && e.target.id === 'stNewProfInput') {
+      e.preventDefault();
+      document.getElementById('stAddOpBtn')?.click();
+      return;
+    }
     if (getRoute().mode !== 'station') return;
     if (document.getElementById('modalMask')) return;
     const ae = document.activeElement;
@@ -3241,6 +3564,12 @@ body::before {
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'stAddProfForm') {
+      e.preventDefault();
+      const addBtn = document.getElementById('stAddOpBtn');
+      if (addBtn) addBtn.click();
+      return;
+    }
     if (e.target.id === 'stManualScanForm') {
       e.preventDefault();
       const inp = document.getElementById('stationScanInput');
