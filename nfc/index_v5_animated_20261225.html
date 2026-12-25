@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
+<!-- DUCHAN NFC v5 Animated + Lattice Brand + Mini Pet -->
+<title>DUCHAN 3D · NFC 专属数字护照</title>
+<style>
+:root {
+  --bg: #090b10;
+  --bg2: #10131c;
+  --card: #151924;
+  --card2: #1b202e;
+  --border: rgba(255,255,255,0.09);
+  --border-gold: rgba(229,193,104,0.35);
+  --text: #f3f5fa;
+  --muted: #98a2b8;
+  --gold: #e5c168;
+  --gold2: #f5dc93;
+  --ok: #22c98c;
+  --warn: #f5a623;
+  --bad: #ff5c6c;
+  --radius: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+button { cursor: pointer; border: none; background: none; }
+input, textarea, select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color .15s, background .15s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--gold);
+  background: rgba(255,255,255,0.06);
+}
+textarea { resize: vertical; min-height: 70px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 15px; border-radius: 11px; font-weight: 600; font-size: 13.5px;
+  background: rgba(255,255,255,0.07); color: var(--text);
+  border: 1px solid var(--border);
+  transition: transform .12s, background .15s, opacity .15s;
+  white-space: nowrap;
+}
+.btn:hover { background: rgba(255,255,255,0.12); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.gold {
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  color: #14120d; border-color: transparent;
+}
+.btn.gold:hover { filter: brightness(1.06); }
+.btn.ok { background: rgba(34,201,140,0.16); color: #5ef0b9; border-color: rgba(34,201,140,0.35); }
+.btn.danger { background: rgba(255,92,108,0.15); color: #ff8c97; border-color: rgba(255,92,108,0.35); }
+.btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+.btn.lg { padding: 12px 18px; font-size: 15px; border-radius: 13px; }
+.btn.full { width: 100%; }
+
+/* Pills & Badges */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,0.07); color: var(--muted); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.pill.ok { background: rgba(34,201,140,0.15); color: #5ef0b9; border-color: rgba(34,201,140,0.35); }
+.pill.gold { background: rgba(229,193,104,0.15); color: var(--gold2); border-color: var(--border-gold); }
+.pill.warn { background: rgba(245,166,35,0.16); color: #ffd07a; border-color: rgba(245,166,35,0.4); }
+.pill.bad { background: rgba(255,92,108,0.16); color: #ff9aa4; border-color: rgba(255,92,108,0.4); }
+.pill.click { cursor: pointer; }
+
+/* Toast */
+#toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(18px);
+  background: rgba(20,24,34,0.96); color: var(--text);
+  border: 1px solid var(--border-gold); border-radius: 12px;
+  padding: 10px 18px; font-size: 13.5px; font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  opacity: 0; pointer-events: none; transition: all .22s; z-index: 9999;
+  max-width: calc(100vw - 32px); text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.err { border-color: rgba(255,92,108,0.7); color: #ffb3ba; }
+
+/* Top Bar */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(9,11,16,0.88); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+}
+.topbar-inner {
+  max-width: 1080px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.brand {
+  display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .4px; font-size: 15.5px;
+}
+.brand-dot {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  color: #14120d; display: grid; place-items: center; font-weight: 900; font-size: 13px;
+}
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Warning Banner */
+.warn-banner {
+  max-width: 1080px; margin: 12px auto 0; padding: 11px 14px;
+  border-radius: 12px; cursor: pointer;
+  background: rgba(245,166,35,0.14); border: 1px solid rgba(245,166,35,0.45);
+  color: #ffd78c; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.warn-banner.err {
+  background: rgba(255,92,108,0.15); border-color: rgba(255,92,108,0.45); color: #ffb2ba;
+}
+
+/* Main container */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
+.wrap-sm { max-width: 520px; margin: 0 auto; padding: 16px 14px 48px; }
+
+/* Toolbar */
+.toolbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tabs { display: flex; gap: 6px; background: var(--bg2); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+.tab {
+  padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted);
+}
+.tab.active { background: var(--card2); color: var(--gold2); }
+.search-box { flex: 1; min-width: 190px; }
+
+/* Order Cards */
+.order-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
+}
+.ocard {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px; display: flex; flex-direction: column; gap: 11px;
+  transition: border-color .15s, transform .12s;
+}
+.ocard:hover { border-color: var(--border-gold); }
+.ocard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ocard-title { font-weight: 800; font-size: 16px; line-height: 1.3; }
+.ocard-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.ocard-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.mini-step {
+  height: 6px; border-radius: 99px; background: rgba(255,255,255,0.09);
+}
+.mini-step.done { background: var(--ok); }
+.mini-step.done.locked { background: var(--gold); }
+.url-row {
+  display: flex; align-items: center; gap: 7px;
+  background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 10px;
+  padding: 6px 8px;
+}
+.url-text {
+  flex: 1; min-width: 0; font-size: 12px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ocard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Login / Gate Card */
+.gate-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.gate-card {
+  width: 100%; max-width: 390px; background: var(--card);
+  border: 1px solid var(--border-gold); border-radius: 22px; padding: 26px 22px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+}
+.gate-title { font-size: 20px; font-weight: 800; margin: 10px 0 4px; }
+.gate-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+/* Modal */
+.modal-mask {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(4,6,10,0.78); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px;
+}
+.modal-box {
+  width: 100%; max-width: 680px;
+  max-height: calc(100vh - 28px);
+  background: var(--bg2); border: 1px solid var(--border-gold); border-radius: 20px;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+}
+.modal-box.sm { max-width: 460px; }
+.modal-hd {
+  padding: 15px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-shrink: 0;
+}
+.modal-hd h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+.modal-bd {
+  padding: 16px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1;
+}
+.modal-ft {
+  padding: 12px 18px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  background: var(--bg2); flex-shrink: 0;
+}
+
+/* Form */
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fitem { display: flex; flex-direction: column; gap: 5px; }
+.fitem.full { grid-column: 1 / -1; }
+.flabel { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.up-card {
+  background: var(--card); border: 1px dashed rgba(255,255,255,0.18); border-radius: 13px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.up-preview {
+  width: 100%; height: 112px; border-radius: 9px;
+  background: rgba(0,0,0,0.3); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px;
+}
+.up-preview img { width: 100%; height: 100%; object-fit: contain; }
+.up-btns { display: flex; gap: 6px; }
+
+/* 5-Step Progress Strip */
+.step-panel {
+  background: var(--card); border: 1px solid var(--border-gold); border-radius: 16px;
+  padding: 14px; margin-bottom: 16px;
+}
+.step-panel-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+.step-list { display: flex; flex-direction: column; gap: 9px; }
+.step-item {
+  background: var(--card2); border: 1px solid var(--border); border-radius: 13px;
+  padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.step-item.done { border-color: rgba(34,201,140,0.35); background: rgba(34,201,140,0.06); }
+.step-item.next { border-color: var(--border-gold); background: rgba(229,193,104,0.07); }
+.step-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.step-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-weight: 800; font-size: 13px;
+  background: rgba(255,255,255,0.09); color: var(--muted);
+}
+.step-item.done .step-num { background: var(--ok); color: #091710; }
+.step-item.next .step-num { background: var(--gold); color: #16130b; }
+.step-name { font-weight: 700; font-size: 14.5px; }
+.step-time { font-size: 11.5px; color: var(--muted); }
+.step-note-row { display: flex; gap: 6px; }
+.step-note-row input { padding: 7px 10px; font-size: 12.5px; border-radius: 9px; }
+
+/* Locked Banner */
+.locked-box {
+  background: linear-gradient(135deg, rgba(34,201,140,0.14), rgba(229,193,104,0.12));
+  border: 1px solid rgba(34,201,140,0.4); border-radius: 15px;
+  padding: 14px; margin-bottom: 16px;
+}
+.unlock-log {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px;
+}
+
+/* Customer Display Page (Luxury Black-Gold) */
+.cust-shell {
+  max-width: 480px; margin: 0 auto; padding: 18px 14px 44px;
+}
+.cust-card {
+  background: linear-gradient(180deg, #171b27 0%, #10131c 100%);
+  border: 1px solid var(--border-gold); border-radius: 22px;
+  padding: 18px 16px; margin-bottom: 14px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+}
+.cust-hero { text-align: center; padding: 22px 16px 18px; }
+.cust-kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(229,193,104,0.14); border: 1px solid var(--border-gold);
+  color: var(--gold2); font-size: 11.5px; font-weight: 700; letter-spacing: .8px;
+}
+.cust-h1 { font-size: 22px; font-weight: 800; margin: 12px 0 6px; line-height: 1.3; }
+.cust-model { font-size: 14px; color: var(--gold2); font-weight: 600; margin-bottom: 12px; }
+.cust-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.sec-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 11px; flex-wrap: wrap;
+}
+.sec-title { font-size: 14.5px; font-weight: 800; color: var(--gold2); }
+.lr-switch {
+  display: inline-flex; background: rgba(0,0,0,0.35); padding: 3px;
+  border-radius: 10px; border: 1px solid var(--border); gap: 3px;
+}
+.lr-btn {
+  padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+  color: var(--muted); transition: all .15s; white-space: nowrap;
+}
+.lr-btn.active {
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  color: #14120d;
+}
+.media-stage {
+  width: 100%; aspect-ratio: 4 / 3; border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, rgba(229,193,104,0.12), rgba(0,0,0,0.45));
+  border: 1px solid var(--border); overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.media-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.media-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 16px; }
+.media-hint {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  background: rgba(9,11,16,0.82); color: var(--gold2);
+  border: 1px solid var(--border-gold); border-radius: 999px;
+  padding: 3px 10px; font-size: 11.5px; white-space: nowrap;
+}
+.egg-box {
+  background: linear-gradient(135deg, rgba(229,193,104,0.14), rgba(229,193,104,0.04));
+  border: 1px dashed var(--border-gold); border-radius: 16px;
+  padding: 15px; text-align: center; cursor: pointer;
+}
+.egg-body {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  text-align: left; color: var(--text); font-size: 13.5px; line-height: 1.65;
+}
+.cust-foot {
+  text-align: center; color: var(--muted); font-size: 12px; margin-top: 16px; opacity: 0.75;
+}
+
+/* Preview wrapper inside admin/unfinished */
+.preview-wrap {
+  border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px;
+}
+.preview-wrap .cust-shell { padding: 8px 0 0; max-width: 100%; }
+
+/* Settings section */
+.set-sec {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 12px;
+}
+.set-sec h4 { margin: 0 0 10px; font-size: 14px; color: var(--gold2); }
+
+/* Empty state */
+.empty {
+  text-align: center; padding: 48px 16px; color: var(--muted);
+  background: var(--card); border: 1px dashed var(--border); border-radius: 16px;
+}
+
+@media (max-width: 600px) {
+  .fgrid, .up-grid { grid-template-columns: 1fr; }
+  .order-grid { grid-template-columns: 1fr; }
+  .topbar { padding: 10px 12px; }
+  .modal-mask { padding: 8px; }
+  .modal-box { max-height: calc(100vh - 16px); border-radius: 16px; }
+  .modal-hd, .modal-bd, .modal-ft { padding: 12px 14px; }
+  .lr-btn { padding: 5px 9px; font-size: 12px; }
+}
+
+/* ===== v5 Atmosphere, Brand, Micro-Animations & DUCHAN Mini Pet ===== */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(680px 360px at 14% -6%, rgba(229,193,104,0.12), transparent 65%),
+    radial-gradient(560px 320px at 88% 8%, rgba(34,201,140,0.06), transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(229,193,104,0.11) 1px, transparent 0);
+  background-size: auto, auto, 26px 26px;
+}
+
+/* Enhanced Brand Lockup */
+.brand-lockup {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.brand-emblem {
+  width: 36px; height: 36px; flex-shrink: 0; position: relative;
+  border-radius: 11px; overflow: hidden;
+  background: linear-gradient(145deg, #1b2030, #0d1018);
+  border: 1px solid rgba(229,193,104,0.48);
+  box-shadow: 0 4px 16px rgba(229,193,104,0.18), inset 0 1px 0 rgba(255,255,255,0.12);
+  display: grid; place-items: center;
+}
+.brand-emblem::after {
+  content: ""; position: absolute; inset: -40%;
+  background: linear-gradient(115deg, transparent 35%, rgba(245,220,147,0.32) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: brandShimmer 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.brand-emblem svg { width: 26px; height: 26px; display: block; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-main-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.brand-name {
+  font-size: 16px; font-weight: 900; letter-spacing: .8px; line-height: 1.15;
+  background: linear-gradient(135deg, #fff5d6 0%, #e5c168 62%, #c9993a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  white-space: nowrap;
+}
+.brand-rule {
+  width: 1px; height: 12px; background: linear-gradient(180deg, transparent, rgba(229,193,104,0.6), transparent);
+  flex-shrink: 0;
+}
+.brand-sub-pill {
+  font-size: 11px; font-weight: 600; color: var(--gold2);
+  background: rgba(229,193,104,0.11); border: 1px solid rgba(229,193,104,0.28);
+  padding: 1.5px 7px; border-radius: 999px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px;
+}
+
+@keyframes brandShimmer {
+  0%, 72%, 100% { transform: translateX(-120%); }
+  88% { transform: translateX(120%); }
+}
+
+/* Breathing Sync Pill */
+#syncPill.ok {
+  position: relative;
+  box-shadow: 0 0 14px rgba(34,201,140,0.16);
+}
+#syncPill.ok::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #3ff2b2; box-shadow: 0 0 8px #3ff2b2;
+  animation: syncPulse 2.2s ease-in-out infinite;
+  display: inline-block; margin-right: 2px;
+}
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+/* Order Card Stagger & Hover Glow */
+.wrap, .wrap-sm { padding-bottom: 92px; }
+.ocard {
+  position: relative; overflow: hidden;
+  animation: cardIn .34s cubic-bezier(.22,1,.36,1) both;
+  animation-delay: calc(min(var(--idx, 0), 8) * 38ms);
+  transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .2s, box-shadow .2s;
+}
+.ocard::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229,193,104,0.35), transparent);
+  opacity: 0; transition: opacity .22s;
+}
+.ocard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(229,193,104,0.48);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.38), 0 0 0 1px rgba(229,193,104,0.12);
+}
+.ocard:hover::before { opacity: 1; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Smooth Modal & Media Transitions */
+.modal-mask { animation: maskIn .18s ease-out both; }
+.modal-box { animation: modalIn .22s cubic-bezier(.22,1,.36,1) both; }
+@keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.media-stage img.swap-in {
+  animation: mediaSwap .26s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes mediaSwap {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 5-Step Progress Glow & Check Pop */
+.step-item { transition: border-color .22s, background .22s, transform .18s; }
+.step-item.next {
+  box-shadow: 0 0 0 1px rgba(229,193,104,0.22), 0 6px 20px rgba(229,193,104,0.09);
+  animation: nextStepGlow 2.8s ease-in-out infinite;
+}
+.step-item.done .step-num { animation: checkPop .28s cubic-bezier(.22,1,.36,1); }
+@keyframes nextStepGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(229,193,104,0.2), 0 4px 16px rgba(229,193,104,0.07); }
+  50% { box-shadow: 0 0 0 1px rgba(229,193,104,0.45), 0 6px 22px rgba(229,193,104,0.16); }
+}
+@keyframes checkPop {
+  0% { transform: scale(0.7); }
+  70% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.locked-box {
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 26px rgba(34,201,140,0.12);
+}
+.locked-box::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(245,220,147,0.16) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: brandShimmer 4.8s ease-in-out infinite;
+}
+
+/* Celebration Sparkles */
+.sparkle-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden;
+}
+.sparkle-dot {
+  position: absolute; left: 50%; top: 44%;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold2);
+  box-shadow: 0 0 10px var(--gold);
+  animation: sparkleFly 1.15s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes sparkleFly {
+  0% { opacity: 1; transform: translate(-50%,-50%) scale(0.4); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(180deg); }
+}
+
+/* ===== DUCHAN Mini Lattice Assistant / Pet ===== */
+.duchan-pet {
+  position: fixed; right: 16px; bottom: 16px; z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.duchan-pet.modal-behind { opacity: 0; pointer-events: none !important; transform: scale(0.85); }
+.pet-bubble {
+  max-width: 248px;
+  background: rgba(18,22,33,0.95);
+  border: 1px solid rgba(229,193,104,0.48);
+  color: #f6e7bd;
+  font-size: 12.5px; font-weight: 600; line-height: 1.45;
+  padding: 8px 12px; border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.48);
+  opacity: 0; transform: translateY(8px) scale(0.95);
+  transition: opacity .22s, transform .22s;
+  pointer-events: none;
+}
+.pet-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+.pet-body-wrap {
+  position: relative; pointer-events: auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.pet-avatar-btn {
+  width: 58px; height: 58px; border-radius: 50%; padding: 0;
+  background: radial-gradient(circle at 35% 28%, #262c3e, #0f121a 72%);
+  border: 1.5px solid rgba(229,193,104,0.58);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.5), 0 0 18px rgba(229,193,104,0.22);
+  display: grid; place-items: center;
+  animation: petFloat 3.4s ease-in-out infinite;
+  transition: transform .16s, box-shadow .2s;
+}
+.pet-avatar-btn:hover { box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 0 24px rgba(229,193,104,0.38); }
+.pet-avatar-btn:active { transform: scale(0.92); }
+.pet-avatar-btn svg { width: 46px; height: 46px; display: block; }
+.pet-min-btn {
+  position: absolute; top: -4px; right: -4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #171b27; color: var(--gold2);
+  border: 1px solid rgba(229,193,104,0.45);
+  font-size: 12px; font-weight: 800; line-height: 1;
+  display: grid; place-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+.pet-min-btn:hover { background: var(--gold); color: #14120d; }
+
+/* Minimized gold badge */
+.duchan-pet.minimized .pet-avatar-btn {
+  width: 38px; height: 38px;
+  background: linear-gradient(145deg, #252015, #12151f);
+  border-color: rgba(229,193,104,0.65);
+  animation: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 12px rgba(229,193,104,0.2);
+}
+.duchan-pet.minimized .pet-avatar-btn svg { width: 22px; height: 22px; }
+.duchan-pet.minimized .pet-min-btn { display: none; }
+
+/* Pet moods & eye blink */
+.duchan-pet.happy .pet-avatar-btn { animation: petBounce .55s cubic-bezier(.22,1,.36,1); }
+.duchan-pet.celebrate .pet-avatar-btn { animation: petCelebrate .8s cubic-bezier(.22,1,.36,1); }
+.pet-eyes { transform-origin: 28px 28px; animation: petBlink 4.6s ease-in-out infinite; }
+.pet-halo { transform-origin: 28px 10px; animation: haloPulse 2.6s ease-in-out infinite; }
+@keyframes petFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes petBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-11px) scale(1.07); }
+  65% { transform: translateY(-2px) scale(0.97); }
+}
+@keyframes petCelebrate {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: translateY(-14px) scale(1.12) rotate(-8deg); }
+  60% { transform: translateY(-8px) scale(1.1) rotate(8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes petBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.35; }
+}
+
+@media (max-width: 600px) {
+  .brand-emblem { width: 32px; height: 32px; border-radius: 9px; }
+  .brand-emblem svg { width: 22px; height: 22px; }
+  .brand-name { font-size: 14.5px; }
+  .brand-sub-pill { font-size: 10.5px; max-width: 126px; padding: 1px 6px; }
+  .duchan-pet { right: 10px; bottom: 12px; }
+  .pet-avatar-btn { width: 46px; height: 46px; }
+  .pet-avatar-btn svg { width: 36px; height: 36px; }
+  .pet-bubble { max-width: 210px; font-size: 12px; }
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<div id="petRoot"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== 1. Storage Keys (100% compatible with v3.0 / v3.1) =====
+  const DB_KEY = 'duchan_spatial_os_v2';
+  const SESS_ADMIN = 'duchan_cl_admin_session';
+  const SESS_SHOE = 'duchan_cl_shoe_ok_';
+  const GH_CFG_KEY = 'duchan_cl_gh_cfg_v1';
+  const GH_TOK_KEY = 'duchan_cl_gh_token_v1';
+  const GH_DIRTY_KEY = 'duchan_cl_gh_dirty_v1';
+  const GH_DEFAULT_CFG = { owner: 'sushixia47-png', repo: 'rio-shoes', branch: 'main', path: 'nfc/data.json' };
+
+  const STEPS = [
+    { key: 'print', num: 1, name: '打印', desc: '3D 晶格打印完成' },
+    { key: 'wash',  num: 2, name: '清洗烘烤', desc: '超声波清洗与烘烤固化' },
+    { key: 'paint', num: 3, name: '喷漆', desc: '表面配色喷涂完成' },
+    { key: 'nfc',   num: 4, name: 'NFC 安装', desc: '左右双纽扣写入同一网址并装入' },
+    { key: 'gift',  num: 5, name: '礼盒包装', desc: '闭环锁单，客户碰一碰免密只读' }
+  ];
+
+  const MEM = {};
+  function safeGet(k) {
+    try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+    return MEM[k] ?? null;
+  }
+  function safeSet(k, v) {
+    MEM[k] = String(v);
+    try { localStorage.setItem(k, String(v)); } catch (e) {}
+  }
+  function safeDel(k) {
+    delete MEM[k];
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+  function sessGet(k) {
+    try { return sessionStorage.getItem(k); } catch (e) { return MEM['s_' + k] ?? null; }
+  }
+  function sessSet(k, v) {
+    MEM['s_' + k] = String(v);
+    try { sessionStorage.setItem(k, String(v)); } catch (e) {}
+  }
+  function sessDel(k) {
+    delete MEM['s_' + k];
+    try { sessionStorage.removeItem(k); } catch (e) {}
+  }
+
+  // ===== 2. Helpers =====
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  let toastTimer = null;
+  function toast(msg, isErr) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = ''; }, isErr ? 3600 : 2400);
+  }
+
+  // ===== v5 Brand Lockup, Celebration & DUCHAN Mini Lattice Pet =====
+  const PET_MIN_KEY = 'duchan_pet_min_v1';
+  const PET_STATE = { timer: null, moodTimer: null, tipIdx: 0 };
+
+  function renderBrandLockup(subText) {
+    return '<div class="brand-lockup">' +
+      '<div class="brand-emblem" aria-hidden="true">' +
+        '<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" stroke="#e5c168" stroke-width="1.8" fill="rgba(229,193,104,0.08)"/>' +
+          '<polygon points="18,8 26.5,13 26.5,23 18,28 9.5,23 9.5,13" stroke="rgba(245,220,147,0.45)" stroke-width="1" stroke-dasharray="2 2"/>' +
+          '<path d="M13.5 12.5H18.5C21.6 12.5 23.6 14.6 23.6 18C23.6 21.4 21.6 23.5 18.5 23.5H13.5V12.5ZM16.3 15V21H18.4C20 21 20.8 19.9 20.8 18C20.8 16.1 20 15 18.4 15H16.3Z" fill="#f5dc93"/>' +
+          '<circle cx="18" cy="3" r="1.6" fill="#f5dc93"/>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="brand-text">' +
+        '<div class="brand-main-row">' +
+          '<span class="brand-name">DUCHAN 3D</span>' +
+          '<span class="brand-rule"></span>' +
+          '<span class="brand-sub-pill">' + esc(subText || '3D 定制鞋履 · NFC 闭环') + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function triggerCelebrate() {
+    const layer = document.createElement('div');
+    layer.className = 'sparkle-layer';
+    const colors = ['#f5dc93', '#e5c168', '#5ef0b9', '#fff4d2', '#d4a648'];
+    for (let i = 0; i < 22; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'sparkle-dot';
+      const angle = (Math.PI * 2 * i) / 22 + (Math.random() * 0.25);
+      const dist = 70 + Math.random() * 145;
+      dot.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+      dot.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 20) + 'px');
+      dot.style.background = colors[i % colors.length];
+      dot.style.width = (6 + (i % 3) * 2) + 'px';
+      dot.style.height = dot.style.width;
+      layer.appendChild(dot);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 1250);
+  }
+
+  function isPureCustomerMode() {
+    return !!document.getElementById('clCustomerOnly');
+  }
+
+  function isPetMinimized() {
+    if (isPureCustomerMode()) {
+      return sessGet('duchan_cust_pet_open') !== '1';
+    }
+    return safeGet(PET_MIN_KEY) === '1';
+  }
+
+  function petSvgFull() {
+    return '<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g class="pet-halo">' +
+        '<path d="M21 11C24.8 7.6 31.2 7.6 35 11" stroke="#f5dc93" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M24 14.5C26.2 12.6 29.8 12.6 32 14.5" stroke="#e5c168" stroke-width="1.6" stroke-linecap="round"/>' +
+      '</g>' +
+      '<rect x="11" y="17" width="34" height="29" rx="13" fill="url(#petGrad)" stroke="#e5c168" stroke-width="1.6"/>' +
+      '<path d="M16 39L22 35L28 39L34 35L40 39" stroke="rgba(229,193,104,0.28)" stroke-width="1.1" stroke-linecap="round"/>' +
+      '<rect x="16.5" y="22.5" width="23" height="12.5" rx="6.25" fill="#090b10" stroke="rgba(229,193,104,0.35)" stroke-width="1"/>' +
+      '<g class="pet-eyes">' +
+        '<circle cx="23.2" cy="28.8" r="2.5" fill="#f5dc93"/>' +
+        '<circle cx="32.8" cy="28.8" r="2.5" fill="#f5dc93"/>' +
+        '<circle cx="24" cy="28" r="0.8" fill="#ffffff"/>' +
+        '<circle cx="33.6" cy="28" r="0.8" fill="#ffffff"/>' +
+      '</g>' +
+      '<defs><linearGradient id="petGrad" x1="11" y1="17" x2="45" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#262d40"/><stop offset="1" stop-color="#111520"/></linearGradient></defs>' +
+    '</svg>';
+  }
+
+  function petSvgMini() {
+    return '<svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<polygon points="14,2.5 24,8.2 24,19.8 14,25.5 4,19.8 4,8.2" stroke="#f5dc93" stroke-width="1.7" fill="rgba(229,193,104,0.14)"/>' +
+      '<circle cx="11.2" cy="14" r="1.5" fill="#f5dc93"/>' +
+      '<circle cx="16.8" cy="14" r="1.5" fill="#f5dc93"/>' +
+    '</svg>';
+  }
+
+  function renderPet() {
+    const root = document.getElementById('petRoot');
+    if (!root) return;
+    const min = isPetMinimized();
+    const modalOpen = Boolean(document.getElementById('modalMask'));
+    root.innerHTML =
+      '<div class="duchan-pet' + (min ? ' minimized' : '') + (modalOpen ? ' modal-behind' : '') + '" id="duchanPet">' +
+        '<div class="pet-bubble" id="petBubble"></div>' +
+        '<div class="pet-body-wrap">' +
+          '<button type="button" class="pet-avatar-btn" id="petAvatarBtn" data-act="petTap" aria-label="DUCHAN Mini 助手" title="' + (min ? '展开 DUCHAN 小助手' : '点我互动') + '">' +
+            (min ? petSvgMini() : petSvgFull()) +
+          '</button>' +
+          '<button type="button" class="pet-min-btn" id="petMinBtn" data-act="petMinimize" title="收起小助手">−</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function syncPetModalState() {
+    const el = document.getElementById('duchanPet');
+    if (!el) return;
+    const modalOpen = Boolean(document.getElementById('modalMask'));
+    el.classList.toggle('modal-behind', modalOpen);
+  }
+
+  function petSay(msg, mood = 'happy') {
+    const pet = document.getElementById('duchanPet');
+    const bub = document.getElementById('petBubble');
+    if (!pet || !bub) return;
+    bub.textContent = msg;
+    bub.classList.add('show');
+    pet.classList.remove('happy', 'celebrate');
+    void pet.offsetWidth;
+    if (mood) pet.classList.add(mood);
+    clearTimeout(PET_STATE.timer);
+    clearTimeout(PET_STATE.moodTimer);
+    PET_STATE.moodTimer = setTimeout(() => pet.classList.remove('happy', 'celebrate'), 900);
+    PET_STATE.timer = setTimeout(() => bub.classList.remove('show'), 3600);
+  }
+
+  async function copyText(txt) {
+    try {
+      await navigator.clipboard.writeText(txt);
+      toast('已复制专属链接');
+      return;
+    } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('已复制专属链接'); } catch (e) { toast('复制失败，请手动长按复制', true); }
+    ta.remove();
+  }
+  function getBaseUrl() {
+    const cfgBase = (DB.settings && DB.settings.base_url || '').trim().replace(/\/+$/, '');
+    if (cfgBase) return cfgBase;
+    return location.origin + location.pathname.replace(/\/index\.html$/, '').replace(/\/+$/, '');
+  }
+  function getOrderUrl(code) {
+    return getBaseUrl() + '/?' + encodeURIComponent(code);
+  }
+  function genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let t = 0; t < 30; t++) {
+      let c = 'DC';
+      for (let i = 0; i < 3; i++) c += chars[Math.floor(Math.random() * chars.length)];
+      if (!(DB.orders || []).some(o => String(o.code).toUpperCase() === c)) return c;
+    }
+    return 'DC' + String(Date.now()).slice(-4);
+  }
+  function genOrderNo() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    const prefix = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+    const n = (DB.orders || []).length + 1;
+    return prefix + String(n).padStart(3, '0');
+  }
+  function ensureOrderShape(o) {
+    if (!o.loop) o.loop = { locked: false, locked_at: '', lock_count: 0, steps: {} };
+    if (!o.loop.steps) o.loop.steps = {};
+    for (const s of STEPS) {
+      if (!o.loop.steps[s.key]) o.loop.steps[s.key] = { done: false, time: '', note: '' };
+    }
+    if (!Array.isArray(o.modules)) o.modules = [];
+    if (!o.effect_left && o.effect_image) o.effect_left = o.effect_image;
+    return o;
+  }
+  function getEggText(o) {
+    const m = (o.modules || []).find(x => x && x.type === 'egg');
+    return m ? (m.body || '') : '';
+  }
+  function setEggText(o, body) {
+    if (!Array.isArray(o.modules)) o.modules = [];
+    const idx = o.modules.findIndex(x => x && x.type === 'egg');
+    const clean = (body || '').trim();
+    if (!clean) {
+      if (idx >= 0) o.modules.splice(idx, 1);
+    } else if (idx >= 0) {
+      o.modules[idx].body = clean;
+      if (!o.modules[idx].title) o.modules[idx].title = (o.public_name || '专属') + ' 礼遇彩蛋';
+    } else {
+      o.modules.push({ type: 'egg', title: (o.public_name || '专属') + ' 礼遇彩蛋', body: clean });
+    }
+  }
+  function countDoneSteps(o) {
+    ensureOrderShape(o);
+    return STEPS.filter(s => o.loop.steps[s.key]?.done).length;
+  }
+  function currentStepLabel(o) {
+    ensureOrderShape(o);
+    if (o.loop.locked) return '已闭环只读';
+    const next = STEPS.find(s => !o.loop.steps[s.key]?.done);
+    return next ? ('待完成：' + next.num + '.' + next.name) : '待闭环锁单';
+  }
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('读取图片失败'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('图片格式不支持'));
+        img.onload = () => {
+          const maxSide = 800;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#0e1118';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', 0.75));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ===== 3. Database & Cloud Sync Engine (Anti-Data-Loss) =====
+  function defaultDB() {
+    return {
+      seq: { order: 1 },
+      settings: {
+        base_url: 'https://sushixia47-png.github.io/rio-shoes/nfc',
+        brand_intro: 'DUCHAN 3D · 参数化晶格 3D 打印高定鞋履实验室。',
+        admin_pw: 'duchan-admin',
+        super_pw: 'duchan-super'
+      },
+      orders: [],
+      unlock_logs: []
+    };
+  }
+  let DB = (() => {
+    try {
+      const raw = safeGet(DB_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.orders)) {
+          p.orders.forEach(ensureOrderShape);
+          if (!p.settings) p.settings = defaultDB().settings;
+          if (!p.settings.admin_pw) p.settings.admin_pw = 'duchan-admin';
+          if (!p.settings.super_pw) p.settings.super_pw = 'duchan-super';
+          if (!Array.isArray(p.unlock_logs)) p.unlock_logs = [];
+          return p;
+        }
+      }
+    } catch (e) {}
+    return defaultDB();
+  })();
+
+  function ghGetCfg() {
+    try {
+      const raw = safeGet(GH_CFG_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          owner: (p.owner || GH_DEFAULT_CFG.owner).trim(),
+          repo: (p.repo || GH_DEFAULT_CFG.repo).trim(),
+          branch: (p.branch || GH_DEFAULT_CFG.branch).trim(),
+          path: (p.path || GH_DEFAULT_CFG.path).trim().replace(/^\/+/, '')
+        };
+      }
+    } catch (e) {}
+    return { ...GH_DEFAULT_CFG };
+  }
+  function ghGetToken() { return (safeGet(GH_TOK_KEY) || '').trim(); }
+  function ghSetToken(t) {
+    const clean = (t || '').trim();
+    if (clean) safeSet(GH_TOK_KEY, clean);
+    else safeDel(GH_TOK_KEY);
+  }
+  function ghIsDirty() { return !!safeGet(GH_DIRTY_KEY); }
+  function ghMarkDirty() { safeSet(GH_DIRTY_KEY, String(Date.now())); }
+  function ghClearDirty() { safeDel(GH_DIRTY_KEY); }
+
+  function b64EncodeUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  const GH_STATE = { status: 'init', sha: '', lastSync: '', err: '', booted: false };
+
+  function saveDBLocal(markDirty = true) {
+    safeSet(DB_KEY, JSON.stringify(DB));
+    if (markDirty) ghMarkDirty();
+  }
+
+  function ghMergeRemote(remote) {
+    if (!remote || !Array.isArray(remote.orders)) return;
+    remote.orders.forEach(ensureOrderShape);
+    if (!ghIsDirty()) {
+      DB = remote;
+      if (!DB.settings) DB.settings = defaultDB().settings;
+      if (!DB.settings.admin_pw) DB.settings.admin_pw = 'duchan-admin';
+      if (!DB.settings.super_pw) DB.settings.super_pw = 'duchan-super';
+      if (!Array.isArray(DB.unlock_logs)) DB.unlock_logs = [];
+      saveDBLocal(false);
+      return;
+    }
+    // Safe merge when local has unsynced dirty edits
+    const map = new Map();
+    for (const o of remote.orders) map.set(String(o.code).toUpperCase(), o);
+    for (const lo of (DB.orders || [])) {
+      const k = String(lo.code).toUpperCase();
+      const ro = map.get(k);
+      if (!ro || (lo.updated_at || 0) >= (ro.updated_at || 0)) {
+        map.set(k, ensureOrderShape(lo));
+      }
+    }
+    const mergedOrders = Array.from(map.values());
+    const logMap = new Map();
+    for (const l of (remote.unlock_logs || [])) logMap.set((l.time || '') + '|' + (l.code || ''), l);
+    for (const l of (DB.unlock_logs || [])) logMap.set((l.time || '') + '|' + (l.code || ''), l);
+    DB = {
+      ...remote,
+      ...DB,
+      settings: { ...(remote.settings || {}), ...(DB.settings || {}) },
+      orders: mergedOrders,
+      unlock_logs: Array.from(logMap.values())
+    };
+    saveDBLocal(true);
+  }
+
+  async function ghFetchSha(cfg, tok) {
+    const url = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.path + '?ref=' + encodeURIComponent(cfg.branch) + '&_t=' + Date.now();
+    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); return j.sha || ''; }
+    return '';
+  }
+
+  let pullProm = null;
+  async function ghPull(opts = {}) {
+    if (pullProm && !opts.force) return pullProm;
+    pullProm = (async () => {
+      const cfg = ghGetCfg();
+      const tok = ghGetToken();
+      GH_STATE.status = 'syncing';
+      updateSyncUI();
+      let parsed = null, lastErr = '';
+      try {
+        const url = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.path + '?ref=' + encodeURIComponent(cfg.branch) + '&_t=' + Date.now();
+        const hdrs = { Accept: 'application/vnd.github+json' };
+        if (tok) hdrs.Authorization = 'Bearer ' + tok;
+        const r = await fetch(url, { headers: hdrs, cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.content) { parsed = JSON.parse(b64DecodeUtf8(j.content)); GH_STATE.sha = j.sha || ''; }
+        } else {
+          lastErr = 'HTTP ' + r.status;
+        }
+      } catch (e) { lastErr = e.message || '网络异常'; }
+      if (!parsed) {
+        const urls = [
+          'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + cfg.branch + '/' + cfg.path + '?_t=' + Date.now(),
+          './data.json?_t=' + Date.now()
+        ];
+        for (const u of urls) {
+          try {
+            const r = await fetch(u, { cache: 'no-store' });
+            if (r.ok) { parsed = await r.json(); break; }
+          } catch (e) { lastErr = e.message || '网络异常'; }
+        }
+      }
+      if (parsed && Array.isArray(parsed.orders)) {
+        ghMergeRemote(parsed);
+        GH_STATE.booted = true;
+        GH_STATE.lastSync = nowStr();
+        GH_STATE.err = '';
+        GH_STATE.status = tok ? (ghIsDirty() ? 'local' : 'synced') : 'local';
+        if (opts.notify) toast('☁️ 已从云端刷新最新数据');
+        return { ok: true };
+      } else {
+        GH_STATE.booted = true;
+        GH_STATE.err = lastErr || '未读取到云端数据';
+        GH_STATE.status = tok ? 'error' : 'local';
+        if (opts.notify) toast('云端拉取失败（已保留本机数据）：' + GH_STATE.err, true);
+        return { ok: false, err: GH_STATE.err };
+      }
+    })().finally(() => { pullProm = null; updateSyncUI(); });
+    return pullProm;
+  }
+
+  async function ghPushNow() {
+    saveDBLocal(true);
+    const tok = ghGetToken();
+    if (!tok) {
+      GH_STATE.status = 'local';
+      updateSyncUI();
+      return { ok: false, noToken: true, err: '当前未填同步 Token，已保存在本机' };
+    }
+    const cfg = ghGetCfg();
+    GH_STATE.status = 'syncing';
+    updateSyncUI();
+    try {
+      if (!GH_STATE.sha) GH_STATE.sha = await ghFetchSha(cfg, tok);
+      const apiUrl = 'https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/' + cfg.path;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const body = {
+          message: 'sync: update nfc data.json',
+          content: b64EncodeUtf8(JSON.stringify(DB, null, 2)),
+          branch: cfg.branch
+        };
+        if (GH_STATE.sha) body.sha = GH_STATE.sha;
+        const r = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (r.status === 409 && attempt === 0) {
+          await ghPull({ force: true });
+          GH_STATE.sha = await ghFetchSha(cfg, tok);
+          continue;
+        }
+        if (!r.ok) {
+          const txt = await r.text().catch(() => '');
+          let msg = 'HTTP ' + r.status;
+          try { const j = JSON.parse(txt); if (j.message) msg = r.status + ' ' + j.message; } catch (e) {}
+          if (r.status === 401) msg = 'Token 无效或已过期 (401)';
+          else if (r.status === 403) msg = 'Token 权限不足，需 Contents 写权限 (403)';
+          GH_STATE.status = 'error';
+          GH_STATE.err = msg;
+          updateSyncUI();
+          return { ok: false, err: msg };
+        }
+        const j = await r.json();
+        if (j && j.content && j.content.sha) GH_STATE.sha = j.content.sha;
+        ghClearDirty();
+        GH_STATE.status = 'synced';
+        GH_STATE.lastSync = nowStr();
+        GH_STATE.err = '';
+        updateSyncUI();
+        return { ok: true };
+      }
+    } catch (e) {
+      GH_STATE.status = 'error';
+      GH_STATE.err = e.message || '网络异常';
+      updateSyncUI();
+      return { ok: false, err: GH_STATE.err };
+    }
+    return { ok: false, err: '同步未完成' };
+  }
+
+  function syncPillHtml() {
+    const tok = ghGetToken();
+    if (GH_STATE.status === 'syncing') return '<span class="pill gold" id="syncPill">☁️ 同步中...</span>';
+    if (GH_STATE.status === 'error') return '<span class="pill bad click" id="syncPill" data-act="openSettings" title="' + esc(GH_STATE.err) + '">❌ 同步失败</span>';
+    if (!tok) return '<span class="pill warn click" id="syncPill" data-act="openSettings">⚠️ 仅本地（点此填 Token）</span>';
+    if (ghIsDirty()) return '<span class="pill warn click" id="syncPill" data-act="retryPush">☁️ 待上传（点击同步）</span>';
+    return '<span class="pill ok" id="syncPill" title="最近同步：' + esc(GH_STATE.lastSync || '刚刚') + '">☁️ 云端已同步</span>';
+  }
+  function warnBannerHtml() {
+    const tok = ghGetToken();
+    if (!tok) {
+      return '<div class="warn-banner" id="warnBanner" data-act="openSettings"><span>⚠️ 当前未填同步 Token，新建或修改的订单仅保存在本机（其他设备看不到），刷新不会丢失。点此处填入 Token 后立即自动同步到云端 →</span></div>';
+    }
+    if (GH_STATE.status === 'error' && ghIsDirty()) {
+      return '<div class="warn-banner err" id="warnBanner" data-act="retryPush"><span>❌ 上次云端同步失败（' + esc(GH_STATE.err) + '），本地数据已安全保留。点击重试上传 →</span></div>';
+    }
+    return '';
+  }
+  function updateSyncUI() {
+    const pill = document.getElementById('syncPill');
+    if (pill) pill.outerHTML = syncPillHtml();
+    const bw = document.getElementById('warnBannerSlot');
+    if (bw) bw.innerHTML = warnBannerHtml();
+  }
+
+  // ===== 4. Routing & UI State =====
+  const UI = {
+    filter: 'all', // all | active | locked
+    search: '',
+    detailCode: null,
+    lrState: {} // { [prefix]: { eff: 'left'|'right', pat: 'left'|'right', eggOpen: bool } }
+  };
+
+  function getRoute() {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('mode') === 'admin') return { mode: 'admin' };
+    if (sp.get('code')) return { mode: 'shoe', code: sp.get('code').trim() };
+    const raw = location.search.replace(/^\?/, '').trim();
+    if (raw && !raw.includes('=')) return { mode: 'shoe', code: decodeURIComponent(raw) };
+    return { mode: 'admin' };
+  }
+  function findOrder(code) {
+    const k = String(code || '').trim().toUpperCase();
+    return (DB.orders || []).find(o => String(o.code || '').toUpperCase() === k) || null;
+  }
+  function getLR(prefix) {
+    if (!UI.lrState[prefix]) UI.lrState[prefix] = { eff: 'left', pat: 'left', eggOpen: false };
+    return UI.lrState[prefix];
+  }
+
+  // ===== 5. Reusable Components =====
+  function renderCustomerPage(o, prefix) {
+    ensureOrderShape(o);
+    const st = getLR(prefix);
+    const effL = o.effect_left || o.effect_image || '';
+    const effR = o.effect_right || '';
+    const patL = o.pattern_left || '';
+    const patR = o.pattern_right || '';
+    const curEff = st.eff === 'right' ? effR : effL;
+    const effFallback = !curEff && (st.eff === 'right' ? effL : effR);
+    const showEffSrc = curEff || effFallback || '';
+    const curPat = st.pat === 'right' ? patR : patL;
+    const patFallback = !curPat && (st.pat === 'right' ? patL : patR);
+    const showPatSrc = curPat || patFallback || '';
+    const eggText = getEggText(o);
+
+    return '<div class="cust-shell" data-cbox="' + esc(prefix) + '">' +
+      '<div class="cust-card cust-hero">' +
+        '<div class="cust-kicker">✦ DUCHAN 3D · NFC 数字护照</div>' +
+        '<div class="cust-h1">' + esc(o.headline || ((o.public_name || '尊贵客户') + ' · 专属高定 3D 晶格鞋')) + '</div>' +
+        '<div class="cust-model">' + esc(o.model || 'DUCHAN 3D 晶格定制鞋') + '</div>' +
+        '<div class="cust-chips">' +
+          (o.size ? '<span class="pill gold">' + esc(o.size) + '</span>' : '') +
+          (o.color ? '<span class="pill">' + esc(o.color) + '</span>' : '') +
+          (o.feet ? '<span class="pill">' + esc(o.feet) + '</span>' : '') +
+          (o.order_no ? '<span class="pill">No. ' + esc(o.order_no) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+
+      // Effect Image Card
+      '<div class="cust-card">' +
+        '<div class="sec-hd">' +
+          '<div class="sec-title">👟 鞋子效果图</div>' +
+          '<div class="lr-switch">' +
+            '<button type="button" class="lr-btn ' + (st.eff === 'left' ? 'active' : '') + '" data-ceff="left" data-cpfx="' + esc(prefix) + '">左脚效果图</button>' +
+            '<button type="button" class="lr-btn ' + (st.eff === 'right' ? 'active' : '') + '" data-ceff="right" data-cpfx="' + esc(prefix) + '">右脚效果图</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="media-stage">' +
+          (showEffSrc
+            ? '<img class="swap-in" src="' + esc(showEffSrc) + '" alt="鞋子效果图" />' +
+              (effFallback ? '<div class="media-hint">未单独上传' + (st.eff === 'right' ? '右脚' : '左脚') + '，当前展示另一脚参考</div>' : '')
+            : '<div class="media-empty">暂未上传效果图</div>') +
+        '</div>' +
+      '</div>' +
+
+      // Pattern Card
+      '<div class="cust-card">' +
+        '<div class="sec-hd">' +
+          '<div class="sec-title">🎨 专属图案</div>' +
+          '<div class="lr-switch">' +
+            '<button type="button" class="lr-btn ' + (st.pat === 'left' ? 'active' : '') + '" data-cpat="left" data-cpfx="' + esc(prefix) + '">左脚图案</button>' +
+            '<button type="button" class="lr-btn ' + (st.pat === 'right' ? 'active' : '') + '" data-cpat="right" data-cpfx="' + esc(prefix) + '">右脚图案</button>' +
+          '</div>' +
+        '</div>' +
+        (o.pattern ? '<div style="font-size:13px;color:var(--muted);margin-bottom:9px">图案名称：<b style="color:var(--text)">' + esc(o.pattern) + '</b></div>' : '') +
+        '<div class="media-stage">' +
+          (showPatSrc
+            ? '<img class="swap-in" src="' + esc(showPatSrc) + '" alt="专属图案" />' +
+              (patFallback ? '<div class="media-hint">未单独上传' + (st.pat === 'right' ? '右脚' : '左脚') + '图案，当前展示另一脚参考</div>' : '')
+            : '<div class="media-empty">' + (o.pattern ? ('专属图案：' + esc(o.pattern)) : '暂未上传图案图片') + '</div>') +
+        '</div>' +
+      '</div>' +
+
+      // Design Note
+      (o.design_note ? (
+        '<div class="cust-card">' +
+          '<div class="sec-hd"><div class="sec-title">✨ 设计说明</div></div>' +
+          '<div style="font-size:13.5px;color:#dbe1ef;line-height:1.7;white-space:pre-wrap">' + esc(o.design_note) + '</div>' +
+        '</div>'
+      ) : '') +
+
+      // Easter Egg
+      (eggText ? (
+        '<div class="cust-card" style="padding:14px">' +
+          '<div class="egg-box" data-cegg="' + esc(prefix) + '">' +
+            '<div style="font-weight:800;color:var(--gold2);font-size:14.5px">🎁 ' + (st.eggOpen ? '专属高定彩蛋已开启' : '轻触开启专属高定彩蛋') + '</div>' +
+            (st.eggOpen
+              ? '<div class="egg-body">' + esc(eggText).replace(/\n/g, '<br>') + '</div>'
+              : '<div style="font-size:12px;color:var(--muted);margin-top:4px">点击查看为您留存的专属礼遇文案</div>') +
+          '</div>' +
+        '</div>'
+      ) : '') +
+
+      '<div class="cust-foot">DUCHAN 3D · 参数化晶格 3D 打印高定鞋履</div>' +
+    '</div>';
+  }
+
+  function renderStepsPanel(o) {
+    ensureOrderShape(o);
+    const doneCount = countDoneSteps(o);
+    if (o.loop.locked) {
+      const logs = (DB.unlock_logs || []).filter(l => String(l.code || '').toUpperCase() === String(o.code).toUpperCase());
+      return '<div class="locked-box">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+          '<div>' +
+            '<div style="font-weight:800;font-size:15px;color:#6ef5c2">🔒 已闭环锁定（客户免密只读）</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin-top:3px">锁单时间：' + esc(o.loop.locked_at || '已锁定') + ' · 5/5 步全部完成</div>' +
+          '</div>' +
+          '<button type="button" class="btn danger sm" data-act="openUnlock" data-code="' + esc(o.code) + '">🔓 最高权限解锁返工</button>' +
+        '</div>' +
+        (logs.length ? (
+          '<div class="unlock-log">' +
+            '<div style="font-weight:700;color:var(--gold2)">返工解锁记录（' + logs.length + '）</div>' +
+            logs.slice().reverse().map(l => '<div>• ' + esc(l.time) + ' — ' + esc(l.reason) + '</div>').join('') +
+          '</div>'
+        ) : '') +
+      '</div>';
+    }
+
+    const nextIdx = STEPS.findIndex(s => !o.loop.steps[s.key]?.done);
+    const rows = STEPS.map((s, idx) => {
+      const st = o.loop.steps[s.key];
+      const isDone = !!st.done;
+      const isNext = idx === nextIdx;
+      const canClick = isNext;
+      return '<div class="step-item ' + (isDone ? 'done' : (isNext ? 'next' : '')) + '">' +
+        '<div class="step-row">' +
+          '<div class="step-info">' +
+            '<div class="step-num">' + (isDone ? '✓' : s.num) + '</div>' +
+            '<div>' +
+              '<div class="step-name">' + s.num + '. ' + esc(s.name) + (s.key === 'gift' ? '（闭环锁单）' : '') + '</div>' +
+              '<div class="step-time">' + (isDone ? ('已完成 · ' + esc(st.time || '')) : esc(s.desc)) + '</div>' +
+            '</div>' +
+          '</div>' +
+          (isDone
+            ? '<span class="pill ok">已完成</span>'
+            : '<button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" ' + (canClick ? '' : 'disabled') + ' data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button>') +
+        '</div>' +
+        '<div class="step-note-row">' +
+          '<input type="text" placeholder="选填备注（如批次/喷漆色号/写卡核验）" value="' + esc(st.note || '') + '" data-step-note="' + esc(o.code) + ':' + s.key + '" ' + (isDone ? 'readonly style="opacity:.75"' : '') + ' />' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="step-panel">' +
+      '<div class="step-panel-hd">' +
+        '<div style="font-weight:800;font-size:15px">✅ 5 步工序闭环打勾</div>' +
+        '<span class="pill gold">进度 ' + doneCount + ' / 5</span>' +
+      '</div>' +
+      '<div class="step-list">' + rows + '</div>' +
+    '</div>';
+  }
+
+  // ===== 6. Main Views =====
+  function renderAdminLogin() {
+    document.title = 'DUCHAN 3D · 总后台登录';
+    return '<div class="gate-wrap">' +
+      '<form class="gate-card" id="adminLoginForm">' +
+        renderBrandLockup('NFC 极简总后台') +
+        '<div class="gate-title">管理员登录</div>' +
+        '<div class="gate-sub">请输入普通管理员密码进入订单与工序管理</div>' +
+        '<div class="fitem" style="margin-bottom:14px">' +
+          '<label class="flabel">管理员密码</label>' +
+          '<input type="password" id="adminPwInput" placeholder="请输入密码（默认 duchan-admin）" autocomplete="current-password" required />' +
+        '</div>' +
+        '<button type="submit" class="btn gold lg full">登录总后台</button>' +
+      '</form>' +
+    '</div>';
+  }
+
+  function renderAdminMain() {
+    document.title = 'DUCHAN 3D · NFC 订单总后台';
+    const all = DB.orders || [];
+    const activeCount = all.filter(o => !o.loop?.locked).length;
+    const lockedCount = all.filter(o => !!o.loop?.locked).length;
+    const q = UI.search.trim().toLowerCase();
+    const list = all.filter(o => {
+      if (UI.filter === 'active' && o.loop?.locked) return false;
+      if (UI.filter === 'locked' && !o.loop?.locked) return false;
+      if (q) {
+        const hay = [o.order_no, o.public_name, o.internal_name, o.code, o.model, o.color].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const cards = list.length ? list.map((o, idx) => {
+      ensureOrderShape(o);
+      const url = getOrderUrl(o.code);
+      const done = countDoneSteps(o);
+      const locked = !!o.loop.locked;
+      const bars = STEPS.map(s => '<div class="mini-step ' + (o.loop.steps[s.key]?.done ? ('done' + (locked ? ' locked' : '')) : '') + '"></div>').join('');
+      return '<div class="ocard" style="--idx:' + idx + '">' +
+        '<div class="ocard-head" style="cursor:pointer" data-act="openDetail" data-code="' + esc(o.code) + '">' +
+          '<div>' +
+            '<div class="ocard-title">' + esc(o.public_name || '未命名客户') + (o.internal_name ? ' <span style="font-size:12px;font-weight:500;color:var(--muted)">(' + esc(o.internal_name) + ')</span>' : '') + '</div>' +
+            '<div class="ocard-sub">' + esc(o.order_no || '-') + ' · 短码 <b>' + esc(o.code) + '</b></div>' +
+          '</div>' +
+          (locked
+            ? '<span class="pill ok">🔒 已闭环只读</span>'
+            : '<span class="pill gold">' + done + '/5 进行中</span>') +
+        '</div>' +
+        '<div class="ocard-meta" style="cursor:pointer" data-act="openDetail" data-code="' + esc(o.code) + '">' +
+          '<span class="pill">' + esc(o.model || 'DUCHAN 3D') + '</span>' +
+          (o.size ? '<span class="pill">' + esc(o.size) + '</span>' : '') +
+          (o.feet ? '<span class="pill">' + esc(o.feet) + '</span>' : '') +
+        '</div>' +
+        '<div class="mini-steps">' + bars + '</div>' +
+        '<div class="url-row">' +
+          '<div class="url-text" title="' + esc(url) + '">' + esc(url) + '</div>' +
+          '<button type="button" class="btn sm" data-act="copyUrl" data-url="' + esc(url) + '">复制链接</button>' +
+        '</div>' +
+        '<div class="ocard-foot">' +
+          '<span style="font-size:12px;color:var(--muted)">' + esc(currentStepLabel(o)) + '</span>' +
+          '<button type="button" class="btn gold sm" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="empty">暂无符合条件的订单，点击上方「+ 新建订单」开始</div>';
+
+    return '<div class="topbar">' +
+      '<div class="topbar-inner">' +
+        renderBrandLockup('3D 定制鞋履 · NFC 闭环') +
+        '<div class="top-actions">' +
+          syncPillHtml() +
+          '<button type="button" class="btn sm" data-act="refreshCloud" title="从云端刷新">🔄</button>' +
+          '<button type="button" class="btn sm" data-act="openSettings">⚙️ 设置</button>' +
+          '<button type="button" class="btn sm" data-act="logoutAdmin">退出</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="warnBannerSlot" style="padding:0 16px">' + warnBannerHtml() + '</div>' +
+    '<div class="wrap">' +
+      '<div class="toolbar">' +
+        '<button type="button" class="btn gold" data-act="openNewOrder">+ 新建订单</button>' +
+        '<div class="tabs">' +
+          '<button type="button" class="tab ' + (UI.filter === 'all' ? 'active' : '') + '" data-filter="all">全部 (' + all.length + ')</button>' +
+          '<button type="button" class="tab ' + (UI.filter === 'active' ? 'active' : '') + '" data-filter="active">进行中 (' + activeCount + ')</button>' +
+          '<button type="button" class="tab ' + (UI.filter === 'locked' ? 'active' : '') + '" data-filter="locked">已闭环 (' + lockedCount + ')</button>' +
+        '</div>' +
+        '<div class="search-box"><input type="search" id="searchInput" placeholder="搜索订单号、客户名、短码、鞋款..." value="' + esc(UI.search) + '" /></div>' +
+      '</div>' +
+      '<div class="order-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
+  function renderShoePage(code) {
+    const o = findOrder(code);
+    if (!o && !GH_STATE.booted) {
+      document.title = '正在加载专属护照 · DUCHAN 3D';
+      return '<div class="gate-wrap"><div class="gate-card" style="text-align:center"><div style="font-size:32px;margin-bottom:8px">☁️</div><div class="gate-title">正在加载专属护照...</div><div class="gate-sub">正在从云端同步最新数据，请稍候</div></div></div>';
+    }
+    if (!o) {
+      document.title = '未找到该专属页面 · DUCHAN 3D';
+      return '<div class="gate-wrap">' +
+        '<div class="gate-card" style="text-align:center">' +
+          '<div style="font-size:36px;margin-bottom:8px">🔍</div>' +
+          '<div class="gate-title">未找到该专属页面</div>' +
+          '<div class="gate-sub">短码 <b>' + esc(code) + '</b> 对应的订单尚未同步或不存在，请确认链接是否正确。</div>' +
+          '<button type="button" class="btn gold full" data-act="refreshCloud">重新拉取云端数据</button>' +
+        '</div>' +
+      '</div>';
+    }
+    ensureOrderShape(o);
+
+    // Locked => Pure passwordless read-only customer page!
+    if (o.loop.locked) {
+      document.title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
+      return '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
+    }
+
+    // Unfinished => Admin password gate first
+    const unlocked = sessGet(SESS_SHOE + o.code.toUpperCase()) === '1' || sessGet(SESS_ADMIN) === '1';
+    if (!unlocked) {
+      document.title = '工序核验登录 · DUCHAN 3D';
+      return '<div class="gate-wrap" id="clShoeLogin">' +
+        '<form class="gate-card" id="shoeLoginForm" data-code="' + esc(o.code) + '">' +
+          renderBrandLockup('单鞋工序核验') +
+          '<div class="gate-title">该鞋款尚未闭环完工</div>' +
+          '<div class="gate-sub">订单 <b>' + esc(o.order_no || o.code) + '</b> · ' + esc(o.public_name || '') + '，请输入管理员密码进入 5 步打勾</div>' +
+          '<div class="fitem" style="margin-bottom:14px">' +
+            '<label class="flabel">管理员密码</label>' +
+            '<input type="password" id="shoePwInput" placeholder="请输入普通管理员密码" autocomplete="current-password" required />' +
+          '</div>' +
+          '<button type="submit" class="btn gold lg full">验证并进入工序</button>' +
+        '</form>' +
+      '</div>';
+    }
+
+    // Unfinished & Authenticated => 2 clean vertical blocks
+    document.title = (o.order_no || o.code) + ' · 工序打勾';
+    return '<div class="topbar">' +
+      '<div class="topbar-inner">' +
+        renderBrandLockup((o.order_no || o.code) + ' · ' + (o.public_name || '工序闭环')) +
+        '<div class="top-actions">' +
+          syncPillHtml() +
+          '<button type="button" class="btn sm" data-act="refreshCloud">🔄</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="warnBannerSlot" style="padding:0 14px">' + warnBannerHtml() + '</div>' +
+    '<div class="wrap-sm">' +
+      renderStepsPanel(o) +
+      '<div class="preview-wrap">' +
+        '<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px">👀 客户展示页预览（锁单后客户免密看到以下页面）</div>' +
+        renderCustomerPage(o, 'shoe_' + o.code) +
+      '</div>' +
+    '</div>';
+  }
+
+  function render() {
+    const route = getRoute();
+    const app = document.getElementById('app');
+    if (route.mode === 'shoe') {
+      app.innerHTML = renderShoePage(route.code);
+    } else {
+      const authed = sessGet(SESS_ADMIN) === '1';
+      app.innerHTML = authed ? renderAdminMain() : renderAdminLogin();
+    }
+    renderPet();
+    if (UI.detailCode) {
+      const o = findOrder(UI.detailCode);
+      if (o) openDetailModal(o.code, true);
+      else closeModal();
+    }
+  }
+
+  // ===== 7. Modals =====
+  function showModal(html, small = false) {
+    document.getElementById('modalRoot').innerHTML =
+      '<div class="modal-mask" id="modalMask"><div class="modal-box ' + (small ? 'sm' : '') + '">' + html + '</div></div>';
+    syncPetModalState();
+  }
+  function closeModal() {
+    UI.detailCode = null;
+    document.getElementById('modalRoot').innerHTML = '';
+    syncPetModalState();
+  }
+
+  function openDetailModal(code, keepState = false) {
+    const o = findOrder(code);
+    if (!o) return;
+    ensureOrderShape(o);
+    UI.detailCode = o.code;
+    const url = getOrderUrl(o.code);
+    const locked = !!o.loop.locked;
+    showModal(
+      '<div class="modal-hd">' +
+        '<h3>' + esc(o.public_name || '订单详情') + ' · ' + esc(o.order_no || o.code) + '</h3>' +
+        '<button type="button" class="btn sm" data-act="closeModal">✕</button>' +
+      '</div>' +
+      '<div class="modal-bd">' +
+        // Single URL card
+        '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px">' +
+          '<div style="font-size:12px;color:var(--gold2);font-weight:700;margin-bottom:6px">写入芯片的专属网址（两颗纽扣共用）</div>' +
+          '<div class="url-row" style="margin-bottom:9px"><div class="url-text" id="detailUrlBox">' + esc(url) + '</div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="btn gold sm" data-act="copyUrl" data-url="' + esc(url) + '">复制链接</button>' +
+            '<a class="btn sm" style="text-decoration:none" href="' + esc(url) + '" target="_blank" rel="noopener">打开专属页</a>' +
+            (!locked ? '<button type="button" class="btn sm" data-act="openEditOrder" data-code="' + esc(o.code) + '">编辑订单</button>' : '') +
+          '</div>' +
+        '</div>' +
+
+        // Core 5-step strip
+        renderStepsPanel(o) +
+
+        // Customer preview
+        '<div class="preview-wrap">' +
+          '<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px">👀 客户展示页预览</div>' +
+          renderCustomerPage(o, 'det_' + o.code) +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  let draftImgs = { effect_left: '', effect_right: '', pattern_left: '', pattern_right: '' };
+  function openOrderEditor(editCode = null) {
+    UI.detailCode = null;
+    const o = editCode ? findOrder(editCode) : null;
+    if (o) ensureOrderShape(o);
+    draftImgs = {
+      effect_left: o ? (o.effect_left || o.effect_image || '') : '',
+      effect_right: o ? (o.effect_right || '') : '',
+      pattern_left: o ? (o.pattern_left || '') : '',
+      pattern_right: o ? (o.pattern_right || '') : ''
+    };
+    const upCard = (key, label) => {
+      const src = draftImgs[key];
+      return '<div class="up-card" data-upcard="' + key + '">' +
+        '<div class="flabel">' + label + '</div>' +
+        '<div class="up-preview" id="prev_' + key + '">' + (src ? '<img src="' + esc(src) + '" />' : '未上传') + '</div>' +
+        '<div class="up-btns">' +
+          '<label class="btn sm" style="flex:1;cursor:pointer">上传图片<input type="file" accept="image/*" style="display:none" data-upinput="' + key + '" /></label>' +
+          '<button type="button" class="btn sm danger" data-upclear="' + key + '">清除</button>' +
+        '</div>' +
+      '</div>';
+    };
+
+    showModal(
+      '<div class="modal-hd">' +
+        '<h3>' + (o ? ('编辑订单 · ' + esc(o.order_no || o.code)) : '新建 NFC 订单') + '</h3>' +
+        '<button type="button" class="btn sm" data-act="closeModal">✕</button>' +
+      '</div>' +
+      '<form id="orderForm" data-edit="' + esc(editCode || '') + '" style="display:contents">' +
+        '<div class="modal-bd">' +
+          '<div class="fgrid">' +
+            '<div class="fitem"><label class="flabel">客户公开称呼 *</label><input name="public_name" required placeholder="如：Rio / 王女士" value="' + esc(o?.public_name || '') + '" /></div>' +
+            '<div class="fitem"><label class="flabel">内部备注名（选填）</label><input name="internal_name" placeholder="仅后台可见，如微信名" value="' + esc(o?.internal_name || '') + '" /></div>' +
+            '<div class="fitem"><label class="flabel">鞋款名称 *</label><input name="model" required placeholder="如：DUCHAN 3D · 曜石晶格版" value="' + esc(o?.model || 'DUCHAN 3D 晶格定制鞋') + '" /></div>' +
+            '<div class="fitem"><label class="flabel">尺码</label><input name="size" placeholder="如：42码" value="' + esc(o?.size || '') + '" /></div>' +
+            '<div class="fitem"><label class="flabel">配色</label><input name="color" placeholder="如：曜石黑 / 云白" value="' + esc(o?.color || '') + '" /></div>' +
+            '<div class="fitem"><label class="flabel">左右脚</label><select name="feet">' +
+              ['左右一双', '左脚', '右脚'].map(v => '<option value="' + v + '" ' + ((o?.feet || '左右一双') === v ? 'selected' : '') + '>' + v + '</option>').join('') +
+            '</select></div>' +
+            '<div class="fitem"><label class="flabel">订单号（留空自动生成）</label><input name="order_no" placeholder="如：20261225001" value="' + esc(o?.order_no || '') + '" /></div>' +
+            '<div class="fitem"><label class="flabel">图案名称（选填）</label><input name="pattern" placeholder="如：曜石蜂窝晶格" value="' + esc(o?.pattern || '') + '" /></div>' +
+            '<div class="fitem full"><label class="flabel">设计说明</label><textarea name="design_note" placeholder="展示在客户专属页的设计说明">' + esc(o?.design_note || '') + '</textarea></div>' +
+            '<div class="fitem full"><label class="flabel">彩蛋文案（选填）</label><textarea name="egg_text" placeholder="客户点击「轻触开启专属彩蛋」时展示">' + esc(o ? getEggText(o) : '') + '</textarea></div>' +
+            '<div class="fitem full">' +
+              '<label class="flabel" style="color:var(--gold2)">👟 鞋子效果图（自动压缩，客户页支持左右脚切换）</label>' +
+              '<div class="up-grid">' + upCard('effect_left', '左脚效果图') + upCard('effect_right', '右脚效果图') + '</div>' +
+            '</div>' +
+            '<div class="fitem full">' +
+              '<label class="flabel" style="color:var(--gold2)">🎨 专属图案图片（自动压缩，客户页支持左右脚切换）</label>' +
+              '<div class="up-grid">' + upCard('pattern_left', '左脚图案图片') + upCard('pattern_right', '右脚图案图片') + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="modal-ft">' +
+          '<button type="button" class="btn" data-act="closeModal">取消</button>' +
+          '<button type="submit" class="btn gold" id="saveOrderBtn">保存并发布护照</button>' +
+        '</div>' +
+      '</form>'
+    );
+  }
+
+  function openSettingsModal() {
+    UI.detailCode = null;
+    const tok = ghGetToken();
+    showModal(
+      '<div class="modal-hd">' +
+        '<h3>⚙️ 系统设置（共 3 项）</h3>' +
+        '<button type="button" class="btn sm" data-act="closeModal">✕</button>' +
+      '</div>' +
+      '<div class="modal-bd">' +
+        '<div class="set-sec">' +
+          '<h4>1. 修改普通管理员密码</h4>' +
+          '<div style="display:flex;gap:8px">' +
+            '<input type="password" id="setAdminPw" placeholder="输入新的普通管理员密码" />' +
+            '<button type="button" class="btn gold sm" data-act="saveAdminPw">保存</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="set-sec">' +
+          '<h4>2. 修改最高权限密码（用于闭环后解锁返工）</h4>' +
+          '<div style="display:flex;gap:8px">' +
+            '<input type="password" id="setSuperPw" placeholder="输入新的最高权限密码" />' +
+            '<button type="button" class="btn gold sm" data-act="saveSuperPw">保存</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="set-sec" style="margin-bottom:0">' +
+          '<h4>3. GitHub 云端同步 Token（跨设备同步）</h4>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">状态：' + (tok ? '<b style="color:#5ef0b9">已填写</b>（仅保存在本机浏览器）' : '<b style="color:#ffd07a">未填写</b>（填入后自动补传本地订单）') + '</div>' +
+          '<input type="password" id="setGhTok" placeholder="粘贴 GitHub Token（ghp_ / github_pat_）" value="' + esc(tok) + '" style="margin-bottom:9px" />' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="btn gold sm" id="saveTokBtn" data-act="saveGhTok">保存并测试同步</button>' +
+            (tok ? '<button type="button" class="btn danger sm" data-act="clearGhTok">清除 Token</button>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>',
+      true
+    );
+  }
+
+  function openConfirmLockModal(code, note) {
+    const o = findOrder(code);
+    if (!o) return;
+    showModal(
+      '<div class="modal-hd"><h3>确认闭环锁单</h3><button type="button" class="btn sm" data-act="closeSubModal" data-back="' + esc(code) + '">✕</button></div>' +
+      '<div class="modal-bd">' +
+        '<p style="margin:0 0 8px;font-size:14px">确认完成第 5 步「<b>礼盒包装</b>」并闭环锁单吗？</p>' +
+        '<p style="margin:0;font-size:13px;color:var(--muted)">锁单后，手机碰 NFC 将<b>免密直接进入纯净客户展示页</b>，无法再修改工序（如需返工须使用最高权限密码解锁）。</p>' +
+      '</div>' +
+      '<div class="modal-ft">' +
+        '<button type="button" class="btn" data-act="closeSubModal" data-back="' + esc(code) + '">再检查一下</button>' +
+        '<button type="button" class="btn gold" id="confirmLockBtn" data-act="confirmLock" data-code="' + esc(code) + '" data-note="' + esc(note || '') + '">确认闭环锁单</button>' +
+      '</div>',
+      true
+    );
+  }
+
+  function openUnlockModal(code) {
+    showModal(
+      '<div class="modal-hd"><h3>🔓 最高权限解锁返工</h3><button type="button" class="btn sm" data-act="closeSubModal" data-back="' + esc(code) + '">✕</button></div>' +
+      '<form id="unlockForm" data-code="' + esc(code) + '" style="display:contents">' +
+        '<div class="modal-bd">' +
+          '<div class="fitem" style="margin-bottom:12px"><label class="flabel">最高权限密码 *</label><input type="password" name="super_pw" required placeholder="请输入最高权限密码" /></div>' +
+          '<div class="fitem"><label class="flabel">解锁返工原因（必填） *</label><textarea name="reason" required placeholder="例如：右脚补漆返工 / 重新写入 NFC 芯片"></textarea></div>' +
+        '</div>' +
+        '<div class="modal-ft">' +
+          '<button type="button" class="btn" data-act="closeSubModal" data-back="' + esc(code) + '">取消</button>' +
+          '<button type="submit" class="btn danger" id="unlockSubmitBtn">确认解锁返工</button>' +
+        '</div>' +
+      '</form>',
+      true
+    );
+  }
+
+  // ===== 8. Actions & Event Delegation =====
+  async function handleStepComplete(code, stepKey) {
+    const o = findOrder(code);
+    if (!o || o.loop.locked) return;
+    ensureOrderShape(o);
+    const noteEl = document.querySelector('[data-step-note="' + CSS.escape(code + ':' + stepKey) + '"]');
+    const note = noteEl ? noteEl.value.trim() : '';
+    if (stepKey === 'gift') {
+      openConfirmLockModal(code, note);
+      return;
+    }
+    o.loop.steps[stepKey] = { done: true, time: nowStr(), note };
+    o.updated_at = Date.now();
+    render();
+    const res = await ghPushNow();
+    if (res.ok) {
+      const sObj = STEPS.find(s => s.key === stepKey);
+      const remain = 5 - countDoneSteps(o);
+      toast('✅ 已完成「' + sObj.name + '」并同步云端');
+      petSay('第 ' + sObj.num + ' 步「' + sObj.name + '」完成！离封箱还差 ' + remain + ' 步 ✨', 'happy');
+    }
+    else if (res.noToken) toast('已保存到本机（未填 Token，仅本机可见）');
+    else toast('已保存本机，但云端同步失败：' + res.err, true);
+  }
+
+  document.addEventListener('click', async (e) => {
+    // Customer L/R switchers
+    const ceff = e.target.closest('[data-ceff]');
+    if (ceff) {
+      const pfx = ceff.dataset.cpfx;
+      getLR(pfx).eff = ceff.dataset.ceff;
+      const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
+      const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
+      const o = findOrder(code);
+      if (box && o) box.outerHTML = renderCustomerPage(o, pfx);
+      return;
+    }
+    const cpat = e.target.closest('[data-cpat]');
+    if (cpat) {
+      const pfx = cpat.dataset.cpfx;
+      getLR(pfx).pat = cpat.dataset.cpat;
+      const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
+      const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
+      const o = findOrder(code);
+      if (box && o) box.outerHTML = renderCustomerPage(o, pfx);
+      return;
+    }
+    const cegg = e.target.closest('[data-cegg]');
+    if (cegg) {
+      const pfx = cegg.dataset.cegg;
+      getLR(pfx).eggOpen = !getLR(pfx).eggOpen;
+      const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
+      const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
+      const o = findOrder(code);
+      if (box && o) box.outerHTML = renderCustomerPage(o, pfx);
+      return;
+    }
+
+    // Filter tabs
+    const ft = e.target.closest('[data-filter]');
+    if (ft) {
+      UI.filter = ft.dataset.filter;
+      render();
+      return;
+    }
+
+    // Clear uploaded image
+    const uc = e.target.closest('[data-upclear]');
+    if (uc) {
+      const key = uc.dataset.upclear;
+      draftImgs[key] = '';
+      const pv = document.getElementById('prev_' + key);
+      if (pv) pv.innerHTML = '未上传';
+      return;
+    }
+
+    // Backdrop close
+    if (e.target.id === 'modalMask') {
+      closeModal();
+      return;
+    }
+
+    const actEl = e.target.closest('[data-act]');
+    if (!actEl) return;
+    const act = actEl.dataset.act;
+
+    if (act === 'closeModal') { closeModal(); return; }
+    if (act === 'closeSubModal') {
+      const back = actEl.dataset.back;
+      if (getRoute().mode === 'admin' && back) openDetailModal(back);
+      else closeModal();
+      return;
+    }
+    if (act === 'copyUrl') { copyText(actEl.dataset.url); petSay('📋 专属链接已复制，可直接写入两颗 NFC 纽扣', 'happy'); return; }
+    if (act === 'petMinimize') {
+      if (isPureCustomerMode()) sessDel('duchan_cust_pet_open');
+      else safeSet(PET_MIN_KEY, '1');
+      renderPet();
+      return;
+    }
+    if (act === 'petTap') {
+      if (isPetMinimized()) {
+        if (isPureCustomerMode()) sessSet('duchan_cust_pet_open', '1');
+        else safeDel(PET_MIN_KEY);
+        renderPet();
+      }
+      if (isPureCustomerMode()) {
+        const custTips = [
+          '✦ 欢迎开启 DUCHAN 3D 专属数字护照，点击上方可切换左右脚视角',
+          '👟 您可在卡片中自由切换左脚 / 右脚效果图与专属图案',
+          '🎁 别忘了轻触下方「专属高定彩蛋」查看礼遇文案'
+        ];
+        petSay(custTips[PET_STATE.tipIdx++ % custTips.length], 'happy');
+      } else {
+        const all = DB.orders || [];
+        const active = all.filter(x => !x.loop?.locked).length;
+        const locked = all.filter(x => !!x.loop?.locked).length;
+        const adminTips = [
+          '✦ 当前进行中 ' + active + ' 单 · 已闭环 ' + locked + ' 单，点卡片即可推进 5 步工序',
+          '💡 两颗 NFC 纽扣写入同一个专属网址，封箱锁单后客户免密直达',
+          '☁️ 右上角齿轮可管理密码与 GitHub 云端同步 Token'
+        ];
+        petSay(adminTips[PET_STATE.tipIdx++ % adminTips.length], 'happy');
+      }
+      return;
+    }
+    if (act === 'openDetail') { openDetailModal(actEl.dataset.code); return; }
+    if (act === 'openNewOrder') { openOrderEditor(null); return; }
+    if (act === 'openEditOrder') { openOrderEditor(actEl.dataset.code); return; }
+    if (act === 'openSettings') { openSettingsModal(); return; }
+    if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
+    if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
+    if (act === 'refreshCloud') {
+      const r = await ghPull({ force: true, notify: true });
+      render();
+      if (r && r.ok) petSay('☁️ 云端数据已同步到最新', 'happy');
+      return;
+    }
+    if (act === 'retryPush') {
+      const r = await ghPushNow();
+      if (r.ok) toast('☁️ 云端同步成功');
+      else toast('云端同步失败：' + r.err, true);
+      render();
+      return;
+    }
+    if (act === 'doStep') {
+      await handleStepComplete(actEl.dataset.code, actEl.dataset.step);
+      return;
+    }
+    if (act === 'confirmLock') {
+      const code = actEl.dataset.code;
+      const note = actEl.dataset.note || '';
+      const o = findOrder(code);
+      if (!o) return;
+      actEl.disabled = true;
+      actEl.textContent = '☁️ 锁单同步中...';
+      o.loop.steps.gift = { done: true, time: nowStr(), note };
+      o.loop.locked = true;
+      o.loop.locked_at = nowStr();
+      o.loop.lock_count = (o.loop.lock_count || 0) + 1;
+      o.updated_at = Date.now();
+      const res = await ghPushNow();
+      if (getRoute().mode === 'admin') {
+        openDetailModal(code);
+        render();
+      } else {
+        closeModal();
+        render();
+      }
+      if (res.ok) {
+        triggerCelebrate();
+        toast('🔒 已闭环锁单并同步云端！客户碰 NFC 将免密只读');
+        petSay('🎉 已闭环锁单！客户碰 NFC 即可免密开启专属护照', 'celebrate');
+      }
+      else if (res.noToken) toast('🔒 已在本机闭环锁单（未填 Token，请填 Token 后同步云端）');
+      else toast('已在本机锁单，但云端同步失败：' + res.err, true);
+      return;
+    }
+    if (act === 'saveAdminPw') {
+      const v = (document.getElementById('setAdminPw')?.value || '').trim();
+      if (v.length < 4) { toast('密码至少 4 位', true); return; }
+      DB.settings.admin_pw = v;
+      const r = await ghPushNow();
+      document.getElementById('setAdminPw').value = '';
+      toast(r.ok ? '✅ 普通管理员密码已更新并同步云端' : '密码已更新（' + (r.err || '仅本机') + '）', !r.ok && !r.noToken);
+      return;
+    }
+    if (act === 'saveSuperPw') {
+      const v = (document.getElementById('setSuperPw')?.value || '').trim();
+      if (v.length < 4) { toast('密码至少 4 位', true); return; }
+      DB.settings.super_pw = v;
+      const r = await ghPushNow();
+      document.getElementById('setSuperPw').value = '';
+      toast(r.ok ? '✅ 最高权限密码已更新并同步云端' : '密码已更新（' + (r.err || '仅本机') + '）', !r.ok && !r.noToken);
+      return;
+    }
+    if (act === 'saveGhTok') {
+      const v = (document.getElementById('setGhTok')?.value || '').trim();
+      if (!v) { toast('请输入 Token', true); return; }
+      const btn = document.getElementById('saveTokBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '验证同步中...'; }
+      ghSetToken(v);
+      const hadDirty = ghIsDirty();
+      const pr = await ghPull({ force: true });
+      if (hadDirty || ghIsDirty()) {
+        const pushRes = await ghPushNow();
+        if (pushRes.ok) {
+          toast('☁️ Token 验证通过，本地未同步订单已自动上传云端！');
+          closeModal(); render(); return;
+        } else {
+          toast('同步上传失败：' + pushRes.err, true);
+          if (btn) { btn.disabled = false; btn.textContent = '保存并测试同步'; }
+          return;
+        }
+      }
+      if (pr.ok) {
+        toast('☁️ Token 已保存，云端同步正常！');
+        closeModal(); render();
+      } else {
+        toast('Token 验证失败：' + pr.err, true);
+        if (btn) { btn.disabled = false; btn.textContent = '保存并测试同步'; }
+      }
+      return;
+    }
+    if (act === 'clearGhTok') {
+      ghSetToken('');
+      GH_STATE.status = 'local';
+      toast('已清除本机 Token');
+      closeModal(); render();
+      return;
+    }
+  });
+
+  document.addEventListener('change', async (e) => {
+    const up = e.target.closest('[data-upinput]');
+    if (up && up.files && up.files[0]) {
+      const key = up.dataset.upinput;
+      try {
+        const dataUrl = await compressImage(up.files[0]);
+        draftImgs[key] = dataUrl;
+        const pv = document.getElementById('prev_' + key);
+        if (pv) pv.innerHTML = '<img src="' + esc(dataUrl) + '" />';
+      } catch (err) {
+        toast('图片处理失败：' + err.message, true);
+      }
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'searchInput') {
+      UI.search = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const el = document.getElementById('searchInput');
+      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    }
+  });
+
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'adminLoginForm') {
+      e.preventDefault();
+      const pw = (document.getElementById('adminPwInput')?.value || '').trim();
+      const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
+      if (pw !== expect) { toast('密码错误，请重试', true); return; }
+      sessSet(SESS_ADMIN, '1');
+      render();
+      return;
+    }
+    if (e.target.id === 'shoeLoginForm') {
+      e.preventDefault();
+      const code = e.target.dataset.code;
+      const pw = (document.getElementById('shoePwInput')?.value || '').trim();
+      const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
+      if (pw !== expect) { toast('密码错误，请重试', true); return; }
+      sessSet(SESS_SHOE + code.toUpperCase(), '1');
+      render();
+      return;
+    }
+    if (e.target.id === 'orderForm') {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const editCode = e.target.dataset.edit;
+      const btn = document.getElementById('saveOrderBtn');
+      if (btn) { btn.disabled = true; btn.textContent = ghGetToken() ? '☁️ 同步云端中...' : '保存中...'; }
+
+      let o = editCode ? findOrder(editCode) : null;
+      if (!o) {
+        const nextId = Math.max(0, ...(DB.orders || []).map(x => Number(x.id) || 0)) + 1;
+        o = ensureOrderShape({
+          id: nextId,
+          code: genCode(),
+          accent: '#e5c168',
+          page_status: 'published',
+          likes: 0,
+          modules: []
+        });
+        DB.orders.unshift(o);
+      }
+      o.public_name = String(fd.get('public_name') || '').trim();
+      o.internal_name = String(fd.get('internal_name') || '').trim();
+      o.model = String(fd.get('model') || '').trim();
+      o.size = String(fd.get('size') || '').trim();
+      o.color = String(fd.get('color') || '').trim();
+      o.feet = String(fd.get('feet') || '左右一双').trim();
+      o.order_no = String(fd.get('order_no') || '').trim() || o.order_no || genOrderNo();
+      o.pattern = String(fd.get('pattern') || '').trim();
+      o.design_note = String(fd.get('design_note') || '').trim();
+      o.headline = o.public_name + ' · 专属高定 3D 晶格鞋';
+      o.effect_left = draftImgs.effect_left || '';
+      o.effect_right = draftImgs.effect_right || '';
+      o.effect_image = o.effect_left || o.effect_right || '';
+      o.pattern_left = draftImgs.pattern_left || '';
+      o.pattern_right = draftImgs.pattern_right || '';
+      setEggText(o, String(fd.get('egg_text') || ''));
+      o.updated_at = Date.now();
+
+      const res = await ghPushNow();
+      openDetailModal(o.code);
+      render();
+      if (res.ok) {
+        toast('✅ 订单已保存并同步云端！');
+        petSay('✨ 订单「' + o.public_name + '」已保存并同步云端！', 'happy');
+      }
+      else if (res.noToken) toast('✅ 已保存在本机（未填 Token，刷新不丢，填 Token 后自动上传）');
+      else toast('订单已存本机，但云端同步失败：' + res.err, true);
+      return;
+    }
+    if (e.target.id === 'unlockForm') {
+      e.preventDefault();
+      const code = e.target.dataset.code;
+      const fd = new FormData(e.target);
+      const pw = String(fd.get('super_pw') || '').trim();
+      const reason = String(fd.get('reason') || '').trim();
+      const expect = (DB.settings && DB.settings.super_pw) || 'duchan-super';
+      if (pw !== expect) { toast('最高权限密码错误', true); return; }
+      if (!reason) { toast('请填写解锁返工原因', true); return; }
+      const o = findOrder(code);
+      if (!o) return;
+      const btn = document.getElementById('unlockSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '☁️ 解锁同步中...'; }
+      o.loop.locked = false;
+      o.loop.steps.gift = { done: false, time: '', note: '' };
+      o.updated_at = Date.now();
+      if (!Array.isArray(DB.unlock_logs)) DB.unlock_logs = [];
+      DB.unlock_logs.push({ code: o.code, order_no: o.order_no, time: nowStr(), reason });
+      const res = await ghPushNow();
+      if (getRoute().mode === 'admin') {
+        openDetailModal(code);
+        render();
+      } else {
+        closeModal();
+        render();
+      }
+      if (res.ok) toast('🔓 已解锁返工并同步云端');
+      else if (res.noToken) toast('🔓 已在本机解锁（未填 Token）');
+      else toast('已在本机解锁，云端同步失败：' + res.err, true);
+      return;
+    }
+  });
+
+  // ===== 9. Boot =====
+  render();
+  ghPull().then(() => {
+    const active = document.activeElement;
+    const keepId = (active && (active.id === 'adminPwInput' || active.id === 'shoePwInput')) ? active.id : null;
+    const keepVal = keepId ? active.value : '';
+    render();
+    if (keepId) {
+      const el = document.getElementById(keepId);
+      if (el) { el.value = keepVal; el.focus(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

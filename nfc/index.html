@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5 Animated + Lattice Brand + Mini Pet -->
+<!-- DUCHAN NFC v5.1 Direct Check: unfinished shoe page skips admin password -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -1167,14 +1167,19 @@ body::before {
   function syncPillHtml() {
     const tok = ghGetToken();
     if (GH_STATE.status === 'syncing') return '<span class="pill gold" id="syncPill">☁️ 同步中...</span>';
-    if (GH_STATE.status === 'error') return '<span class="pill bad click" id="syncPill" data-act="openSettings" title="' + esc(GH_STATE.err) + '">❌ 同步失败</span>';
-    if (!tok) return '<span class="pill warn click" id="syncPill" data-act="openSettings">⚠️ 仅本地（点此填 Token）</span>';
+    const tokAct = (getRoute().mode === 'shoe') ? 'openTokenPaste' : 'openSettings';
+    if (GH_STATE.status === 'error') return '<span class="pill bad click" id="syncPill" data-act="' + tokAct + '" title="' + esc(GH_STATE.err) + '">❌ 同步失败</span>';
+    if (!tok) return '<span class="pill warn click" id="syncPill" data-act="' + tokAct + '">⚠️ 仅本地（点此填 Token）</span>';
     if (ghIsDirty()) return '<span class="pill warn click" id="syncPill" data-act="retryPush">☁️ 待上传（点击同步）</span>';
     return '<span class="pill ok" id="syncPill" title="最近同步：' + esc(GH_STATE.lastSync || '刚刚') + '">☁️ 云端已同步</span>';
   }
   function warnBannerHtml() {
     const tok = ghGetToken();
+    const shoe = getRoute().mode === 'shoe';
     if (!tok) {
+      if (shoe) {
+        return '<div class="warn-banner" id="warnBanner" data-act="openTokenPaste"><span>未配置云端同步 Token，当前仅本机暂存 · 点此贴一次 Token</span></div>';
+      }
       return '<div class="warn-banner" id="warnBanner" data-act="openSettings"><span>⚠️ 当前未填同步 Token，新建或修改的订单仅保存在本机（其他设备看不到），刷新不会丢失。点此处填入 Token 后立即自动同步到云端 →</span></div>';
     }
     if (GH_STATE.status === 'error' && ghIsDirty()) {
@@ -1201,6 +1206,7 @@ body::before {
     const sp = new URLSearchParams(location.search);
     if (sp.get('mode') === 'admin') return { mode: 'admin' };
     if (sp.get('code')) return { mode: 'shoe', code: sp.get('code').trim() };
+    if (sp.get('shoe')) return { mode: 'shoe', code: sp.get('shoe').trim() };
     const raw = location.search.replace(/^\?/, '').trim();
     if (raw && !raw.includes('=')) return { mode: 'shoe', code: decodeURIComponent(raw) };
     return { mode: 'admin' };
@@ -1475,25 +1481,8 @@ body::before {
       return '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
 
-    // Unfinished => Admin password gate first
-    const unlocked = sessGet(SESS_SHOE + o.code.toUpperCase()) === '1' || sessGet(SESS_ADMIN) === '1';
-    if (!unlocked) {
-      document.title = '工序核验登录 · DUCHAN 3D';
-      return '<div class="gate-wrap" id="clShoeLogin">' +
-        '<form class="gate-card" id="shoeLoginForm" data-code="' + esc(o.code) + '">' +
-          renderBrandLockup('单鞋工序核验') +
-          '<div class="gate-title">该鞋款尚未闭环完工</div>' +
-          '<div class="gate-sub">订单 <b>' + esc(o.order_no || o.code) + '</b> · ' + esc(o.public_name || '') + '，请输入管理员密码进入 5 步打勾</div>' +
-          '<div class="fitem" style="margin-bottom:14px">' +
-            '<label class="flabel">管理员密码</label>' +
-            '<input type="password" id="shoePwInput" placeholder="请输入普通管理员密码" autocomplete="current-password" required />' +
-          '</div>' +
-          '<button type="submit" class="btn gold lg full">验证并进入工序</button>' +
-        '</form>' +
-      '</div>';
-    }
-
-    // Unfinished & Authenticated => 2 clean vertical blocks
+    // Unfinished => direct 5-step check page, no admin password gate
+    document.title = (o.order_no || o.code) + ' · 工序打勾';
     document.title = (o.order_no || o.code) + ' · 工序打勾';
     return '<div class="topbar">' +
       '<div class="topbar-inner">' +
@@ -1637,6 +1626,25 @@ body::before {
           '<button type="submit" class="btn gold" id="saveOrderBtn">保存并发布护照</button>' +
         '</div>' +
       '</form>'
+    );
+  }
+
+  function openTokenPasteModal() {
+    UI.detailCode = null;
+    const tok = ghGetToken();
+    showModal(
+      '<div class="modal-hd">' +
+        '<h3>☁️ 粘贴云端同步 Token</h3>' +
+        '<button type="button" class="btn sm" data-act="closeModal">✕</button>' +
+      '</div>' +
+      '<div class="modal-bd">' +
+        '<div class="set-sec" style="margin-bottom:0">' +
+          '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">未配置云端同步 Token，当前仅本机暂存。粘贴一次后立即同步到云端，无需管理员密码。</div>' +
+          '<input type="password" id="setGhTok" placeholder="粘贴 GitHub Token" value="' + esc(tok) + '" style="margin-bottom:9px" />' +
+          '<button type="button" class="btn gold sm" id="saveTokBtn" data-act="saveGhTok">保存并立即同步</button>' +
+        '</div>' +
+      '</div>',
+      true
     );
   }
 
@@ -1841,6 +1849,7 @@ body::before {
     if (act === 'openNewOrder') { openOrderEditor(null); return; }
     if (act === 'openEditOrder') { openOrderEditor(actEl.dataset.code); return; }
     if (act === 'openSettings') { openSettingsModal(); return; }
+    if (act === 'openTokenPaste') { openTokenPasteModal(); return; }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
     if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
     if (act === 'refreshCloud') {
@@ -1976,16 +1985,6 @@ body::before {
       const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
       if (pw !== expect) { toast('密码错误，请重试', true); return; }
       sessSet(SESS_ADMIN, '1');
-      render();
-      return;
-    }
-    if (e.target.id === 'shoeLoginForm') {
-      e.preventDefault();
-      const code = e.target.dataset.code;
-      const pw = (document.getElementById('shoePwInput')?.value || '').trim();
-      const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
-      if (pw !== expect) { toast('密码错误，请重试', true); return; }
-      sessSet(SESS_SHOE + code.toUpperCase(), '1');
       render();
       return;
     }
