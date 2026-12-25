@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.3 Gallery: obsidian museum lightbox + champagne workshop console -->
+<!-- DUCHAN NFC v5.4 Timeline: read-only craft history on customer page -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -973,6 +973,67 @@ body::before {
   .pet-avatar-btn svg { width: 26px; height: 26px; }
 }
 
+
+/* v5.4 read-only craft timeline */
+.craft-card {
+  background: #141417;
+  border: 1px solid rgba(214,182,118,0.18);
+  border-radius: 20px;
+  padding: 16px 16px 8px;
+  margin: 0 0 14px;
+}
+.craft-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.craft-title {
+  display: flex; align-items: center; gap: 8px;
+  color: #F4F1EA; font-size: 14px; font-weight: 600; letter-spacing: 0.04em;
+}
+.craft-ico { width: 18px; height: 18px; flex-shrink: 0; }
+.craft-progress {
+  font-size: 12px; color: #D6B676;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tl-row { display: grid; grid-template-columns: 22px 1fr; gap: 10px; min-height: 46px; }
+.tl-rail { position: relative; display: flex; justify-content: center; }
+.tl-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  margin-top: 2px; z-index: 1;
+  display: grid; place-items: center;
+  background: #141417;
+}
+.tl-dot.done { border: 1px solid rgba(78,168,133,0.7); }
+.tl-dot.done svg { width: 12px; height: 12px; }
+.tl-dot.doing {
+  border: 1.5px solid #D6B676;
+  box-shadow: 0 0 0 4px rgba(214,182,118,0.12);
+  animation: tlBreath 2.4s ease-in-out infinite;
+}
+.tl-dot.todo { border: 1px solid rgba(158,154,145,0.45); }
+.tl-line {
+  position: absolute; top: 20px; bottom: -2px; width: 1px;
+  background: rgba(214,182,118,0.22);
+}
+.tl-row.done .tl-line { background: rgba(78,168,133,0.35); }
+.tl-name { font-size: 13.5px; color: #F4F1EA; font-weight: 600; }
+.tl-row.todo .tl-name { color: #9E9A91; font-weight: 500; }
+.tl-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.tl-status { font-size: 12px; color: #9E9A91; }
+.tl-row.done .tl-status { color: #8dceb4; }
+.tl-row.doing .tl-status { color: #D6B676; }
+.tl-time {
+  font-size: 11.5px; color: #8A857C;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+@keyframes tlBreath {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(214,182,118,0.08); }
+  50% { box-shadow: 0 0 0 6px rgba(214,182,118,0.18); }
+}
+
 </style>
 </head>
 <body>
@@ -1570,6 +1631,43 @@ body::before {
   const LOCK_SVG = '<svg class="lock-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="6.4" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7.2V5.4a2.6 2.6 0 0 1 5.2 0v1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   const EGG_SVG = '<svg class="egg-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5c3.4 0 6.2 4.2 6.2 8.4 0 4.2-2.6 7.6-6.2 7.6S5.8 16.1 5.8 11.9C5.8 7.7 8.6 3.5 12 3.5Z" stroke="#D6B676" stroke-width="1.5"/><path d="M9.2 13.2c.6 1.8 1.8 2.8 2.8 2.8" stroke="#D6B676" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
+
+  function renderCraftTimeline(o) {
+    ensureOrderShape(o);
+    const doneCount = countDoneSteps(o);
+    const next = STEPS.find(st => !o.loop.steps[st.key]?.done);
+    const progress = o.loop.locked || doneCount === 5
+      ? (doneCount + ' / 5 已完成')
+      : (doneCount + ' / 5 制作中');
+    const rows = STEPS.map((st, idx) => {
+      const rec = o.loop.steps[st.key] || {};
+      const done = !!rec.done;
+      const current = !done && next && next.key === st.key;
+      const state = done ? 'done' : (current ? 'doing' : 'todo');
+      const status = done ? '已完成' : (current ? '进行中' : '待开始');
+      const time = done && rec.time ? rec.time : '';
+      const dot = done
+        ? '<span class="tl-dot done"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.6 8.2 6.6 11.1 12.4 4.8" stroke="#4EA885" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+        : '<span class="tl-dot ' + state + '"></span>';
+      return '<div class="tl-row ' + state + '">' +
+        '<div class="tl-rail">' + dot + (idx < STEPS.length - 1 ? '<span class="tl-line"></span>' : '') + '</div>' +
+        '<div class="tl-body">' +
+          '<div class="tl-name">' + st.num + '. ' + esc(st.name) + '</div>' +
+          '<div class="tl-meta"><span class="tl-status">' + status + '</span>' +
+            (time ? '<span class="tl-time">' + esc(time) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    return '<section class="craft-card" aria-label="工艺履历">' +
+      '<div class="craft-hd">' +
+        '<div class="craft-title"><svg class="craft-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke="#D6B676" stroke-width="1.5"/><path d="M12 7.6v4.6l3 1.8" stroke="#D6B676" stroke-width="1.5" stroke-linecap="round"/></svg><span>工艺履历 · 制造溯源</span></div>' +
+        '<div class="craft-progress">' + esc(progress) + '</div>' +
+      '</div>' +
+      '<div class="tl-list">' + rows + '</div>' +
+    '</section>';
+  }
+
   function renderCustomerPage(o, prefix) {
     ensureOrderShape(o);
     const st = getLR(prefix);
@@ -1620,13 +1718,7 @@ body::before {
         tab('patR', '右脚图案') +
       '</div>' +
 
-      // Design Note
-      (o.design_note ? (
-        '<div class="cust-card">' +
-          '<div class="sec-hd"><div class="sec-title">✨ 设计说明</div></div>' +
-          '<div style="font-size:13.5px;color:#dbe1ef;line-height:1.7;white-space:pre-wrap">' + esc(o.design_note) + '</div>' +
-        '</div>'
-      ) : '') +
+      renderCraftTimeline(o) +
 
       // Easter Egg
       (eggText ? (
@@ -1642,6 +1734,14 @@ body::before {
             '</div>' +
             '<span class="egg-arrow" aria-hidden="true">→</span>' +
           '</div>' +
+        '</div>'
+      ) : '') +
+
+      // Design Note moved below the egg so the timeline sits directly between the slider and the egg
+      (o.design_note ? (
+        '<div class="cust-card">' +
+          '<div class="sec-hd"><div class="sec-title">✨ 设计说明</div></div>' +
+          '<div style="font-size:13.5px;color:#dbe1ef;line-height:1.7;white-space:pre-wrap">' + esc(o.design_note) + '</div>' +
         '</div>'
       ) : '') +
 
