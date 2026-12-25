@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.4 Timeline: read-only craft history on customer page -->
+<!-- DUCHAN NFC v5.5 Station: 4-step unified workflow + USB HID workshop station mode -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -167,7 +167,7 @@ textarea { resize: vertical; min-height: 70px; }
 .ocard-title { font-weight: 800; font-size: 16px; line-height: 1.3; }
 .ocard-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .ocard-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-.mini-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.mini-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .mini-step {
   height: 6px; border-radius: 99px; background: rgba(255,255,255,0.09);
 }
@@ -1039,6 +1039,266 @@ body::before {
   /* Keep the minimized customer pet off the timeline and egg card */
   .cust-shell { padding-right: 56px; }
 }
+
+/* ===== v5.5 Station Mode & Admin Step Meta ===== */
+.step-admin-meta {
+  font-size: 11.5px;
+  color: #D6B676;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-step-records {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.asr-row {
+  background: rgba(0,0,0,0.22);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.asr-name { font-size: 12.5px; font-weight: 700; color: #F4F1EA; }
+
+.st-wrap { max-width: 1240px; }
+.st-ime-hint {
+  font-size: 11.5px;
+  color: #9E9A91;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  white-space: nowrap;
+}
+.st-config-card {
+  background: #151519;
+  border: 1px solid rgba(214,182,118,0.22);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.st-zones {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.st-zone-btn {
+  padding: 11px 10px;
+  border-radius: 12px;
+  background: #0F0F13;
+  border: 1px solid rgba(255,255,255,0.07);
+  color: #9E9A91;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all .18s;
+}
+.st-zone-btn.active {
+  background: #D6B676;
+  color: #121215;
+  border-color: #D6B676;
+}
+.st-prof-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.st-prof-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 180px;
+}
+.st-prof-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #0F0F13;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.st-prof-chip.active {
+  border-color: #D6B676;
+  background: rgba(214,182,118,0.16);
+}
+.st-prof-pick {
+  padding: 6px 10px 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #F4F1EA;
+}
+.st-prof-del {
+  padding: 6px 9px 6px 4px;
+  font-size: 13px;
+  color: #9E9A91;
+}
+.st-prof-del:hover { color: #ff8c97; }
+.st-prof-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.st-prof-add input { width: 220px; padding: 7px 10px; font-size: 13px; }
+.st-lock-banner {
+  background: linear-gradient(135deg, rgba(78,168,133,0.14), rgba(214,182,118,0.10));
+  border: 1px solid rgba(78,168,133,0.38);
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.st-lock-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.st-lock-text { font-size: 14.5px; color: #F4F1EA; }
+.st-scan-bar { margin-bottom: 12px; }
+.st-scan-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #121216;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+.st-scan-form input {
+  border: none;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.st-feedback {
+  padding: 11px 15px;
+  border-radius: 13px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.st-feedback.ok { background: rgba(78,168,133,0.18); border: 1px solid rgba(78,168,133,0.48); color: #8ff0c8; }
+.st-feedback.warn { background: rgba(245,166,35,0.16); border: 1px solid rgba(245,166,35,0.48); color: #ffd78c; }
+.st-feedback.info { background: rgba(214,182,118,0.12); border: 1px solid rgba(214,182,118,0.35); color: #f4e2b8; }
+
+.st-idle-card {
+  background: #141417;
+  border: 1px dashed rgba(214,182,118,0.28);
+  border-radius: 22px;
+  padding: 58px 20px;
+  text-align: center;
+}
+.st-idle-ring {
+  width: 72px; height: 72px; margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 1.5px solid #D6B676;
+  color: #D6B676;
+  display: grid; place-items: center;
+  font-weight: 800; letter-spacing: 0.14em;
+  box-shadow: 0 0 28px rgba(214,182,118,0.18);
+}
+.st-idle-title { font-size: 20px; font-weight: 700; color: #F4F1EA; margin-bottom: 6px; }
+.st-idle-sub { font-size: 13.5px; color: #9E9A91; }
+
+.st-shoe-stage {
+  background: #141417;
+  border: 1px solid rgba(214,182,118,0.22);
+  border-radius: 22px;
+  padding: 18px;
+}
+.st-prev-warn {
+  background: rgba(255,92,108,0.16);
+  border: 1px solid rgba(255,92,108,0.48);
+  color: #ffb3ba;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.st-shoe-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.st-shoe-title { font-size: 24px; font-weight: 800; color: #F4F1EA; letter-spacing: 0.02em; }
+.st-shoe-sub { font-size: 13.5px; color: #9E9A91; margin-top: 3px; }
+.st-state-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  background: #0F0F13;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.st-state-row.doing { border-color: rgba(214,182,118,0.45); background: rgba(214,182,118,0.08); }
+.st-state-row.done { border-color: rgba(78,168,133,0.45); background: rgba(78,168,133,0.10); }
+.st-timer-badge {
+  font-size: 18px;
+  font-weight: 700;
+  color: #F5E6C4;
+  font-variant-numeric: tabular-nums;
+}
+.st-timer-badge b { color: #D6B676; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.st-state-meta { font-size: 13px; color: #C9C3B6; font-variant-numeric: tabular-nums; }
+
+.st-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.st-photo-card {
+  background: #0F0F13;
+  border: 1px solid rgba(214,182,118,0.18);
+  border-radius: 16px;
+  padding: 8px;
+}
+.st-photo-win {
+  aspect-ratio: 4 / 3;
+  border-radius: 11px;
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 65% at 50% 48%, #FFFFFF 35%, #F4F1EA 100%);
+  box-shadow: inset 0 0 22px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.st-photo-label {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #D6B676;
+  margin-top: 7px;
+}
+
+@media (max-width: 1024px) {
+  .st-photo-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .st-zones { grid-template-columns: repeat(2, 1fr); }
+  .st-photo-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .st-prof-add input { width: 100%; }
+  .st-shoe-title { font-size: 18px; }
+  .st-timer-badge { font-size: 15px; }
+  .st-ime-hint { display: none; }
+}
+
 </style>
 </head>
 <body>
@@ -1060,12 +1320,14 @@ body::before {
   const GH_DIRTY_KEY = 'duchan_cl_gh_dirty_v1';
   const GH_DEFAULT_CFG = { owner: 'sushixia47-png', repo: 'rio-shoes', branch: 'main', path: 'nfc/data.json' };
 
+  const STATION_LOCK_KEY = 'duchan_cl_station_lock_v1';
+  const STATION_PROF_KEY = 'duchan_cl_station_profiles_v1';
+
   const STEPS = [
-    { key: 'print', num: 1, name: '打印', desc: '3D 晶格打印完成' },
-    { key: 'wash',  num: 2, name: '清洗烘烤', desc: '超声波清洗与烘烤固化' },
-    { key: 'paint', num: 3, name: '喷漆', desc: '表面配色喷涂完成' },
-    { key: 'nfc',   num: 4, name: 'NFC 安装', desc: '左右双纽扣写入同一网址并装入' },
-    { key: 'gift',  num: 5, name: '礼盒包装', desc: '闭环锁单，客户碰一碰免密只读' }
+    { key: 'print', num: 1, name: '打印完成', desc: '3D 晶格打印下机' },
+    { key: 'wash',  num: 2, name: '清洗打磨', desc: '超声波清洗与表面打磨' },
+    { key: 'paint', num: 3, name: '喷漆上色', desc: '表面配色喷涂完成' },
+    { key: 'gift',  num: 4, name: '礼盒包装', desc: '闭环锁单，客户碰一碰免密只读' }
   ];
 
   const MEM = {};
@@ -1262,15 +1524,63 @@ body::before {
     const n = (DB.orders || []).length + 1;
     return prefix + String(n).padStart(3, '0');
   }
+  function stepDoneTime(st) {
+    if (!st) return '';
+    return st.completedAt || st.time || st.at || '';
+  }
+  function parseTimeMs(str) {
+    if (!str) return 0;
+    const t = Date.parse(String(str).replace(' ', 'T'));
+    return Number.isFinite(t) ? t : 0;
+  }
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ' 分 ' + String(r).padStart(2, '0') + ' 秒';
+  }
+  function formatTimerMMSS(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
   function ensureOrderShape(o) {
     if (!o.loop) o.loop = { locked: false, locked_at: '', lock_count: 0, steps: {} };
     if (!o.loop.steps) o.loop.steps = {};
     for (const s of STEPS) {
       if (!o.loop.steps[s.key]) o.loop.steps[s.key] = { done: false, time: '', note: '' };
+      const rec = o.loop.steps[s.key];
+      const t = stepDoneTime(rec);
+      if (t && !rec.time) rec.time = t;
     }
     if (!Array.isArray(o.modules)) o.modules = [];
     if (!o.effect_left && o.effect_image) o.effect_left = o.effect_image;
     return o;
+  }
+  function ensureStationProfiles(obj) {
+    const base = { print: [], wash: [], paint: [], gift: [] };
+    if (obj && typeof obj === 'object') {
+      for (const s of STEPS) {
+        if (Array.isArray(obj[s.key])) {
+          base[s.key] = Array.from(new Set(obj[s.key].map(x => String(x || '').trim()).filter(Boolean)));
+        }
+      }
+    }
+    return base;
+  }
+  function getStationProfiles() {
+    if (DB.station_profiles) return ensureStationProfiles(DB.station_profiles);
+    try {
+      const raw = safeGet(STATION_PROF_KEY);
+      if (raw) return ensureStationProfiles(JSON.parse(raw));
+    } catch (e) {}
+    return ensureStationProfiles(null);
+  }
+  function setStationProfiles(profs) {
+    const clean = ensureStationProfiles(profs);
+    DB.station_profiles = clean;
+    safeSet(STATION_PROF_KEY, JSON.stringify(clean));
   }
   function getEggText(o) {
     const m = (o.modules || []).find(x => x && x.type === 'egg');
@@ -1415,6 +1725,7 @@ body::before {
       if (!DB.settings.admin_pw) DB.settings.admin_pw = 'duchan-admin';
       if (!DB.settings.super_pw) DB.settings.super_pw = 'duchan-super';
       if (!Array.isArray(DB.unlock_logs)) DB.unlock_logs = [];
+      if (DB.station_profiles) safeSet(STATION_PROF_KEY, JSON.stringify(ensureStationProfiles(DB.station_profiles)));
       saveDBLocal(false);
       return;
     }
@@ -1437,7 +1748,14 @@ body::before {
       ...DB,
       settings: { ...(remote.settings || {}), ...(DB.settings || {}) },
       orders: mergedOrders,
-      unlock_logs: Array.from(logMap.values())
+      unlock_logs: Array.from(logMap.values()),
+      station_profiles: (() => {
+        const rp = ensureStationProfiles(remote.station_profiles);
+        const lp = ensureStationProfiles(DB.station_profiles);
+        const out = { print: [], wash: [], paint: [], gift: [] };
+        for (const s of STEPS) out[s.key] = Array.from(new Set([...(rp[s.key] || []), ...(lp[s.key] || [])]));
+        return out;
+      })()
     };
     saveDBLocal(true);
   }
@@ -1564,7 +1882,8 @@ body::before {
   function syncPillHtml() {
     const tok = ghGetToken();
     if (GH_STATE.status === 'syncing') return '<span class="pill gold" id="syncPill">☁️ 同步中...</span>';
-    const tokAct = (getRoute().mode === 'shoe') ? 'openTokenPaste' : 'openSettings';
+    const m = getRoute().mode;
+    const tokAct = (m === 'shoe' || m === 'station') ? 'openTokenPaste' : 'openSettings';
     if (GH_STATE.status === 'error') return '<span class="pill bad click" id="syncPill" data-act="' + tokAct + '" title="' + esc(GH_STATE.err) + '">❌ 同步失败</span>';
     if (!tok) return '<span class="pill warn click" id="syncPill" data-act="' + tokAct + '">⚠️ 仅本地（点此填 Token）</span>';
     if (ghIsDirty()) return '<span class="pill warn click" id="syncPill" data-act="retryPush">☁️ 待上传（点击同步）</span>';
@@ -1572,9 +1891,10 @@ body::before {
   }
   function warnBannerHtml() {
     const tok = ghGetToken();
-    const shoe = getRoute().mode === 'shoe';
+    const m = getRoute().mode;
+    const light = (m === 'shoe' || m === 'station');
     if (!tok) {
-      if (shoe) {
+      if (light) {
         return '<div class="warn-banner" id="warnBanner" data-act="openTokenPaste"><span>未配置云端同步 Token，当前仅本机暂存 · 点此贴一次 Token</span></div>';
       }
       return '<div class="warn-banner" id="warnBanner" data-act="openSettings"><span>⚠️ 当前未填同步 Token，新建或修改的订单仅保存在本机（其他设备看不到），刷新不会丢失。点此处填入 Token 后立即自动同步到云端 →</span></div>';
@@ -1601,6 +1921,7 @@ body::before {
 
   function getRoute() {
     const sp = new URLSearchParams(location.search);
+    if (sp.get('mode') === 'station') return { mode: 'station' };
     if (sp.get('mode') === 'admin') return { mode: 'admin' };
     if (sp.get('code')) return { mode: 'shoe', code: sp.get('code').trim() };
     if (sp.get('shoe')) return { mode: 'shoe', code: sp.get('shoe').trim() };
@@ -1631,7 +1952,7 @@ body::before {
     ensureOrderShape(o);
     if (o.loop.locked) return '已闭环只读';
     const next = STEPS.find(s => !o.loop.steps[s.key]?.done);
-    return next ? ('下一步 · ' + next.num + '. ' + next.name) : '下一步 · 5. 礼盒包装';
+    return next ? ('下一步 · ' + next.num + '. ' + next.name) : '下一步 · 4. 礼盒包装';
   }
   const LOCK_SVG = '<svg class="lock-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="6.4" rx="1.4" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7.2V5.4a2.6 2.6 0 0 1 5.2 0v1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   const EGG_SVG = '<svg class="egg-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5c3.4 0 6.2 4.2 6.2 8.4 0 4.2-2.6 7.6-6.2 7.6S5.8 16.1 5.8 11.9C5.8 7.7 8.6 3.5 12 3.5Z" stroke="#D6B676" stroke-width="1.5"/><path d="M9.2 13.2c.6 1.8 1.8 2.8 2.8 2.8" stroke="#D6B676" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -1641,16 +1962,16 @@ body::before {
     ensureOrderShape(o);
     const doneCount = countDoneSteps(o);
     const next = STEPS.find(st => !o.loop.steps[st.key]?.done);
-    const progress = o.loop.locked || doneCount === 5
-      ? (doneCount + ' / 5 已完成')
-      : (doneCount + ' / 5 制作中');
+    const progress = o.loop.locked || doneCount === 4
+      ? (doneCount + ' / 4 已完成')
+      : (doneCount + ' / 4 制作中');
     const rows = STEPS.map((st, idx) => {
       const rec = o.loop.steps[st.key] || {};
       const done = !!rec.done;
       const current = !done && next && next.key === st.key;
       const state = done ? 'done' : (current ? 'doing' : 'todo');
       const status = done ? '已完成' : (current ? '进行中' : '待开始');
-      const time = done && rec.time ? rec.time : '';
+      const time = done ? stepDoneTime(rec) : '';
       const dot = done
         ? '<span class="tl-dot done"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.6 8.2 6.6 11.1 12.4 4.8" stroke="#4EA885" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
         : '<span class="tl-dot ' + state + '"></span>';
@@ -1754,19 +2075,40 @@ body::before {
     '</div>';
   }
 
+  function stepAdminMetaHtml(st) {
+    if (!st) return '';
+    const bits = [];
+    if (st.operator) bits.push('操作人：' + esc(st.operator));
+    if (st.startedAt) bits.push('开始：' + esc(st.startedAt));
+    const ct = stepDoneTime(st);
+    if (ct) bits.push('完成：' + esc(ct));
+    if (st.durationText) bits.push('耗时：' + esc(st.durationText));
+    return bits.length ? '<div class="step-admin-meta">' + bits.join(' · ') + '</div>' : '';
+  }
+
   function renderStepsPanel(o) {
     ensureOrderShape(o);
     const doneCount = countDoneSteps(o);
+    const isAdmin = getRoute().mode === 'admin';
     if (o.loop.locked) {
       const logs = (DB.unlock_logs || []).filter(l => String(l.code || '').toUpperCase() === String(o.code).toUpperCase());
+      const recordsHtml = isAdmin ? (
+        '<div class="admin-step-records">' +
+          STEPS.map(s => {
+            const st = o.loop.steps[s.key] || {};
+            return '<div class="asr-row"><div class="asr-name">' + s.num + '. ' + esc(s.name) + '</div>' + (stepAdminMetaHtml(st) || '<div class="step-admin-meta">已完成</div>') + '</div>';
+          }).join('') +
+        '</div>'
+      ) : '';
       return '<div class="locked-box">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
           '<div>' +
             '<div style="font-weight:800;font-size:15px;color:#6ef5c2">🔒 已闭环锁定（客户免密只读）</div>' +
-            '<div style="font-size:12px;color:var(--muted);margin-top:3px">锁单时间：' + esc(o.loop.locked_at || '已锁定') + ' · 5/5 步全部完成</div>' +
+            '<div style="font-size:12px;color:var(--muted);margin-top:3px">锁单时间：' + esc(o.loop.locked_at || '已锁定') + ' · 4/4 步全部完成</div>' +
           '</div>' +
           '<button type="button" class="btn danger sm" data-act="openUnlock" data-code="' + esc(o.code) + '">🔓 最高权限解锁返工</button>' +
         '</div>' +
+        recordsHtml +
         (logs.length ? (
           '<div class="unlock-log">' +
             '<div style="font-weight:700;color:var(--gold2)">返工解锁记录（' + logs.length + '）</div>' +
@@ -1782,13 +2124,18 @@ body::before {
       const isDone = !!st.done;
       const isNext = idx === nextIdx;
       const canClick = isNext;
+      const doneT = stepDoneTime(st);
+      const subText = isDone
+        ? ('已完成 · ' + esc(doneT || ''))
+        : (st.startedAt ? ('进行中 · 开始于 ' + esc(st.startedAt) + (st.operator ? ' · ' + esc(st.operator) : '')) : esc(s.desc));
       return '<div class="step-item ' + (isDone ? 'done' : (isNext ? 'next' : '')) + '">' +
         '<div class="step-row">' +
           '<div class="step-info">' +
             '<div class="step-num">' + (isDone ? '✓' : s.num) + '</div>' +
             '<div>' +
               '<div class="step-name">' + s.num + '. ' + esc(s.name) + (s.key === 'gift' ? '（闭环锁单）' : '') + '</div>' +
-              '<div class="step-time">' + (isDone ? ('已完成 · ' + esc(st.time || '')) : esc(s.desc)) + '</div>' +
+              '<div class="step-time">' + subText + '</div>' +
+              (isAdmin ? stepAdminMetaHtml(st) : '') +
             '</div>' +
           '</div>' +
           (isDone
@@ -1796,15 +2143,15 @@ body::before {
             : '<button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" ' + (canClick ? '' : 'disabled') + ' data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button>') +
         '</div>' +
         '<div class="step-note-row">' +
-          '<input type="text" placeholder="选填备注（如批次/喷漆色号/写卡核验）" value="' + esc(st.note || '') + '" data-step-note="' + esc(o.code) + ':' + s.key + '" ' + (isDone ? 'readonly style="opacity:.75"' : '') + ' />' +
+          '<input type="text" placeholder="选填备注（如批次/喷漆色号）" value="' + esc(st.note || '') + '" data-step-note="' + esc(o.code) + ':' + s.key + '" ' + (isDone ? 'readonly style="opacity:.75"' : '') + ' />' +
         '</div>' +
       '</div>';
     }).join('');
 
     return '<div class="step-panel">' +
       '<div class="step-panel-hd">' +
-        '<div style="font-weight:800;font-size:15px">✅ 5 步工序闭环打勾</div>' +
-        '<span class="pill gold">进度 ' + doneCount + ' / 5</span>' +
+        '<div style="font-weight:800;font-size:15px">4 步工序闭环打勾</div>' +
+        '<span class="pill gold">进度 ' + doneCount + ' / 4</span>' +
       '</div>' +
       '<div class="step-list">' + rows + '</div>' +
     '</div>';
@@ -1860,7 +2207,7 @@ body::before {
           '<div class="ocard-title">' + esc(o.public_name || '未命名客户') + (o.internal_name ? ' <span class="ocard-note">(' + esc(o.internal_name) + ')</span>' : '') + '</div>' +
           (locked
             ? '<span class="pill ok">' + LOCK_SVG + ' 已闭环只读</span>'
-            : '<span class="pill gold">' + done + '/5 进行中</span>') +
+            : '<span class="pill gold">' + done + '/4 进行中</span>') +
         '</div>' +
         '<div class="ocard-sub">' + esc(o.order_no || '-') + ' · ' + esc(o.code) + '</div>' +
         '<div class="spec-line" title="' + esc(spec) + '">' + esc(spec) + '</div>' +
@@ -1880,6 +2227,7 @@ body::before {
       '<div class="topbar-inner">' +
         renderBrandLockup('3D 定制鞋履 · NFC 闭环') +
         '<div class="top-actions">' +
+          '<button type="button" class="btn ghost-gold sm" data-act="adminToStation">进入工位模式</button>' +
           syncPillHtml() +
           '<button type="button" class="icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
           '<button type="button" class="icon-btn" data-act="openSettings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
@@ -1949,12 +2297,398 @@ body::before {
     '</div>';
   }
 
+
+  // ===== 6B. Workshop Station Mode (?mode=station) =====
+  const ST = {
+    step: 'print',
+    operator: '',
+    locked: false,
+    code: '',
+    feedback: null, // { type: 'ok'|'warn'|'info', text: '' }
+    timerId: null
+  };
+
+  function loadStationLock() {
+    try {
+      const raw = safeGet(STATION_LOCK_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && p.locked && STEPS.some(x => x.key === p.step) && p.operator) {
+          ST.step = p.step;
+          ST.operator = String(p.operator);
+          ST.locked = true;
+          return;
+        }
+      }
+    } catch (e) {}
+    ST.locked = false;
+  }
+  loadStationLock();
+
+  function saveStationLock() {
+    if (ST.locked && ST.step && ST.operator) {
+      safeSet(STATION_LOCK_KEY, JSON.stringify({ locked: true, step: ST.step, operator: ST.operator }));
+    } else {
+      safeDel(STATION_LOCK_KEY);
+    }
+  }
+
+  function extractOrderCode(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const mParam = s.match(/[?&](?:shoe|code)=([A-Za-z0-9_-]{2,24})/i);
+    if (mParam) return mParam[1].toUpperCase();
+    const qIdx = s.indexOf('?');
+    if (qIdx >= 0) {
+      const after = s.slice(qIdx + 1).split(/[&#]/)[0].trim();
+      if (after && !after.includes('=')) return decodeURIComponent(after).toUpperCase();
+    }
+    const clean = s.replace(/[^A-Za-z0-9_-]/g, '');
+    return clean.toUpperCase();
+  }
+
+  function stopStationTimer() {
+    if (ST.timerId) { clearInterval(ST.timerId); ST.timerId = null; }
+  }
+
+  function startStationTimer() {
+    stopStationTimer();
+    ST.timerId = setInterval(() => {
+      if (getRoute().mode !== 'station' || !ST.code) { stopStationTimer(); return; }
+      const o = findOrder(ST.code);
+      const el = document.getElementById('stLiveTimer');
+      if (!o || !el) return;
+      const rec = o.loop?.steps?.[ST.step];
+      if (!rec || rec.done || !rec.startedAt) { stopStationTimer(); return; }
+      const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || Date.now();
+      const sec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      el.textContent = formatTimerMMSS(sec);
+    }, 1000);
+  }
+
+  async function completeStationStep(o, stepKey) {
+    ensureOrderShape(o);
+    const sObj = STEPS.find(x => x.key === stepKey);
+    const rec = o.loop.steps[stepKey] || {};
+    const nowMs = Date.now();
+    const tNow = nowStr();
+    const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || nowMs;
+    const durationSec = Math.max(0, Math.round((nowMs - startMs) / 1000));
+    const durationText = formatDuration(durationSec);
+    const op = rec.operator || ST.operator || '工位操作员';
+
+    o.loop.steps[stepKey] = {
+      ...rec,
+      done: true,
+      operator: op,
+      startedAt: rec.startedAt || tNow,
+      startedMs: startMs,
+      completedAt: tNow,
+      time: tNow,
+      at: tNow,
+      durationSec,
+      durationText
+    };
+    if (stepKey === 'gift') {
+      o.loop.locked = true;
+      o.loop.locked_at = tNow;
+      o.loop.lock_count = (o.loop.lock_count || 0) + 1;
+    }
+    o.updated_at = nowMs;
+    stopStationTimer();
+    ST.feedback = {
+      type: 'ok',
+      text: '✅ ' + sObj.name + '已完成 · ' + op + ' · 用时 ' + durationText + (stepKey === 'gift' ? '（已自动闭环锁定）' : '')
+    };
+    render();
+    if (stepKey === 'gift') triggerCelebrate();
+    const res = await ghPushNow();
+    if (res.ok) toast('✅ ' + sObj.name + '已完成并同步云端');
+    else if (res.noToken) toast('已完成并暂存本机（未填 Token）');
+    else toast('已完成但云端同步失败：' + res.err, true);
+  }
+
+  async function handleStationScan(rawInput, source = 'hid') {
+    const code = extractOrderCode(rawInput);
+    if (!code) { toast('未识别到有效订单短码', true); return; }
+    const o = findOrder(code);
+    if (!o) {
+      ST.code = '';
+      ST.feedback = { type: 'warn', text: '未找到短码「' + code + '」对应的订单，请确认标签或刷新云端数据' };
+      render();
+      return;
+    }
+    ensureOrderShape(o);
+    ST.code = o.code;
+
+    if (!ST.step || !ST.operator) {
+      ST.feedback = { type: 'warn', text: '已展示鞋款大图，请先在上方选定「工序 + 人员/工位」后再刷卡打卡' };
+      render();
+      return;
+    }
+
+    const sObj = STEPS.find(x => x.key === ST.step);
+    const rec = o.loop.steps[ST.step] || {};
+
+    // Already completed -> display only, NEVER overwrite!
+    if (rec.done) {
+      stopStationTimer();
+      ST.feedback = {
+        type: 'info',
+        text: '本工序「' + sObj.name + '」已完成（' + (rec.operator || '已记录') + (rec.durationText ? ' · 用时 ' + rec.durationText : '') + '），未覆盖原记录'
+      };
+      render();
+      return;
+    }
+
+    // First scan -> record startedAt + operator + live timer + push
+    if (!rec.startedAt) {
+      const nowMs = Date.now();
+      const tNow = nowStr();
+      o.loop.steps[ST.step] = {
+        ...rec,
+        done: false,
+        startedAt: tNow,
+        startedMs: nowMs,
+        operator: ST.operator
+      };
+      o.updated_at = nowMs;
+      ST.feedback = {
+        type: 'info',
+        text: '已开始「' + sObj.name + '」计时 · 操作人：' + ST.operator + '（干完再碰卡或点完成按钮）'
+      };
+      render();
+      startStationTimer();
+      const res = await ghPushNow();
+      if (!res.ok && !res.noToken) toast('开始计时已存本机，同步失败：' + res.err, true);
+      return;
+    }
+
+    // Already started -> 5-second debounce for scan (button bypasses debounce)
+    const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || Date.now();
+    const elapsedMs = Date.now() - startMs;
+    if (source !== 'button' && elapsedMs < 5000) {
+      const msg = '已开始计时，干完后再碰卡完成，或直接点下方完成按钮';
+      ST.feedback = { type: 'warn', text: msg };
+      toast(msg);
+      render();
+      startStationTimer();
+      return;
+    }
+
+    await completeStationStep(o, ST.step);
+  }
+
+  function openAdminGateModal(title, desc, onPass) {
+    window.__stationPwCb = onPass;
+    showModal(
+      '<div class="modal-hd"><h3>' + esc(title) + '</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+      '<form id="stationPwForm" style="display:contents">' +
+        '<div class="modal-bd">' +
+          '<div style="font-size:13px;color:var(--muted);margin-bottom:12px">' + esc(desc) + '</div>' +
+          '<div class="fitem"><label class="flabel">管理员密码 *</label><input type="password" id="stationAdminPw" required placeholder="请输入管理员密码（默认 duchan-admin）" autocomplete="current-password" /></div>' +
+        '</div>' +
+        '<div class="modal-ft">' +
+          '<button type="button" class="btn" data-act="closeModal">取消</button>' +
+          '<button type="submit" class="btn gold">验证密码</button>' +
+        '</div>' +
+      '</form>',
+      true
+    );
+    setTimeout(() => document.getElementById('stationAdminPw')?.focus(), 50);
+  }
+
+  function renderStationPage() {
+    document.title = 'DUCHAN 3D · 车间工位感应模式';
+    const profs = getStationProfiles();
+    const curStepObj = STEPS.find(x => x.key === ST.step) || STEPS[0];
+    const curProfs = profs[curStepObj.key] || [];
+    if (ST.operator && !curProfs.includes(ST.operator) && !ST.locked) {
+      // Keep operator if locked or newly selected
+    }
+
+    // Zone & profile bar
+    let zoneBarHtml = '';
+    if (ST.locked) {
+      zoneBarHtml = '<div class="st-lock-banner" id="stLockBanner">' +
+        '<div class="st-lock-info">' +
+          '<span class="pill ok">' + LOCK_SVG + ' 已锁定</span>' +
+          '<span class="st-lock-text">当前工位：<b>' + esc(curStepObj.name) + ' · ' + esc(ST.operator) + '（已锁定）</b></span>' +
+        '</div>' +
+        '<button type="button" class="btn ghost-gold sm" data-act="stationUnlock">解锁 / 切换工位</button>' +
+      '</div>';
+    } else {
+      const stepTabs = STEPS.map(s =>
+        '<button type="button" class="st-zone-btn ' + (ST.step === s.key ? 'active' : '') + '" data-act="stPickStep" data-step="' + s.key + '">' + s.num + '. ' + esc(s.name) + '</button>'
+      ).join('');
+      const chips = curProfs.length ? curProfs.map(name =>
+        '<div class="st-prof-chip ' + (ST.operator === name ? 'active' : '') + '">' +
+          '<button type="button" class="st-prof-pick" data-act="stPickOp" data-op="' + esc(name) + '">' + esc(name) + '</button>' +
+          '<button type="button" class="st-prof-del" data-act="stDelOp" data-op="' + esc(name) + '" title="删除档案">×</button>' +
+        '</div>'
+      ).join('') : '<span style="font-size:12.5px;color:var(--muted)">该工序暂无人员/工位档案，请在右侧新建</span>';
+
+      zoneBarHtml = '<div class="st-config-card" id="stConfigCard">' +
+        '<div class="st-zones" role="tablist">' + stepTabs + '</div>' +
+        '<div class="st-prof-row">' +
+          '<div class="st-prof-list">' + chips + '</div>' +
+          '<div class="st-prof-add">' +
+            '<input type="text" id="stNewProfInput" placeholder="新建人员/工位，如：打磨 1 号 · 张师傅" />' +
+            '<button type="button" class="btn sm" data-act="stAddOp">+ 新建</button>' +
+            '<button type="button" class="btn gold sm" data-act="stationLock" ' + (ST.operator ? '' : 'disabled') + '>锁定本工位</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    // Manual scan bar
+    const scanBarHtml = '<div class="st-scan-bar">' +
+      '<form id="stManualScanForm" class="st-scan-form">' +
+        '<input type="text" id="stationScanInput" placeholder="手动输入 / 模拟刷卡（支持完整 NFC 网址或短码，如 DCUGT）" autocomplete="off" />' +
+        '<button type="submit" class="btn ghost-gold sm">模拟刷卡</button>' +
+      '</form>' +
+    '</div>';
+
+    // Feedback banner
+    const fbHtml = ST.feedback
+      ? '<div class="st-feedback ' + esc(ST.feedback.type) + '" id="stFeedback">' + esc(ST.feedback.text) + '</div>'
+      : '';
+
+    // Main shoe stage
+    let stageHtml = '';
+    const o = ST.code ? findOrder(ST.code) : null;
+    if (!o) {
+      stageHtml = '<div class="st-idle-card">' +
+        '<div class="st-idle-ring">NFC</div>' +
+        '<div class="st-idle-title">请将鞋款 NFC 纽扣贴近桌面读卡器</div>' +
+        '<div class="st-idle-sub">无需点击输入框，读卡器感应即刻铺开 4 张大图并开始计时；干完活再碰一次即可完成打卡</div>' +
+      '</div>';
+    } else {
+      ensureOrderShape(o);
+      const doneCount = countDoneSteps(o);
+      const stepIdx = STEPS.findIndex(x => x.key === curStepObj.key);
+      const prevStep = stepIdx > 0 ? STEPS[stepIdx - 1] : null;
+      const prevMissing = prevStep && !o.loop.steps[prevStep.key]?.done;
+      const rec = o.loop.steps[curStepObj.key] || {};
+      const effL = o.effect_left || o.effect_image || '';
+      const effR = o.effect_right || '';
+      const patL = o.pattern_left || '';
+      const patR = o.pattern_right || '';
+      const photos = [
+        { label: '左脚效果图', src: effL },
+        { label: '右脚效果图', src: effR },
+        { label: '左脚图案', src: patL },
+        { label: '右脚图案', src: patR }
+      ];
+
+      let actionBar = '';
+      if (rec.done) {
+        actionBar = '<div class="st-state-row done">' +
+          '<span class="pill ok">✅ ' + esc(curStepObj.name) + ' 已完成</span>' +
+          '<span class="st-state-meta">操作人：' + esc(rec.operator || '已记录') + (rec.durationText ? ' · 用时 ' + esc(rec.durationText) : '') + (stepDoneTime(rec) ? ' · ' + esc(stepDoneTime(rec)) : '') + '</span>' +
+        '</div>';
+      } else if (rec.startedAt) {
+        const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || Date.now();
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+        actionBar = '<div class="st-state-row doing">' +
+          '<div class="st-timer-badge">进行中 · 已用时 <b id="stLiveTimer">' + formatTimerMMSS(elapsedSec) + '</b></div>' +
+          '<button type="button" class="btn gold lg" id="stFinishBtn" data-act="stationFinishNow">完成本工序（' + esc(curStepObj.name) + '）</button>' +
+        '</div>';
+      } else {
+        actionBar = '<div class="st-state-row idle">' +
+          '<span class="pill">当前工序：' + esc(curStepObj.name) + ' · 待开始</span>' +
+          (ST.operator ? '<button type="button" class="btn ghost-gold sm" data-act="stationStartNow">立即开始计时</button>' : '') +
+        '</div>';
+      }
+
+      stageHtml = '<div class="st-shoe-stage" id="stShoeStage">' +
+        (prevMissing ? '<div class="st-prev-warn" id="stPrevWarn">⚠️ 提示：上一道工序（' + esc(prevStep.name) + '）尚未打卡</div>' : '') +
+        '<div class="st-shoe-hd">' +
+          '<div>' +
+            '<div class="st-shoe-title">' + esc(o.order_no || o.code) + ' · ' + esc(o.public_name || '客户') + ' · ' + esc(formatSize(o.size) || '未填尺码') + '</div>' +
+            '<div class="st-shoe-sub">' + esc([o.model, o.color, o.feet, o.pattern ? ('图案：' + o.pattern) : '', o.internal_name].filter(Boolean).join(' · ')) + '</div>' +
+          '</div>' +
+          '<div class="st-shoe-prog"><span class="pill ' + (o.loop.locked ? 'ok' : 'gold') + '">' + (o.loop.locked ? '已闭环 4/4' : ('总进度 ' + doneCount + ' / 4')) + '</span></div>' +
+        '</div>' +
+        actionBar +
+        '<div class="st-photo-grid">' +
+          photos.map(ph =>
+            '<div class="st-photo-card">' +
+              '<div class="st-photo-win">' +
+                (ph.src ? '<img class="lightbox-img swap-in" src="' + esc(ph.src) + '" alt="' + esc(ph.label) + '" />' : '<div class="media-empty">暂未上传' + esc(ph.label) + '</div>') +
+              '</div>' +
+              '<div class="st-photo-label">' + esc(ph.label) + '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>';
+    }
+
+    return '<div class="topbar">' +
+      '<div class="topbar-inner">' +
+        renderBrandLockup('工位感应模式') +
+        '<div class="top-actions">' +
+          '<span class="st-ime-hint">请保持电脑英文输入法</span>' +
+          syncPillHtml() +
+          '<button type="button" class="icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<button type="button" class="btn sm" data-act="stationToAdmin">返回管理员后台</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="warnBannerSlot" style="padding:0 16px">' + warnBannerHtml() + '</div>' +
+    '<div class="wrap st-wrap">' +
+      zoneBarHtml +
+      scanBarHtml +
+      fbHtml +
+      stageHtml +
+    '</div>';
+  }
+
+  // Global USB HID keyboard scanner listener
+  let hidBuf = '';
+  let hidLastAt = 0;
+  document.addEventListener('keydown', (e) => {
+    if (getRoute().mode !== 'station') return;
+    if (document.getElementById('modalMask')) return;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+
+    const now = Date.now();
+    if (now - hidLastAt > 600) hidBuf = '';
+    hidLastAt = now;
+
+    if (e.key === 'Enter') {
+      if (hidBuf.trim().length >= 3) {
+        e.preventDefault();
+        const payload = hidBuf.trim();
+        hidBuf = '';
+        handleStationScan(payload, 'hid');
+      } else {
+        hidBuf = '';
+      }
+      return;
+    }
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      hidBuf += e.key;
+      if (hidBuf.length > 240) hidBuf = hidBuf.slice(-240);
+    }
+  });
+
   function render() {
     const route = getRoute();
     const app = document.getElementById('app');
-    if (route.mode === 'shoe') {
+    if (route.mode === 'station') {
+      app.innerHTML = renderStationPage();
+      if (ST.code) {
+        const curO = findOrder(ST.code);
+        const curRec = curO?.loop?.steps?.[ST.step];
+        if (curRec && curRec.startedAt && !curRec.done) startStationTimer();
+      }
+    } else if (route.mode === 'shoe') {
+      stopStationTimer();
       app.innerHTML = renderShoePage(route.code);
     } else {
+      stopStationTimer();
       const authed = sessGet(SESS_ADMIN) === '1';
       app.innerHTML = authed ? renderAdminMain() : renderAdminLogin();
     }
@@ -2137,7 +2871,7 @@ body::before {
     showModal(
       '<div class="modal-hd"><h3>确认闭环锁单</h3><button type="button" class="btn sm" data-act="closeSubModal" data-back="' + esc(code) + '">✕</button></div>' +
       '<div class="modal-bd">' +
-        '<p style="margin:0 0 8px;font-size:14px">确认完成第 5 步「<b>礼盒包装</b>」并闭环锁单吗？</p>' +
+        '<p style="margin:0 0 8px;font-size:14px">确认完成第 4 步「<b>礼盒包装</b>」并闭环锁单吗？</p>' +
         '<p style="margin:0;font-size:13px;color:var(--muted)">锁单后，手机碰 NFC 将<b>免密直接进入纯净客户展示页</b>，无法再修改工序（如需返工须使用最高权限密码解锁）。</p>' +
       '</div>' +
       '<div class="modal-ft">' +
@@ -2176,13 +2910,15 @@ body::before {
       openConfirmLockModal(code, note);
       return;
     }
-    o.loop.steps[stepKey] = { done: true, time: nowStr(), note };
+    const tNow = nowStr();
+    const prevSt = o.loop.steps[stepKey] || {};
+    o.loop.steps[stepKey] = { ...prevSt, done: true, time: tNow, at: tNow, completedAt: tNow, note };
     o.updated_at = Date.now();
     render();
     const res = await ghPushNow();
     if (res.ok) {
       const sObj = STEPS.find(s => s.key === stepKey);
-      const remain = 5 - countDoneSteps(o);
+      const remain = 4 - countDoneSteps(o);
       toast('✅ 已完成「' + sObj.name + '」并同步云端');
       petSay('第 ' + sObj.num + ' 步「' + sObj.name + '」完成！离封箱还差 ' + remain + ' 步 ✨', 'happy');
     }
@@ -2282,7 +3018,7 @@ body::before {
         const active = all.filter(x => !x.loop?.locked).length;
         const locked = all.filter(x => !!x.loop?.locked).length;
         const adminTips = [
-          '当前进行中 ' + active + ' 单 · 已闭环 ' + locked + ' 单，点卡片即可推进 5 步工序',
+          '当前进行中 ' + active + ' 单 · 已闭环 ' + locked + ' 单，点卡片即可推进 4 步工序',
           '💡 两颗 NFC 纽扣写入同一个专属网址，封箱锁单后客户免密直达',
           '☁️ 右上角齿轮可管理密码与 GitHub 云端同步 Token'
         ];
@@ -2295,6 +3031,85 @@ body::before {
     if (act === 'openEditOrder') { openOrderEditor(actEl.dataset.code); return; }
     if (act === 'openSettings') { openSettingsModal(); return; }
     if (act === 'openTokenPaste') { openTokenPasteModal(); return; }
+    if (act === 'adminToStation') {
+      location.href = location.pathname + '?mode=station';
+      return;
+    }
+    if (act === 'stationToAdmin') {
+      openAdminGateModal('返回管理员后台', '请输入普通管理员密码以切换至总后台（防止车间误操作）', () => {
+        sessSet(SESS_ADMIN, '1');
+        location.href = location.pathname + '?mode=admin';
+      });
+      return;
+    }
+    if (act === 'stPickStep') {
+      if (ST.locked) return;
+      ST.step = actEl.dataset.step;
+      const ps = getStationProfiles()[ST.step] || [];
+      ST.operator = ps[0] || '';
+      ST.feedback = null;
+      render();
+      return;
+    }
+    if (act === 'stPickOp') {
+      if (ST.locked) return;
+      ST.operator = actEl.dataset.op;
+      render();
+      return;
+    }
+    if (act === 'stAddOp') {
+      if (ST.locked) return;
+      const inp = document.getElementById('stNewProfInput');
+      const name = (inp?.value || '').trim();
+      if (!name) { toast('请输入人员或工位名称', true); return; }
+      const profs = getStationProfiles();
+      if (!profs[ST.step].includes(name)) profs[ST.step].push(name);
+      setStationProfiles(profs);
+      ST.operator = name;
+      render();
+      const res = await ghPushNow();
+      toast(res.ok ? '✅ 已新建并同步档案「' + name + '」' : '已在本机新建档案「' + name + '」');
+      return;
+    }
+    if (act === 'stDelOp') {
+      if (ST.locked) return;
+      const name = actEl.dataset.op;
+      const profs = getStationProfiles();
+      profs[ST.step] = (profs[ST.step] || []).filter(x => x !== name);
+      setStationProfiles(profs);
+      if (ST.operator === name) ST.operator = profs[ST.step][0] || '';
+      render();
+      await ghPushNow();
+      toast('已删除档案「' + name + '」');
+      return;
+    }
+    if (act === 'stationLock') {
+      if (!ST.step || !ST.operator) { toast('请先选定工序与人员/工位', true); return; }
+      ST.locked = true;
+      saveStationLock();
+      toast('🔒 已锁定当前工位');
+      render();
+      return;
+    }
+    if (act === 'stationUnlock') {
+      openAdminGateModal('解锁 / 切换工位', '请输入管理员密码以解除当前工位锁定', () => {
+        ST.locked = false;
+        saveStationLock();
+        closeModal();
+        toast('🔓 已解锁工位，可重新选择工序与人员');
+        render();
+      });
+      return;
+    }
+    if (act === 'stationFinishNow') {
+      const o = ST.code ? findOrder(ST.code) : null;
+      if (o && ST.step) await completeStationStep(o, ST.step);
+      return;
+    }
+    if (act === 'stationStartNow') {
+      if (ST.code) await handleStationScan(ST.code, 'button');
+      return;
+    }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
     if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
     if (act === 'refreshCloud') {
@@ -2321,9 +3136,11 @@ body::before {
       if (!o) return;
       actEl.disabled = true;
       actEl.textContent = '☁️ 锁单同步中...';
-      o.loop.steps.gift = { done: true, time: nowStr(), note };
+      const lockT = nowStr();
+      const prevGift = o.loop.steps.gift || {};
+      o.loop.steps.gift = { ...prevGift, done: true, time: lockT, at: lockT, completedAt: lockT, note };
       o.loop.locked = true;
-      o.loop.locked_at = nowStr();
+      o.loop.locked_at = lockT;
       o.loop.lock_count = (o.loop.lock_count || 0) + 1;
       o.updated_at = Date.now();
       const res = await ghPushNow();
@@ -2424,6 +3241,24 @@ body::before {
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'stManualScanForm') {
+      e.preventDefault();
+      const inp = document.getElementById('stationScanInput');
+      const val = (inp?.value || '').trim();
+      if (inp) inp.value = '';
+      if (val) await handleStationScan(val, 'manual');
+      return;
+    }
+    if (e.target.id === 'stationPwForm') {
+      e.preventDefault();
+      const pw = (document.getElementById('stationAdminPw')?.value || '').trim();
+      const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
+      if (pw !== expect) { toast('管理员密码错误，操作已拦截', true); return; }
+      const cb = window.__stationPwCb;
+      window.__stationPwCb = null;
+      if (typeof cb === 'function') cb();
+      return;
+    }
     if (e.target.id === 'adminLoginForm') {
       e.preventDefault();
       const pw = (document.getElementById('adminPwInput')?.value || '').trim();
