@@ -409,9 +409,9 @@
       "likes": 0,
       "modules": [],
       "loop": {
-        "locked": false,
-        "locked_at": "",
-        "lock_count": 0,
+        "locked": true,
+        "locked_at": "2026-12-26 18:14:38",
+        "lock_count": 1,
         "steps": {
           "print": {
             "done": true,
@@ -450,9 +450,11 @@
             "durationText": "1 分 32 秒"
           },
           "gift": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-26 18:14:38",
+            "note": "",
+            "at": "2026-12-26 18:14:38",
+            "completedAt": "2026-12-26 18:14:38"
           }
         }
       },
@@ -471,7 +473,7 @@
       "effect_image": "",
       "pattern_left": "",
       "pattern_right": "",
-      "updated_at": 1798278277998
+      "updated_at": 1798280078892
     }
   ],
   "batches": [
