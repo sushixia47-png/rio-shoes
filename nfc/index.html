@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.6.1 Bake Polish: step 2 renamed 烘烤打磨 -->
+<!-- DUCHAN NFC v5.6.2 Mobile Station: locked station NFC open enters station timing -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -1568,6 +1568,85 @@ body::before {
   .st-lock-go { font-size: 16px; }
 }
 
+
+/* ===== v5.6.2 mobile station ===== */
+.st-readonly-hint {
+  margin: 10px 14px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(78,168,133,0.12);
+  border: 1px solid rgba(78,168,133,0.38);
+  color: #b7f0d6;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.st-lock-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.st-lock-sync {
+  font-size: 12px;
+  color: #c9c3b6;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  white-space: nowrap;
+}
+.st-photo-win img { cursor: zoom-in; }
+.st-zoom-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5,5,7,0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.st-zoom-mask img {
+  max-width: 100%;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #fff;
+}
+.st-zoom-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  background: rgba(214,182,118,0.92);
+  color: #16130d;
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  .st-wrap { padding-left: 10px; padding-right: 10px; }
+  .st-lock-banner {
+    padding: 8px 10px;
+    border-radius: 14px;
+    gap: 8px;
+  }
+  .st-lock-text { font-size: 13.5px; line-height: 1.35; }
+  .st-lock-actions { width: 100%; }
+  .st-lock-actions .btn { min-height: 40px; flex: 1; }
+  .st-shoe-stage { padding: 12px; border-radius: 16px; }
+  .st-photo-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .st-state-row { padding: 10px; }
+  .st-state-row .btn.lg, #stFinishBtn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .st-timer-badge { font-size: 16px; }
+  .st-scan-bar { margin-bottom: 8px; }
+}
+
 </style>
 </head>
 <body>
@@ -2541,7 +2620,8 @@ body::before {
     // Locked => Pure passwordless read-only customer page!
     if (o.loop.locked) {
       document.title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
-      return '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
+      const lockedHint = ST.locked ? '<div class="st-readonly-hint" id="stReadonlyHint">本单已完工锁只读</div>' : '';
+      return lockedHint + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
 
     // Unfinished => direct 5-step check page, no admin password gate
@@ -2576,6 +2656,36 @@ body::before {
     feedback: null, // { type: 'ok'|'warn'|'info', text: '' }
     timerId: null
   };
+
+  function routeShowsStation(route) {
+    route = route || getRoute();
+    if (route.mode === 'station') return true;
+    if (route.mode !== 'shoe' || !ST.locked) return false;
+    const o = findOrder(route.code);
+    if (!o) return false;
+    ensureOrderShape(o);
+    if (o.loop.locked && !ST.holdStationView) return false;
+    return true;
+  }
+
+  let shoeStationTapDone = false;
+  async function maybeAutoStationTapFromShoeUrl() {
+    if (shoeStationTapDone) return;
+    const route = getRoute();
+    if (route.mode !== 'shoe' || !ST.locked) return;
+    const o = findOrder(route.code);
+    shoeStationTapDone = true;
+    if (!o) { render(); return; }
+    ensureOrderShape(o);
+    if (o.loop.locked) {
+      ST.holdStationView = false;
+      render();
+      return;
+    }
+    ST.holdStationView = true;
+    ST.code = o.code;
+    await handleStationScan(o.code, 'nfc-open');
+  }
 
   function loadStationLock() {
     try {
@@ -2623,7 +2733,7 @@ body::before {
   function startStationTimer() {
     stopStationTimer();
     ST.timerId = setInterval(() => {
-      if (getRoute().mode !== 'station' || !ST.code) { stopStationTimer(); return; }
+      if (!routeShowsStation(getRoute()) || !ST.code) { stopStationTimer(); return; }
       const o = findOrder(ST.code);
       const el = document.getElementById('stLiveTimer');
       if (!o || !el) return;
@@ -2789,7 +2899,11 @@ body::before {
           '<span class="pill ok">' + LOCK_SVG + ' 已锁定</span>' +
           '<span class="st-lock-text">当前工位：<b>' + esc(curStepObj.name) + ' · ' + esc(ST.operator) + '（已锁定）</b></span>' +
         '</div>' +
-        '<button type="button" class="btn ghost-gold sm" data-act="stationUnlock">解锁 / 切换工位</button>' +
+        '<div class="st-lock-actions">' +
+          '<span class="st-lock-sync">' + (ghGetToken() ? (GH_STATE.status === 'error' ? '同步失败' : '云端同步') : '仅本地') + '</span>' +
+          '<button type="button" class="btn ghost-gold sm" data-act="stationUnlock">解锁/换区</button>' +
+          '<button type="button" class="btn sm" data-act="stationToAdmin">返回总后台</button>' +
+        '</div>' +
       '</div>';
     } else {
       const stepTabs = STEPS.map(s =>
@@ -2935,7 +3049,7 @@ body::before {
           photos.map(ph =>
             '<div class="st-photo-card">' +
               '<div class="st-photo-win">' +
-                (ph.src ? '<img class="lightbox-img swap-in" src="' + esc(ph.src) + '" alt="' + esc(ph.label) + '" />' : '<div class="media-empty">暂未上传' + esc(ph.label) + '</div>') +
+                (ph.src ? '<img class="lightbox-img swap-in" src="' + esc(ph.src) + '" alt="' + esc(ph.label) + '" data-act="stZoom" data-src="' + esc(ph.src) + '" />' : '<div class="media-empty">暂未上传' + esc(ph.label) + '</div>') +
               '</div>' +
               '<div class="st-photo-label">' + esc(ph.label) + '</div>' +
             '</div>'
@@ -2971,7 +3085,7 @@ body::before {
       document.getElementById('stAddOpBtn')?.click();
       return;
     }
-    if (getRoute().mode !== 'station') return;
+    if (!routeShowsStation(getRoute())) return;
     if (document.getElementById('modalMask')) return;
     const ae = document.activeElement;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
@@ -3000,13 +3114,16 @@ body::before {
   function render() {
     const route = getRoute();
     const app = document.getElementById('app');
-    if (route.mode === 'station') {
+    if (route.mode === 'station' || routeShowsStation(route)) {
       app.innerHTML = renderStationPage();
       if (ST.code) {
         const curO = findOrder(ST.code);
         const curRec = curO?.loop?.steps?.[ST.step];
         if (curRec && curRec.startedAt && !curRec.done) startStationTimer();
       }
+    } else if (route.mode === 'shoe' && ST.locked && !GH_STATE.booted) {
+      stopStationTimer();
+      app.innerHTML = '<div class="gate-wrap"><div class="gate-card" style="text-align:center"><div class="gate-title">正在读取工位与订单...</div></div></div>';
     } else if (route.mode === 'shoe') {
       stopStationTimer();
       app.innerHTML = renderShoePage(route.code);
@@ -3435,6 +3552,24 @@ body::before {
     }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
     if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
+    if (act === 'stZoom') {
+      const src = actEl.dataset.src || actEl.getAttribute('src') || '';
+      if (!src) return;
+      let mask = document.getElementById('stZoomMask');
+      if (!mask) {
+        mask = document.createElement('div');
+        mask.id = 'stZoomMask';
+        mask.className = 'st-zoom-mask';
+        document.body.appendChild(mask);
+      }
+      mask.innerHTML = '<button type="button" class="st-zoom-close" data-act="stZoomClose" aria-label="关闭">关闭</button><img src="' + esc(src) + '" alt="放大查看" />';
+      mask.onclick = (ev) => { if (ev.target === mask || ev.target.closest('[data-act="stZoomClose"]')) mask.remove(); };
+      return;
+    }
+    if (act === 'stZoomClose') {
+      document.getElementById('stZoomMask')?.remove();
+      return;
+    }
     if (act === 'refreshCloud') {
       const r = await ghPull({ force: true, notify: true });
       render();
@@ -3681,7 +3816,7 @@ body::before {
 
   // ===== 9. Boot =====
   render();
-  ghPull().then(() => {
+  ghPull().then(async () => {
     const active = document.activeElement;
     const keepId = (active && (active.id === 'adminPwInput' || active.id === 'shoePwInput')) ? active.id : null;
     const keepVal = keepId ? active.value : '';
@@ -3690,6 +3825,7 @@ body::before {
       const el = document.getElementById(keepId);
       if (el) { el.value = keepVal; el.focus(); }
     }
+    await maybeAutoStationTapFromShoeUrl();
   });
 })();
 </script>
