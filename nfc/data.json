@@ -414,12 +414,16 @@
         "lock_count": 0,
         "steps": {
           "print": {
-            "done": false,
-            "time": "",
+            "done": true,
+            "time": "2026-12-26 17:44:37",
             "note": "",
             "startedAt": "2026-12-26 17:42:52",
             "startedMs": 1798278172983,
-            "operator": "111"
+            "operator": "111",
+            "at": "2026-12-26 17:44:37",
+            "completedAt": "2026-12-26 17:44:37",
+            "durationSec": 105,
+            "durationText": "1 分 45 秒"
           },
           "wash": {
             "done": true,
@@ -467,7 +471,7 @@
       "effect_image": "",
       "pattern_left": "",
       "pattern_right": "",
-      "updated_at": 1798278172983
+      "updated_at": 1798278277998
     }
   ],
   "batches": [
