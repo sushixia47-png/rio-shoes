@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.8.4 Hide Timer UI and station account settings -->
+<!-- DUCHAN NFC v5.8.5 App motion and micro interactions -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -22,6 +22,9 @@
   --warn: #f5a623;
   --bad: #ff5c6c;
   --radius: 16px;
+  --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -2882,6 +2885,121 @@ body::before {
 }
 .app-timer-readout.no-timer .app-timer-digits { display: none; }
 
+
+/* ===== v5.8.5 App motion ===== */
+button, .btn, .app-cta-primary, .app-cta-secondary, .app-step-pill, .app-op-chip,
+.adm-tab, .media-tab, .app-prog-seg, .st-prof-card, .st-prof-pick, .shoe-prof-chip,
+.app-icon-btn, .adm-del-btn, .acct-add button, .shoe-station-step, .app-inline-add,
+.st-add-btn, .shoe-add-btn, .st-lock-go, img[data-act="stZoom"] {
+  transition: transform 90ms var(--ease-spring), background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+button:active:not(:disabled), .btn:active:not(:disabled), .app-cta-primary:active:not(:disabled),
+.app-step-pill:active, .app-op-chip:active, .adm-tab:active, .media-tab:active,
+.app-prog-seg:active, .st-prof-pick:active, .shoe-prof-chip:active, .app-icon-btn:active,
+.adm-del-btn:active, .acct-add button:active, .shoe-station-step:active, .app-inline-add:active,
+.st-add-btn:active, img[data-act="stZoom"]:active {
+  transform: scale(0.96);
+}
+.app-cta-primary:active:not(:disabled), .btn.gold:active:not(:disabled), .st-lock-go:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.st-prof-card:active { transform: scale(0.985); }
+button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wait:active {
+  transform: none;
+}
+
+.modal-mask { animation: maskIn 200ms ease both; }
+.modal-box { animation: modalPop 240ms var(--ease-out-expo) both; }
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes modalPopOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.97) translateY(6px); }
+}
+@keyframes maskOut { from { opacity: 1; } to { opacity: 0; } }
+.modal-mask.is-closing { animation: maskOut 170ms ease both; pointer-events: none; }
+.modal-mask.is-closing .modal-box { animation: modalPopOut 170ms ease both; }
+
+@media (max-width: 640px) {
+  .modal-mask { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .modal-box::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin: 8px auto 2px;
+    border-radius: 999px;
+    background: rgba(244, 241, 234, 0.28);
+    flex-shrink: 0;
+  }
+  .modal-box,
+  .modal-box.sm { animation: sheetIn 280ms var(--ease-sheet) both; }
+  .modal-mask.is-closing .modal-box,
+  .modal-mask.is-closing .modal-box.sm { animation: sheetOut 170ms var(--ease-sheet) both; }
+}
+@keyframes sheetIn {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheetOut {
+  from { transform: translateY(0); }
+  to { transform: translateY(104%); }
+}
+
+.st-zoom-mask { animation: maskIn 180ms ease both; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.st-zoom-mask img { animation: zoomPop 260ms var(--ease-out-expo) both; }
+@keyframes zoomPop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+.st-zoom-mask.is-closing { animation: maskOut 160ms ease both; pointer-events: none; }
+.st-zoom-mask.is-closing img { animation: zoomOut 160ms ease both; }
+@keyframes zoomOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.94); }
+}
+
+.media-tab, .adm-tab {
+  transition: transform 90ms var(--ease-spring), background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.lightbox-img.swap-in, .media-stage img.swap-in, .lightbox-window {
+  animation: mediaSoftIn 200ms var(--ease-out-expo) both;
+}
+@keyframes mediaSoftIn {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes donePop {
+  0% { transform: scale(0.92); }
+  62% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.motion-done-pop { animation: donePop 340ms var(--ease-spring) both; }
+@keyframes chipPop {
+  0% { opacity: 0; transform: scale(0.86); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.motion-chip-pop { animation: chipPop 320ms var(--ease-spring) both; }
+
+#toast {
+  transition: opacity 180ms ease, transform 280ms var(--ease-spring);
+  transform: translateX(-50%) translateY(14px) scale(0.96);
+}
+#toast.show { transform: translateX(-50%) translateY(0) scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  button:active, .btn:active, .app-cta-primary:active { transform: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3623,7 +3741,7 @@ body::before {
             '<span class="lb-corner tl"></span><span class="lb-corner tr"></span><span class="lb-corner bl"></span><span class="lb-corner br"></span>' +
             (o.order_no ? '<div class="lb-edition">EDITION · ' + esc(o.order_no) + '</div>' : '') +
             (cur.src
-              ? '<img class="swap-in lightbox-img" src="' + esc(cur.src) + '" alt="' + esc(cur.label) + '" />'
+              ? '<img class="swap-in lightbox-img" src="' + esc(cur.src) + '" alt="' + esc(cur.label) + '" data-act="stZoom" data-src="' + esc(cur.src) + '" />'
               : '<div class="media-empty">' + esc(cur.empty) + '</div>') +
           '</div>' +
           '<div class="lightbox-caption">' + esc(caption) + '</div>' +
@@ -4324,6 +4442,7 @@ body::before {
       text: '✅ ' + sObj.name + '已完成 · ' + op + (SHOW_TIMER_UI ? ' · 用时 ' + durationText : '') + (stepKey === 'gift' ? '（已自动闭环锁定）' : '')
     };
     render();
+    popDoneStep(stepKey);
     if (stepKey === 'gift') triggerCelebrate();
     const res = await ghPushNow();
     if (res.ok) toast('✅ ' + sObj.name + '已完成并同步云端');
@@ -4677,6 +4796,71 @@ body::before {
     }
   });
 
+
+  let zoomCloseTimer = null;
+  function motionReduced() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function closeZoomMask() {
+    const mask = document.getElementById('stZoomMask');
+    if (!mask) return;
+    if (mask.classList.contains('is-closing')) return;
+    mask.classList.add('is-closing');
+    if (zoomCloseTimer) clearTimeout(zoomCloseTimer);
+    zoomCloseTimer = setTimeout(() => {
+      zoomCloseTimer = null;
+      const cur = document.getElementById('stZoomMask');
+      if (cur && cur.classList.contains('is-closing')) cur.remove();
+    }, motionReduced() ? 0 : 160);
+  }
+  let lastMotionView = '';
+  function motionViewKey() {
+    const route = getRoute();
+    return [route.mode, route.code || '', UI.filter || '', sessGet(SESS_ADMIN) || '', GH_STATE.booted ? '1' : '0', ST.locked ? '1' : '0', ST.shoeReady ? '1' : '0'].join('|');
+  }
+  function playStagger(nodes) {
+    if (motionReduced() || !nodes || !nodes.length) return;
+    Array.from(nodes).forEach((el, i) => {
+      const delay = Math.min(i, 5) * 28;
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: 240, delay: delay, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }
+      );
+    });
+  }
+  function playViewEntrance() {
+    const key = motionViewKey();
+    if (key === lastMotionView) return;
+    lastMotionView = key;
+    const app = document.getElementById('app');
+    if (!app) return;
+    playStagger(app.querySelectorAll('.adm-card, .app-order-strip, .cust-card, .tl-row, .app-photo-tile, .st-photo-card'));
+  }
+  function popDoneStep(stepKey) {
+    if (motionReduced()) return;
+    const nodes = document.querySelectorAll('.app-prog-seg.done[data-step="' + stepKey + '"], .st-state-row.done .pill.ok, .app-done-pill-bar');
+    nodes.forEach(el => {
+      el.classList.remove('motion-done-pop');
+      void el.offsetWidth;
+      el.classList.add('motion-done-pop');
+    });
+  }
+  function popNewChip(name) {
+    if (motionReduced() || !name) return;
+    const nodes = document.querySelectorAll('.acct-chip, .app-op-chip, .st-prof-card, .shoe-prof-chip');
+    nodes.forEach(el => {
+      const text = (el.textContent || '').replace(/[×✓]/g, '').trim();
+      if (text === name) {
+        el.classList.remove('motion-chip-pop');
+        void el.offsetWidth;
+        el.classList.add('motion-chip-pop');
+      }
+    });
+  }
+
   function render() {
     const route = getRoute();
     const app = document.getElementById('app');
@@ -4705,6 +4889,7 @@ body::before {
       if (o) openDetailModal(o.code, true);
       else closeModal();
     }
+    playViewEntrance();
   }
 
   // ===== 7. Modals =====
@@ -4747,15 +4932,36 @@ body::before {
     );
   }
 
+  let modalCloseTimer = null;
+  let modalSeq = 0;
   function showModal(html, small = false) {
+    if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+    modalSeq += 1;
     document.getElementById('modalRoot').innerHTML =
       '<div class="modal-mask" id="modalMask"><div class="modal-box ' + (small ? 'sm' : '') + '">' + html + '</div></div>';
     syncPetModalState();
   }
   function closeModal() {
     UI.detailCode = null;
-    document.getElementById('modalRoot').innerHTML = '';
-    syncPetModalState();
+    const root = document.getElementById('modalRoot');
+    const mask = document.getElementById('modalMask');
+    if (!mask) {
+      if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+      if (root) root.innerHTML = '';
+      syncPetModalState();
+      return;
+    }
+    if (mask.classList.contains('is-closing')) return;
+    const seq = ++modalSeq;
+    mask.classList.add('is-closing');
+    if (modalCloseTimer) clearTimeout(modalCloseTimer);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    modalCloseTimer = setTimeout(() => {
+      modalCloseTimer = null;
+      if (seq !== modalSeq) return;
+      if (root) root.innerHTML = '';
+      syncPetModalState();
+    }, reduce ? 0 : 170);
   }
 
   function openDetailModal(code, keepState = false) {
@@ -4997,6 +5203,7 @@ body::before {
     o.loop.steps[stepKey] = Object.assign({}, prevSt, { done: true, time: tNow, at: tNow, completedAt: tNow, note: note }, op ? { operator: op } : {}, durationPatch);
     o.updated_at = Date.now();
     render();
+    popDoneStep(stepKey);
     const res = await ghPushNow();
     if (res.ok) {
       const sObj = STEPS.find(s => s.key === stepKey);
@@ -5111,7 +5318,7 @@ body::before {
     if (act === 'openDetail') { openDetailModal(actEl.dataset.code); return; }
     if (act === 'openNewOrder') { openOrderEditor(null); return; }
     if (act === 'openEditOrder') { openOrderEditor(actEl.dataset.code); return; }
-    if (act === 'openSettings') { openSettingsModal(); return; }
+    if (act === 'openSettings') { openSettingsModal(); playStagger(document.querySelectorAll('#stationAccountSettings .acct-card')); return; }
     if (act === 'acctAdd') {
       const step = actEl.dataset.step;
       const inp = document.getElementById('acctInput_' + step);
@@ -5122,6 +5329,7 @@ body::before {
       if (!profs[step].includes(name)) profs[step].push(name);
       setStationProfiles(profs);
       openSettingsModal();
+      popNewChip(name);
       const res = await ghPushNow();
       toast(res.ok ? '已添加并同步账户「' + name + '」' : '已添加账户「' + name + '」');
       return;
@@ -5175,6 +5383,7 @@ body::before {
       ST.shoeDraftInput = '';
       ST.shoeStepTouched = true;
       render();
+      popNewChip(name);
       const res = await ghPushNow();
       toast(res.ok ? '已新建并同步档案「' + name + '」' : '已在本机新建档案「' + name + '」');
       return;
@@ -5367,11 +5576,11 @@ body::before {
         document.body.appendChild(mask);
       }
       mask.innerHTML = '<button type="button" class="st-zoom-close" data-act="stZoomClose" aria-label="关闭">关闭</button><img src="' + esc(src) + '" alt="放大查看" />';
-      mask.onclick = (ev) => { if (ev.target === mask || ev.target.closest('[data-act="stZoomClose"]')) mask.remove(); };
+      mask.onclick = (ev) => { if (ev.target === mask || ev.target.closest('[data-act="stZoomClose"]')) closeZoomMask(); };
       return;
     }
     if (act === 'stZoomClose') {
-      document.getElementById('stZoomMask')?.remove();
+      closeZoomMask();
       return;
     }
     if (act === 'refreshCloud') {
