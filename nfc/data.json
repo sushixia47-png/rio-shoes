@@ -550,7 +550,9 @@
   ],
   "station_profiles": {
     "print": [],
-    "wash": [],
+    "wash": [
+      "熬夜"
+    ],
     "paint": [],
     "gift": []
   }
