@@ -419,12 +419,16 @@
             "note": ""
           },
           "wash": {
-            "done": false,
-            "time": "",
+            "done": true,
+            "time": "2026-12-26 17:30:35",
             "note": "",
             "startedAt": "2026-12-26 17:30:10",
             "startedMs": 1798277410689,
-            "operator": "熬夜"
+            "operator": "熬夜",
+            "at": "2026-12-26 17:30:35",
+            "completedAt": "2026-12-26 17:30:35",
+            "durationSec": 25,
+            "durationText": "0 分 25 秒"
           },
           "paint": {
             "done": false,
@@ -453,7 +457,7 @@
       "effect_image": "",
       "pattern_left": "",
       "pattern_right": "",
-      "updated_at": 1798277410689
+      "updated_at": 1798277435500
     }
   ],
   "batches": [
