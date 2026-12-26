@@ -175,9 +175,11 @@
             "note": "整盘打印完成，晶格层纹均匀"
           },
           "wash": {
-            "done": false,
-            "time": "",
-            "note": ""
+            "done": true,
+            "time": "2026-12-26 20:10:33",
+            "note": "",
+            "at": "2026-12-26 20:10:33",
+            "completedAt": "2026-12-26 20:10:33"
           },
           "paint": {
             "done": false,
@@ -200,7 +202,7 @@
       "effect_right": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgMjgwIj48cmVjdCB3aWR0aD0iNDgwIiBoZWlnaHQ9IjI4MCIgcng9IjIwIiBmaWxsPSIjMDgxMjI4Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDgwLDApIHNjYWxlKC0xLDEpIj48cGF0aCBkPSJNNjUgMTkwIFExNDAgODUgMjU1IDExMCBMNDA1IDE2MiBRNDM1IDE3OCA0MTUgMjA4IEw3OCAyMDggUTQ4IDIwOCA2NSAxOTBaIiBmaWxsPSIjMTIyNDRhIiBzdHJva2U9IiNlNWMxNjgiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xMTAgMTg1IEwxNzAgMTMyIE0xNzUgMTg4IEwyMzUgMTI4IE0yNDAgMTg4IEwyOTUgMTQyIE0zMDUgMTkwIEwzNTUgMTU4IiBzdHJva2U9IiMyY2U1ZmYiIHN0cm9rZS13aWR0aD0iMy41IiBvcGFjaXR5PSIuODUiLz48bGluZSB4MT0iNjgiIHkxPSIyMjAiIHgyPSI0MTUiIHkyPSIyMjAiIHN0cm9rZT0iI2U1YzE2OCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+PHRleHQgeD0iMjQiIHk9IjM4IiBmaWxsPSIjZTVjMTY4IiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPlJpbyDCtyDlj7PohJrmlYjmnpzlm748L3RleHQ+PC9zdmc+",
       "pattern_left": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgMjgwIj48cmVjdCB3aWR0aD0iNDgwIiBoZWlnaHQ9IjI4MCIgcng9IjIwIiBmaWxsPSIjMGQxYTM4Ii8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTQ1IiByPSI3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTVjMTY4IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjEwIDgiLz48Y2lyY2xlIGN4PSIxNjAiIGN5PSIxNDUiIHI9IjQyIiBmaWxsPSIjZTVjMTY4IiBvcGFjaXR5PSIuMjIiLz48cG9seWxpbmUgcG9pbnRzPSI0MCw0MCAxMjAsMjAgMjAwLDUwIDI4MCwyNSAzNjAsNTUgNDQwLDM1IiBmaWxsPSJub25lIiBzdHJva2U9IiNlNWMxNjgiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjgiLz48cG9seWxpbmUgcG9pbnRzPSI0MCwyMTAgMTQwLDE4MCAyNDAsMjIwIDM0MCwxODUgNDQwLDIxNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmNlNWZmIiBzdHJva2Utd2lkdGg9IjMiIG9wYWNpdHk9Ii43Ii8+PHRleHQgeD0iMjQiIHk9IjI1NiIgZmlsbD0iI2VlZjJmYyIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj7mm5znn7PonILnqp3mmbbmoLwgwrcg5bem6ISaPC90ZXh0Pjwvc3ZnPg==",
       "pattern_right": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0ODAgMjgwIj48cmVjdCB3aWR0aD0iNDgwIiBoZWlnaHQ9IjI4MCIgcng9IjIwIiBmaWxsPSIjMTQxYjNkIi8+PGNpcmNsZSBjeD0iMzIwIiBjeT0iMTQ1IiByPSI3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTVjMTY4IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjEwIDgiLz48Y2lyY2xlIGN4PSIzMjAiIGN5PSIxNDUiIHI9IjQyIiBmaWxsPSIjZTVjMTY4IiBvcGFjaXR5PSIuMjIiLz48cG9seWxpbmUgcG9pbnRzPSI0MCw2MCAxMjAsMzAgMjAwLDcwIDI4MCwzNSAzNjAsNjUgNDQwLDQwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlNWMxNjgiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjgiLz48cG9seWxpbmUgcG9pbnRzPSI0MCwyMTAgMTQwLDE4MCAyNDAsMjIwIDM0MCwxODUgNDQwLDIxNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmNlNWZmIiBzdHJva2Utd2lkdGg9IjMiIG9wYWNpdHk9Ii43Ii8+PHRleHQgeD0iMjQiIHk9IjI1NiIgZmlsbD0iI2VlZjJmYyIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj7mm5znn7PonILnqp3mmbbmoLwgwrcg5Y+z6ISaPC90ZXh0Pjwvc3ZnPg==",
-      "updated_at": 1766590000000
+      "updated_at": 1798287033764
     },
     {
       "id": 2,
