@@ -416,7 +416,10 @@
           "print": {
             "done": false,
             "time": "",
-            "note": ""
+            "note": "",
+            "startedAt": "2026-12-26 17:42:52",
+            "startedMs": 1798278172983,
+            "operator": "111"
           },
           "wash": {
             "done": true,
@@ -464,7 +467,7 @@
       "effect_image": "",
       "pattern_left": "",
       "pattern_right": "",
-      "updated_at": 1798278104265
+      "updated_at": 1798278172983
     }
   ],
   "batches": [
@@ -570,7 +573,9 @@
     }
   ],
   "station_profiles": {
-    "print": [],
+    "print": [
+      "111"
+    ],
     "wash": [
       "熬夜"
     ],
