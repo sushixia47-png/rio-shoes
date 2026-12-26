@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.7 Mobile App UI: clean two-stage station setup and photo-first timer workbench -->
+<!-- DUCHAN NFC v5.8 Full Mobile App UI: unified dark-luxury mobile UI for admin, station, and modals -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -2386,6 +2386,411 @@ body::before {
   justify-content: center;
 }
 
+
+/* ===== v5.8 Full Mobile App UI (Admin, Station, Modals, Login) ===== */
+.app-topbar-inner.wide { max-width: 1120px; }
+.app-brand-sub {
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.48);
+  margin-left: 4px;
+  font-weight: 500;
+}
+.app-top-text-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: none;
+  background: #15161B;
+  color: rgba(244, 241, 234, 0.82);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app-top-text-btn:hover { background: #1E2028; }
+
+/* Admin clean layout */
+.adm-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.adm-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adm-cta-new {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #EED6A1, #D4B26E);
+  color: #16130D;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.adm-cta-station {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #15161B;
+  color: rgba(244, 241, 234, 0.88);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.adm-count-meta {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: rgba(244, 241, 234, 0.5);
+  font-weight: 600;
+}
+.adm-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adm-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #15161B;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.adm-tab {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(244, 241, 234, 0.62);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.adm-tab.active {
+  background: #232530;
+  color: #F5E2B3;
+}
+.adm-search {
+  flex: 1;
+  min-width: 200px;
+}
+.adm-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  background: #15161B !important;
+  color: #F4F1EA;
+  font-size: 13.5px;
+}
+.adm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.adm-card {
+  background: #15161B;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-card-hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.adm-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #1C1D24;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: rgba(244, 241, 234, 0.35);
+}
+.adm-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.adm-card-info { min-width: 0; flex: 1; }
+.adm-card-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #F4F1EA;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adm-card-sub {
+  font-size: 12px;
+  color: rgba(244, 241, 234, 0.52);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adm-status-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.adm-status-pill.ok {
+  background: rgba(56, 199, 147, 0.14);
+  color: #7EE4BC;
+}
+.adm-status-pill.gold {
+  background: rgba(214, 182, 118, 0.14);
+  color: #E8D09A;
+}
+.adm-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.adm-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.adm-bar.done { background: #38C793; }
+.adm-bar.next { background: #D6B676; }
+.adm-card-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.adm-copy-pill {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: none;
+  background: #1C1D24;
+  color: rgba(244, 241, 234, 0.78);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.adm-manage-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 182, 118, 0.3);
+  background: rgba(214, 182, 118, 0.1);
+  color: #F5E2B3;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Mobile polish (<= 640px) across admin, station, modals, login */
+@media (max-width: 640px) {
+  .app-brand-sub,
+  .st-ime-hint { display: none !important; }
+  .adm-wrap { padding: 14px 14px 36px; gap: 12px; }
+  .adm-action-row { flex-wrap: nowrap; }
+  .adm-cta-new { flex: 1; height: 46px; }
+  .adm-cta-station { height: 46px; padding: 0 16px; }
+  .adm-count-meta { display: none; }
+  .adm-tabs { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .adm-tab { padding: 0 6px; text-align: center; }
+  .adm-search { width: 100%; min-width: 0; flex: 1 1 100%; }
+  .adm-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
+  .adm-card { min-width: 0; width: 100%; overflow: hidden; }
+  .adm-card-hd { min-width: 0; }
+
+  /* Native bottom-sheet modals on mobile */
+  .modal-mask {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .modal-box,
+  .modal-box.sm {
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: 90dvh !important;
+    border-radius: 22px 22px 0 0 !important;
+    border: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: #14151B !important;
+  }
+  .modal-hd {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .modal-bd {
+    padding: 16px 18px;
+  }
+  .modal-bd input,
+  .modal-bd select,
+  .modal-bd textarea {
+    background: #1C1D24 !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 12px !important;
+  }
+  .modal-ft {
+    padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: #14151B;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .modal-ft .btn { min-height: 44px; border-radius: 999px; }
+  .modal-ft .btn.gold { flex: 1; }
+  .fgrid { grid-template-columns: 1fr !important; }
+  .up-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .up-card { background: #1C1D24; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; }
+
+  /* Admin login mobile */
+  .gate-wrap { padding: 16px; }
+  .gate-card {
+    background: #15161B !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 22px !important;
+    padding: 24px 20px !important;
+  }
+  .gate-card input {
+    height: 48px;
+    border-radius: 14px !important;
+    background: #1C1D24 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .gate-card .btn.gold {
+    height: 50px;
+    border-radius: 999px !important;
+  }
+
+  /* Station mode (?mode=station) clean mobile layout */
+  .wrap.st-wrap { padding: 14px 14px 36px !important; }
+  .st-guide {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .st-guide-hd {
+    padding: 0 2px 12px !important;
+    border-bottom: none !important;
+    margin-bottom: 6px !important;
+  }
+  .st-guide-hd h1 { font-size: 20px !important; }
+  .st-flow { gap: 14px !important; }
+  .st-flow-item {
+    display: block !important;
+    background: #15161B !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 18px !important;
+    padding: 14px !important;
+  }
+  .st-flow-title { font-size: 15px !important; margin: 0 0 10px !important; }
+  .st-flow-rail { display: none !important; }
+  .st-zones { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+  .st-zone-btn {
+    min-height: 46px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    background: #1C1D24 !important;
+  }
+  .st-zone-btn.active {
+    background: rgba(214, 182, 118, 0.16) !important;
+    border-color: rgba(214, 182, 118, 0.55) !important;
+    color: #F5E2B3 !important;
+  }
+  .st-empty-callout {
+    border: none !important;
+    background: rgba(214, 182, 118, 0.09) !important;
+    border-radius: 12px !important;
+    padding: 10px 12px !important;
+  }
+  .st-add-form {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 48px !important;
+    padding: 4px 6px 4px 12px !important;
+    border-radius: 14px !important;
+    background: #1C1D24 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .st-add-form input {
+    border: none !important;
+    background: transparent !important;
+    height: 100% !important;
+    padding: 0 !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+  .st-add-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    width: auto !important;
+    padding: 0 12px !important;
+    border-radius: 10px !important;
+    border: none !important;
+    background: #282B36 !important;
+    color: #E8D09A !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+  .st-lock-go {
+    height: 50px !important;
+    min-height: 50px !important;
+    border-radius: 999px !important;
+    font-size: 15px !important;
+  }
+  .st-lock-banner {
+    background: #15161B !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 16px !important;
+    padding: 12px 14px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .st-lock-sync { display: none !important; }
+  .st-scan-bar {
+    background: #15161B !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 16px !important;
+    padding: 10px !important;
+  }
+  .st-idle-card {
+    background: #15161B !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 20px !important;
+    padding: 28px 18px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2542,7 +2947,8 @@ body::before {
     const _petRoute = getRoute();
     const _petOrder = _petRoute.mode === 'shoe' ? findOrder(_petRoute.code) : null;
     const _isFinalCust = _petRoute.mode === 'shoe' && _petOrder && _petOrder.loop && _petOrder.loop.locked;
-    if (_petRoute.mode === 'station' || (_petRoute.mode === 'shoe' && !_isFinalCust)) {
+    const _isMobile = window.innerWidth <= 640;
+    if (_petRoute.mode === 'station' || (_petRoute.mode === 'shoe' && !_isFinalCust) || (_petRoute.mode === 'admin' && _isMobile)) {
       root.innerHTML = '';
       return;
     }
@@ -3335,64 +3741,78 @@ body::before {
       return true;
     });
 
+    const hasTok = Boolean(ghGetToken());
+    const stSync = GH_STATE.status;
+    let syncCls = 'app-sync-dot', syncLbl = '已同步';
+    if (!hasTok) { syncCls += ' local'; syncLbl = '本机'; }
+    else if (stSync === 'syncing') { syncCls += ' syncing'; syncLbl = '同步中'; }
+    else if (stSync === 'error') { syncCls += ' error'; syncLbl = '重试'; }
+    const syncDot = (hasTok && stSync === 'error')
+      ? '<button type="button" class="' + syncCls + '" data-act="retryPush"><i></i>' + syncLbl + '</button>'
+      : '<span class="' + syncCls + '"><i></i>' + syncLbl + '</span>';
+
     const cards = list.length ? list.map((o, idx) => {
       ensureOrderShape(o);
       const url = getOrderUrl(o.code);
       const done = countDoneSteps(o);
       const locked = !!o.loop.locked;
-      const nextKey = STEPS.find(st => !o.loop.steps[st.key]?.done)?.key;
+      const nextStep = STEPS.find(st => !o.loop.steps[st.key]?.done);
+      const nextKey = nextStep ? nextStep.key : '';
       const bars = STEPS.map(st => {
         const isDone = !!o.loop.steps[st.key]?.done;
-        const cls = isDone ? ('done' + (locked ? ' locked' : '')) : ((!locked && st.key === nextKey) ? 'next' : '');
-        return '<div class="mini-step ' + cls + '"></div>';
+        const cls = isDone ? 'done' : ((!locked && st.key === nextKey) ? 'next' : '');
+        return '<div class="adm-bar ' + cls + '"></div>';
       }).join('');
-      const spec = [o.model || 'DUCHAN 3D 晶格定制鞋', formatSize(o.size), o.feet].filter(Boolean).join(' | ');
-      return '<div class="ocard" style="--idx:' + idx + '">' +
-        '<div class="ocard-head" style="cursor:pointer" data-act="openDetail" data-code="' + esc(o.code) + '">' +
-          '<div class="ocard-title">' + esc(o.public_name || '未命名客户') + (o.internal_name ? ' <span class="ocard-note">(' + esc(o.internal_name) + ')</span>' : '') + '</div>' +
-          (locked
-            ? '<span class="pill ok">' + LOCK_SVG + ' 已闭环只读</span>'
-            : '<span class="pill gold">' + done + '/4 进行中</span>') +
+      const thumb = o.effect_left || o.effect_image || o.effect_right || '';
+      const statusPill = locked
+        ? '<span class="adm-status-pill ok">已锁只读</span>'
+        : '<span class="adm-status-pill gold">' + done + '/4 ' + esc(nextStep ? nextStep.name : '进行中') + '</span>';
+      const subLine = [o.order_no || o.code, formatSize(o.size), o.feet].filter(Boolean).join(' · ');
+      return '<article class="adm-card" style="--idx:' + idx + '">' +
+        '<div class="adm-card-hd" data-act="openDetail" data-code="' + esc(o.code) + '">' +
+          '<div class="adm-thumb">' + (thumb ? '<img src="' + esc(thumb) + '" alt="鞋款" />' : '鞋款') + '</div>' +
+          '<div class="adm-card-info">' +
+            '<div class="adm-card-name">' + esc(o.public_name || '未命名客户') + (o.internal_name ? ' <span class="ocard-note">(' + esc(o.internal_name) + ')</span>' : '') + '</div>' +
+            '<div class="adm-card-sub">' + esc(subLine) + '</div>' +
+          '</div>' +
+          statusPill +
         '</div>' +
-        '<div class="ocard-sub">' + esc(o.order_no || '-') + ' · ' + esc(o.code) + '</div>' +
-        '<div class="spec-line" title="' + esc(spec) + '">' + esc(spec) + '</div>' +
-        '<div class="mini-steps">' + bars + '</div>' +
-        '<div class="next-line">' + esc(nextStepText(o)) + '</div>' +
-        '<div class="url-row">' +
-          '<div class="url-text" title="' + esc(url) + '">' + esc(shortNfcUrl(o.code)) + '</div>' +
-          '<button type="button" class="copy-lite" data-act="copyUrl" data-url="' + esc(url) + '">复制</button>' +
+        '<div class="adm-bars">' + bars + '</div>' +
+        '<div class="adm-card-ft">' +
+          '<button type="button" class="adm-copy-pill" data-act="copyUrl" data-url="' + esc(url) + '">复制 NFC 链接</button>' +
+          '<button type="button" class="adm-manage-btn" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
         '</div>' +
-        '<div class="ocard-foot">' +
-          '<button type="button" class="btn ghost-gold sm" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
-        '</div>' +
-      '</div>';
+      '</article>';
     }).join('') : '<div class="empty">暂无符合条件的订单，点击上方「+ 新建订单」开始</div>';
 
-    return '<div class="topbar">' +
-      '<div class="topbar-inner">' +
-        renderBrandLockup('3D 定制鞋履 · NFC 闭环') +
-        '<div class="top-actions">' +
-          '<button type="button" class="btn ghost-gold sm" data-act="adminToStation">进入工位模式</button>' +
-          syncPillHtml() +
-          '<button type="button" class="icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-          '<button type="button" class="icon-btn" data-act="openSettings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
-          '<button type="button" class="btn sm" data-act="logoutAdmin">退出</button>' +
+    return '<header class="app-topbar">' +
+      '<div class="app-topbar-inner wide">' +
+        '<div class="app-brand"><span class="app-brand-mark">D</span><span class="app-brand-name">DUCHAN 3D</span><span class="app-brand-sub">订单总后台</span></div>' +
+        '<div class="app-top-right">' +
+          syncDot +
+          '<button type="button" class="app-icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<button type="button" class="app-icon-btn" data-act="openSettings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
+          '<button type="button" class="app-top-text-btn" data-act="logoutAdmin">退出</button>' +
         '</div>' +
       '</div>' +
-    '</div>' +
+    '</header>' +
     '<div id="warnBannerSlot" style="padding:0 16px">' + warnBannerHtml() + '</div>' +
-    '<div class="wrap">' +
-      '<div class="toolbar">' +
-        '<button type="button" class="btn gold" data-act="openNewOrder">+ 新建订单</button>' +
-        '<div class="tabs">' +
-          '<button type="button" class="tab ' + (UI.filter === 'all' ? 'active' : '') + '" data-filter="all">全部 (' + all.length + ')</button>' +
-          '<button type="button" class="tab ' + (UI.filter === 'active' ? 'active' : '') + '" data-filter="active">进行中 (' + activeCount + ')</button>' +
-          '<button type="button" class="tab ' + (UI.filter === 'locked' ? 'active' : '') + '" data-filter="locked">已闭环 (' + lockedCount + ')</button>' +
-        '</div>' +
-        '<div class="search-box"><input type="search" id="searchInput" placeholder="搜索订单号、客户名、短码、鞋款..." value="' + esc(UI.search) + '" /></div>' +
+    '<main class="adm-wrap">' +
+      '<div class="adm-action-row">' +
+        '<button type="button" class="adm-cta-new" data-act="openNewOrder">+ 新建订单</button>' +
+        '<button type="button" class="adm-cta-station" data-act="adminToStation">工位模式</button>' +
+        '<span class="adm-count-meta">共 ' + all.length + ' 单 · 进行中 ' + activeCount + '</span>' +
       '</div>' +
-      '<div class="order-grid">' + cards + '</div>' +
-    '</div>';
+      '<div class="adm-filter-row">' +
+        '<div class="adm-tabs">' +
+          '<button type="button" class="adm-tab ' + (UI.filter === 'all' ? 'active' : '') + '" data-filter="all">全部 (' + all.length + ')</button>' +
+          '<button type="button" class="adm-tab ' + (UI.filter === 'active' ? 'active' : '') + '" data-filter="active">进行中 (' + activeCount + ')</button>' +
+          '<button type="button" class="adm-tab ' + (UI.filter === 'locked' ? 'active' : '') + '" data-filter="locked">已闭环 (' + lockedCount + ')</button>' +
+        '</div>' +
+        '<div class="adm-search"><input type="search" id="searchInput" placeholder="搜索订单号、客户名、短码..." value="' + esc(UI.search) + '" /></div>' +
+      '</div>' +
+      '<div class="adm-grid">' + cards + '</div>' +
+    '</main>';
   }
 
   function renderShoePage(code) {
@@ -3928,7 +4348,6 @@ body::before {
         '<div class="st-lock-actions">' +
           '<span class="st-lock-sync">' + (ghGetToken() ? (GH_STATE.status === 'error' ? '同步失败' : '云端同步') : '仅本地') + '</span>' +
           '<button type="button" class="btn ghost-gold sm" data-act="stationUnlock">解锁/换区</button>' +
-          '<button type="button" class="btn sm" data-act="stationToAdmin">返回总后台</button>' +
         '</div>' +
       '</div>';
     } else {
@@ -4084,17 +4503,27 @@ body::before {
       '</div>';
     }
 
-    return '<div class="topbar">' +
-      '<div class="topbar-inner">' +
-        renderBrandLockup('工位感应模式') +
-        '<div class="top-actions">' +
+    const _stHasTok = Boolean(ghGetToken());
+    const _stSync = GH_STATE.status;
+    let _stSyncCls = 'app-sync-dot', _stSyncLbl = '已同步';
+    if (!_stHasTok) { _stSyncCls += ' local'; _stSyncLbl = '本机'; }
+    else if (_stSync === 'syncing') { _stSyncCls += ' syncing'; _stSyncLbl = '同步中'; }
+    else if (_stSync === 'error') { _stSyncCls += ' error'; _stSyncLbl = '重试'; }
+    const _stSyncDot = (_stHasTok && _stSync === 'error')
+      ? '<button type="button" class="' + _stSyncCls + '" data-act="retryPush"><i></i>' + _stSyncLbl + '</button>'
+      : '<span class="' + _stSyncCls + '"><i></i>' + _stSyncLbl + '</span>';
+
+    return '<header class="app-topbar">' +
+      '<div class="app-topbar-inner wide">' +
+        '<div class="app-brand"><span class="app-brand-mark">D</span><span class="app-brand-name">DUCHAN 3D</span><span class="app-brand-sub">工位感应</span></div>' +
+        '<div class="app-top-right">' +
           '<span class="st-ime-hint">请保持电脑英文输入法</span>' +
-          syncPillHtml() +
-          '<button type="button" class="icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-          '<button type="button" class="btn sm" data-act="stationToAdmin">返回管理员后台</button>' +
+          _stSyncDot +
+          '<button type="button" class="app-icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<button type="button" class="app-top-text-btn" data-act="stationToAdmin">总后台</button>' +
         '</div>' +
       '</div>' +
-    '</div>' +
+    '</header>' +
     '<div id="warnBannerSlot" style="padding:0 16px">' + warnBannerHtml() + '</div>' +
     '<div class="wrap st-wrap">' +
       zoneBarHtml +
