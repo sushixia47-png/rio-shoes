@@ -5095,12 +5095,24 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       adminIntroPlayed = true;
       adminIntroPending = false;
       adminIntroAt = performance.now();
-      if (appEl && !motionReduced()) appEl.classList.add('admin-intro');
+      if (appEl && !motionReduced()) {
+        appEl.classList.add('admin-intro');
+        setTimeout(() => {
+          const el = document.getElementById('app');
+          if (el && performance.now() - adminIntroAt >= 440) {
+            el.classList.remove('admin-intro');
+            el.style.removeProperty('--intro-delay');
+          }
+        }, 480);
+      }
     } else if (adminIntroPlayed && appEl && !motionReduced()) {
       const elapsed = performance.now() - adminIntroAt;
       if (elapsed < 450) {
         appEl.style.setProperty('--intro-delay', (-elapsed) + 'ms');
         appEl.classList.add('admin-intro');
+      } else {
+        appEl.classList.remove('admin-intro');
+        appEl.style.removeProperty('--intro-delay');
       }
     }
     setupAdminCardReveal();
