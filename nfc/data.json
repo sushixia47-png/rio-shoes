@@ -431,12 +431,16 @@
             "durationText": "0 分 25 秒"
           },
           "paint": {
-            "done": false,
-            "time": "",
+            "done": true,
+            "time": "2026-12-26 17:41:44",
             "note": "",
             "startedAt": "2026-12-26 17:40:12",
             "startedMs": 1798278012329,
-            "operator": "kox"
+            "operator": "kox",
+            "completedAt": "2026-12-26 17:41:44",
+            "at": "2026-12-26 17:41:44",
+            "durationSec": 92,
+            "durationText": "1 分 32 秒"
           },
           "gift": {
             "done": false,
@@ -460,7 +464,7 @@
       "effect_image": "",
       "pattern_left": "",
       "pattern_right": "",
-      "updated_at": 1798278012329
+      "updated_at": 1798278104265
     }
   ],
   "batches": [
