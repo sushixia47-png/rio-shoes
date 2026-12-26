@@ -421,7 +421,10 @@
           "wash": {
             "done": false,
             "time": "",
-            "note": ""
+            "note": "",
+            "startedAt": "2026-12-26 17:30:10",
+            "startedMs": 1798277410689,
+            "operator": "熬夜"
           },
           "paint": {
             "done": false,
@@ -450,7 +453,7 @@
       "effect_image": "",
       "pattern_left": "",
       "pattern_right": "",
-      "updated_at": 1798275872028
+      "updated_at": 1798277410689
     }
   ],
   "batches": [
