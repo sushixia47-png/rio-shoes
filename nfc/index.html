@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.6.2 Mobile Station: locked station NFC open enters station timing -->
+<!-- DUCHAN NFC v5.6.3 Order Station Timer: unfinished shoe page station select and timing -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -1647,6 +1647,113 @@ body::before {
   .st-scan-bar { margin-bottom: 8px; }
 }
 
+
+/* ===== v5.6.3 unfinished order station card ===== */
+.shoe-station-card {
+  background: #151519;
+  border: 1px solid rgba(214,182,118,0.34);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.shoe-station-hd {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.shoe-station-title { font-size: 16px; font-weight: 800; color: #F4F1EA; }
+.shoe-station-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.shoe-station-step {
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(214,182,118,0.24);
+  background: #0F0F13;
+  color: #E7E1D6;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 6px 4px;
+}
+.shoe-station-step.active {
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  color: #16130d;
+  border-color: #D6B676;
+}
+.shoe-prof-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.shoe-prof-chip {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: #0F0F13;
+  color: #F4F1EA;
+  font-weight: 700;
+  font-size: 14px;
+}
+.shoe-prof-chip.active {
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  color: #16130d;
+  border-color: #D6B676;
+}
+.shoe-prof-empty {
+  border: 1px solid rgba(214,182,118,0.45);
+  background: rgba(214,182,118,0.08);
+  color: #F6E7C1;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.shoe-add-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.shoe-add-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: 15px;
+  border: 1.5px solid rgba(214,182,118,0.5);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.shoe-add-btn {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #D6B676;
+  color: #16130d;
+  background: linear-gradient(135deg, #E8D09A, #D6B676);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.shoe-lock-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #F0DCA8, #D6B676);
+  color: #16130d;
+}
+.shoe-lock-btn:disabled { opacity: 0.45; }
+.shoe-step-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.shoe-step-actions .btn { min-height: 40px; }
+.step-item.timing { border-color: rgba(214,182,118,0.55); }
+@media (max-width: 600px) {
+  .shoe-station-steps { grid-template-columns: repeat(2, 1fr); }
+  .shoe-add-row { flex-direction: column; }
+  .shoe-add-btn { width: 100%; }
+  .shoe-step-actions { width: 100%; }
+  .shoe-step-actions .btn { flex: 1; }
+}
+
 </style>
 </head>
 <body>
@@ -2434,6 +2541,36 @@ body::before {
     return bits.length ? '<div class="step-admin-meta">' + bits.join(' · ') + '</div>' : '';
   }
 
+
+  function renderShoeStationCard(o) {
+    const profs = getStationProfiles();
+    const cur = STEPS.find(s => s.key === ST.step) || STEPS[0];
+    const list = profs[cur.key] || [];
+    const steps = STEPS.map(s =>
+      '<button type="button" class="shoe-station-step ' + (ST.step === s.key ? 'active' : '') + '" data-act="shoePickStep" data-step="' + s.key + '">' +
+        s.num + '. ' + esc(s.name) + (ST.step === s.key ? ' ✓' : '') +
+      '</button>'
+    ).join('');
+    const chips = list.length
+      ? '<div class="shoe-prof-list">' + list.map(name =>
+          '<button type="button" class="shoe-prof-chip ' + (ST.operator === name ? 'active' : '') + '" data-act="shoePickOp" data-op="' + esc(name) + '">' +
+            (ST.operator === name ? '✓ ' : '') + esc(name) +
+          '</button>'
+        ).join('') + '</div>'
+      : '<div class="shoe-prof-empty">当前工序还没有工位档案，先输入名称点新建</div>';
+    return '<section class="shoe-station-card" id="shoeStationCard">' +
+      '<div class="shoe-station-hd"><div class="shoe-station-title">当前工位 / 操作人</div>' +
+        '<span class="pill gold">' + esc(cur.num + '. ' + cur.name) + (ST.operator ? ' · ' + esc(ST.operator) : '') + '</span></div>' +
+      '<div class="shoe-station-steps">' + steps + '</div>' +
+      chips +
+      '<form id="shoeAddProfForm" class="shoe-add-row">' +
+        '<input type="text" id="shoeNewProfInput" placeholder="输入你的工位或姓名，如：打印 1 号 · 小王" autocomplete="off" />' +
+        '<button type="button" class="shoe-add-btn" id="shoeAddOpBtn" data-act="shoeAddOp">+ 新建工位</button>' +
+      '</form>' +
+      '<button type="button" class="shoe-lock-btn" data-act="shoeLockStation" ' + (ST.operator ? '' : 'disabled') + '>锁定本机为该工位</button>' +
+    '</section>';
+  }
+
   function renderStepsPanel(o) {
     ensureOrderShape(o);
     const doneCount = countDoneSteps(o);
@@ -2466,17 +2603,34 @@ body::before {
       '</div>';
     }
 
+    const shoeMode = getRoute().mode === 'shoe' && !ST.locked;
+    if (shoeMode && !ST.shoeStepTouched) {
+      const nextAuto = STEPS.find(s => !o.loop.steps[s.key]?.done);
+      if (nextAuto) ST.step = nextAuto.key;
+    }
+    const stationCard = shoeMode ? renderShoeStationCard(o) : '';
     const nextIdx = STEPS.findIndex(s => !o.loop.steps[s.key]?.done);
     const rows = STEPS.map((s, idx) => {
       const st = o.loop.steps[s.key];
       const isDone = !!st.done;
       const isNext = idx === nextIdx;
-      const canClick = isNext;
+      const canClick = shoeMode ? !isDone : isNext;
       const doneT = stepDoneTime(st);
-      const subText = isDone
+      const timing = !isDone && !!st.startedAt;
+      let subText = isDone
         ? ('已完成 · ' + esc(doneT || ''))
         : (st.startedAt ? ('进行中 · 开始于 ' + esc(st.startedAt) + (st.operator ? ' · ' + esc(st.operator) : '')) : esc(s.desc));
-      return '<div class="step-item ' + (isDone ? 'done' : (isNext ? 'next' : '')) + '">' +
+      if (shoeMode && isDone) {
+        const bits = ['已完成 · ' + esc(doneT || '')];
+        if (st.operator) bits.push(esc(st.operator));
+        if (st.durationText) bits.push('用时 ' + esc(st.durationText));
+        subText = bits.join(' · ');
+      } else if (shoeMode && timing) {
+        const startMs = st.startedMs || parseTimeMs(st.startedAt) || Date.now();
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+        subText = '进行中 · 已用时 <b class="shoe-live-timer" data-code="' + esc(o.code) + '" data-step="' + esc(s.key) + '">' + formatTimerMMSS(elapsedSec) + '</b>' + (st.operator ? ' · 操作人：' + esc(st.operator) : '');
+      }
+      return '<div class="step-item ' + (isDone ? 'done' : (isNext ? 'next' : '')) + (timing && shoeMode ? ' timing' : '') + '">' +
         '<div class="step-row">' +
           '<div class="step-info">' +
             '<div class="step-num">' + (isDone ? '✓' : s.num) + '</div>' +
@@ -2488,7 +2642,11 @@ body::before {
           '</div>' +
           (isDone
             ? '<span class="pill ok">已完成</span>'
-            : '<button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" ' + (canClick ? '' : 'disabled') + ' data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button>') +
+            : (shoeMode && timing
+              ? '<button type="button" class="btn gold" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '完成并闭环锁单' : '完成本工序') + '</button>'
+              : (shoeMode
+                ? '<div class="shoe-step-actions"><button type="button" class="btn ghost-gold sm" data-act="shoeStartStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">开始计时</button><button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button></div>'
+                : '<button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" ' + (canClick ? '' : 'disabled') + ' data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button>'))) +
         '</div>' +
         '<div class="step-note-row">' +
           '<input type="text" placeholder="选填备注（如批次/喷漆色号）" value="' + esc(st.note || '') + '" data-step-note="' + esc(o.code) + ':' + s.key + '" ' + (isDone ? 'readonly style="opacity:.75"' : '') + ' />' +
@@ -2496,7 +2654,7 @@ body::before {
       '</div>';
     }).join('');
 
-    return '<div class="step-panel">' +
+    return stationCard + '<div class="step-panel">' +
       '<div class="step-panel-hd">' +
         '<div style="font-weight:800;font-size:15px">4 步工序闭环打勾</div>' +
         '<span class="pill gold">进度 ' + doneCount + ' / 4</span>' +
@@ -2733,6 +2891,17 @@ body::before {
   function startStationTimer() {
     stopStationTimer();
     ST.timerId = setInterval(() => {
+      const shoeTimers = Array.from(document.querySelectorAll('.shoe-live-timer'));
+      if (shoeTimers.length && getRoute().mode === 'shoe') {
+        shoeTimers.forEach(el2 => {
+          const so = findOrder(el2.dataset.code);
+          const srec = so && so.loop && so.loop.steps ? so.loop.steps[el2.dataset.step] : null;
+          if (!srec || srec.done || !srec.startedAt) return;
+          const sStart = srec.startedMs || parseTimeMs(srec.startedAt) || Date.now();
+          el2.textContent = formatTimerMMSS(Math.max(0, Math.floor((Date.now() - sStart) / 1000)));
+        });
+        return;
+      }
       if (!routeShowsStation(getRoute()) || !ST.code) { stopStationTimer(); return; }
       const o = findOrder(ST.code);
       const el = document.getElementById('stLiveTimer');
@@ -3080,6 +3249,12 @@ body::before {
   let hidBuf = '';
   let hidLastAt = 0;
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target && e.target.id === 'shoeNewProfInput') {
+      e.preventDefault();
+      const addBtn = document.getElementById('shoeAddOpBtn');
+      if (addBtn) addBtn.click();
+      return;
+    }
     if (e.key === 'Enter' && e.target && e.target.id === 'stNewProfInput') {
       e.preventDefault();
       document.getElementById('stAddOpBtn')?.click();
@@ -3127,6 +3302,7 @@ body::before {
     } else if (route.mode === 'shoe') {
       stopStationTimer();
       app.innerHTML = renderShoePage(route.code);
+      if (document.querySelector('.shoe-live-timer')) startStationTimer();
     } else {
       stopStationTimer();
       const authed = sessGet(SESS_ADMIN) === '1';
@@ -3352,7 +3528,15 @@ body::before {
     }
     const tNow = nowStr();
     const prevSt = o.loop.steps[stepKey] || {};
-    o.loop.steps[stepKey] = { ...prevSt, done: true, time: tNow, at: tNow, completedAt: tNow, note };
+    const shoeTiming = getRoute().mode === 'shoe';
+    const op = prevSt.operator || (shoeTiming ? ST.operator : '');
+    let durationPatch = {};
+    if (prevSt.startedAt) {
+      const startMs = prevSt.startedMs || parseTimeMs(prevSt.startedAt) || Date.now();
+      const durationSec = Math.max(0, Math.round((Date.now() - startMs) / 1000));
+      durationPatch = { durationSec: durationSec, durationText: formatDuration(durationSec) };
+    }
+    o.loop.steps[stepKey] = Object.assign({}, prevSt, { done: true, time: tNow, at: tNow, completedAt: tNow, note: note }, op ? { operator: op } : {}, durationPatch);
     o.updated_at = Date.now();
     render();
     const res = await ghPushNow();
@@ -3482,6 +3666,64 @@ body::before {
       });
       return;
     }
+    if (act === 'shoePickStep') {
+      ST.step = actEl.dataset.step;
+      ST.shoeStepTouched = true;
+      const ps = getStationProfiles()[ST.step] || [];
+      if (ST.operator && !ps.includes(ST.operator)) ST.operator = '';
+      render();
+      return;
+    }
+    if (act === 'shoePickOp') {
+      ST.operator = actEl.dataset.op;
+      render();
+      return;
+    }
+    if (act === 'shoeAddOp') {
+      const inp = document.getElementById('shoeNewProfInput');
+      const name = (inp && inp.value || '').trim();
+      if (!name) { toast('请输入人员或工位名称', true); return; }
+      const profs = getStationProfiles();
+      if (!profs[ST.step]) profs[ST.step] = [];
+      if (!profs[ST.step].includes(name)) profs[ST.step].push(name);
+      setStationProfiles(profs);
+      ST.operator = name;
+      ST.shoeStepTouched = true;
+      render();
+      const res = await ghPushNow();
+      toast(res.ok ? '已新建并同步档案「' + name + '」' : '已在本机新建档案「' + name + '」');
+      return;
+    }
+    if (act === 'shoeLockStation') {
+      if (!ST.step || !ST.operator) { toast('请先选择或新建你的工位', true); return; }
+      ST.locked = true;
+      saveStationLock();
+      location.href = location.pathname + '?mode=station';
+      return;
+    }
+    if (act === 'shoeStartStep') {
+      const o = findOrder(actEl.dataset.code);
+      const stepKey = actEl.dataset.step;
+      if (!o || o.loop.locked) return;
+      if (!ST.operator) {
+        toast('请先在上方选择或新建你的工位');
+        const inp = document.getElementById('shoeNewProfInput');
+        if (inp) inp.focus();
+        return;
+      }
+      ensureOrderShape(o);
+      const rec = o.loop.steps[stepKey] || {};
+      if (rec.done) return;
+      if (!rec.startedAt) {
+        const nowMs = Date.now();
+        o.loop.steps[stepKey] = Object.assign({}, rec, { done: false, startedAt: nowStr(), startedMs: nowMs, operator: ST.operator });
+        o.updated_at = nowMs;
+      }
+      render();
+      const res = await ghPushNow();
+      if (!res.ok && !res.noToken) toast('开始计时已存本机，同步失败：' + res.err, true);
+      return;
+    }
     if (act === 'stPickStep') {
       if (ST.locked) return;
       ST.step = actEl.dataset.step;
@@ -3596,7 +3838,14 @@ body::before {
       actEl.textContent = '☁️ 锁单同步中...';
       const lockT = nowStr();
       const prevGift = o.loop.steps.gift || {};
-      o.loop.steps.gift = { ...prevGift, done: true, time: lockT, at: lockT, completedAt: lockT, note };
+      const giftOp = prevGift.operator || (getRoute().mode === 'shoe' ? ST.operator : '');
+      let giftDur = {};
+      if (prevGift.startedAt) {
+        const startMs = prevGift.startedMs || parseTimeMs(prevGift.startedAt) || Date.now();
+        const durationSec = Math.max(0, Math.round((Date.now() - startMs) / 1000));
+        giftDur = { durationSec: durationSec, durationText: formatDuration(durationSec) };
+      }
+      o.loop.steps.gift = Object.assign({}, prevGift, { done: true, time: lockT, at: lockT, completedAt: lockT, note: note }, giftOp ? { operator: giftOp } : {}, giftDur);
       o.loop.locked = true;
       o.loop.locked_at = lockT;
       o.loop.lock_count = (o.loop.lock_count || 0) + 1;
@@ -3699,6 +3948,12 @@ body::before {
   });
 
   document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'shoeAddProfForm') {
+      e.preventDefault();
+      const addBtn = document.getElementById('shoeAddOpBtn');
+      if (addBtn) addBtn.click();
+      return;
+    }
     if (e.target.id === 'stAddProfForm') {
       e.preventDefault();
       const addBtn = document.getElementById('stAddOpBtn');
