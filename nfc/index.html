@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.9.0 Luxury 14 black-gold motions -->
+<!-- DUCHAN NFC v5.9.1 Touch + 3 motions + hero intro + parallax (7.2) -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -3102,7 +3102,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
 }
 
 
-/* ===== v5.9.0 Luxury 14 Motions (Black-Gold) ===== */
+/* ===== v5.9.1 Touch + 3 Motions (on top of v5.9.0 14) ===== */
 @property --beam-angle {
   syntax: '<angle>';
   initial-value: 0deg;
@@ -3119,16 +3119,14 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   z-index: 90;
 }
 
-/* #2 Magnetic Buttons (Desktop fine pointer only) */
-@media (hover: hover) and (pointer: fine) {
-  [data-magnetic="1"] {
-    will-change: transform;
-    transition: transform 260ms var(--ease-spring), background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
-    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
-  }
-  [data-magnetic="1"]:active:not(:disabled) {
-    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.96);
-  }
+/* #2 Magnetic Buttons (mouse + touch) */
+[data-magnetic="1"] {
+  will-change: transform;
+  transition: transform 260ms var(--ease-spring), background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+}
+[data-magnetic="1"]:active:not(:disabled) {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.96);
 }
 
 /* #3 Border Beam */
@@ -3206,17 +3204,16 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   transition: opacity 280ms ease;
   z-index: 4;
 }
-@media (hover: hover) and (pointer: fine) {
-  .cust-shell .lightbox-window {
-    transition: transform 360ms var(--ease-out-expo);
-    will-change: transform;
-  }
-  .cust-shell .lightbox-window.is-tilting {
-    transition: transform 70ms linear;
-  }
-  .cust-shell .lightbox-window.is-tilting .tilt-glare {
-    opacity: 1;
-  }
+/* tilt active for mouse + touch */
+.cust-shell .lightbox-window {
+  transition: transform 360ms var(--ease-out-expo);
+  will-change: transform;
+}
+.cust-shell .lightbox-window.is-tilting {
+  transition: transform 70ms linear;
+}
+.cust-shell .lightbox-window.is-tilting .tilt-glare {
+  opacity: 1;
 }
 
 /* #7 Typewriter / Character Reveal */
@@ -3385,32 +3382,30 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   100% { transform: translateY(32px) scaleY(1.4); opacity: 0.9; }
 }
 
-/* #13 Card Spotlight Border (Desktop fine pointer only) */
-@media (hover: hover) and (pointer: fine) {
-  .adm-card {
-    position: relative;
-  }
-  .adm-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: radial-gradient(
-      240px circle at var(--spot-x, -999px) var(--spot-y, -999px),
-      rgba(245, 220, 147, 0.85) 0%,
-      rgba(229, 193, 104, 0.35) 38%,
-      transparent 72%
-    );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-    opacity: var(--spot-op, 0);
-    transition: opacity 220ms ease;
-    z-index: 2;
-  }
+/* #13 Card Spotlight Border (mouse + touch) */
+.adm-card {
+  position: relative;
+}
+.adm-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    240px circle at var(--spot-x, -999px) var(--spot-y, -999px),
+    rgba(245, 220, 147, 0.85) 0%,
+    rgba(229, 193, 104, 0.35) 38%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: var(--spot-op, 0);
+  transition: opacity 220ms ease;
+  z-index: 2;
 }
 
 /* #14 Cloud Loading Shimmer Skeleton */
@@ -3480,6 +3475,245 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   100% { opacity: 0; transform: translate3d(var(--px, 0px), var(--py, -24px), 0) scale(0.15); }
 }
 
+
+/* ===== v5.9.1 Touch + 3 Motions ===== */
+
+/* Magnetic / tilt / spotlight now also for touch (not only fine pointer) */
+[data-magnetic="1"] {
+  will-change: transform;
+  transition: transform 260ms var(--ease-spring), background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+}
+[data-magnetic="1"]:active:not(:disabled) {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.96);
+}
+.cust-shell .lightbox-window {
+  transition: transform 360ms var(--ease-out-expo);
+  will-change: transform;
+}
+.cust-shell .lightbox-window.is-tilting {
+  transition: transform 70ms linear;
+}
+.cust-shell .lightbox-window.is-tilting .tilt-glare {
+  opacity: 1;
+}
+.adm-card {
+  position: relative;
+}
+.adm-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(
+    240px circle at var(--spot-x, -999px) var(--spot-y, -999px),
+    rgba(245, 220, 147, 0.85) 0%,
+    rgba(229, 193, 104, 0.35) 38%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: var(--spot-op, 0);
+  transition: opacity 220ms ease;
+  z-index: 2;
+}
+
+/* Liquid distortion overlay */
+.liquid-distort-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.liquid-distort-host.is-on {
+  opacity: 1;
+}
+.liquid-distort-host svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Explode view of 4 shoe images */
+.explode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px auto 0;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 104, 0.35);
+  background: rgba(21, 22, 27, 0.88);
+  color: #F5E2B3;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.explode-stage {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+.cust-shell.is-exploded .lightbox-frame,
+.cust-shell.is-exploded .media-tabs {
+  display: none;
+}
+.cust-shell.is-exploded .explode-stage {
+  display: grid;
+}
+.explode-tile {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #15161B;
+  border: 1px solid rgba(255,255,255,0.06);
+  min-height: 120px;
+  transform: scale(0.92);
+  opacity: 0;
+  animation: explodeIn 360ms var(--ease-out-expo) both;
+}
+.explode-tile:nth-child(1) { animation-delay: 0ms; }
+.explode-tile:nth-child(2) { animation-delay: 40ms; }
+.explode-tile:nth-child(3) { animation-delay: 80ms; }
+.explode-tile:nth-child(4) { animation-delay: 120ms; }
+@keyframes explodeIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.86); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.explode-tile img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  display: block;
+  background: #0f1014;
+}
+.explode-tile .explode-label {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(10, 10, 14, 0.72);
+  color: #F5E2B3;
+  font-size: 11px;
+  font-weight: 700;
+}
+.explode-empty {
+  display: grid;
+  place-items: center;
+  height: 140px;
+  color: rgba(244,241,234,0.35);
+  font-size: 12px;
+}
+
+/* Drag burst gold lines */
+.drag-burst-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  overflow: hidden;
+}
+.drag-burst-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--len, 40px);
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,247,220,0.95), rgba(229,193,104,0.15));
+  transform-origin: 0 50%;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--rot, 0deg)) scaleX(0.2);
+  opacity: 0.95;
+  animation: dragBurstOut 420ms var(--ease-out-expo) forwards;
+}
+@keyframes dragBurstOut {
+  0% { opacity: 0.95; transform: translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--rot, 0deg)) scaleX(0.15); }
+  70% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--rot, 0deg)) scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-distort-host,
+  .drag-burst-layer,
+  .explode-tile {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .liquid-distort-host { display: none !important; }
+}
+
+
+/* ===== v5.9.1 Hero fullscreen intro + 3D parallax (7.2) ===== */
+.cust-shell {
+  overflow-x: clip;
+}
+.cust-shell.is-parallax .cust-aura-bg {
+  transition: transform 80ms linear;
+  transform: translate3d(calc(var(--par-x, 0px) * -0.4), calc(var(--par-y, 0px) * -0.32), 0) !important;
+  will-change: transform;
+}
+.cust-shell.is-parallax .passport-hero {
+  transition: transform 90ms linear;
+  transform: translate3d(calc(var(--par-x, 0px) * 0.28), calc(var(--par-y, 0px) * 0.2), 0);
+  will-change: transform;
+}
+.cust-shell.is-parallax .lightbox-frame {
+  transition: transform 70ms linear;
+  transform: translate3d(calc(var(--par-x, 0px) * 0.62), calc(var(--par-y, 0px) * 0.5), 0);
+  will-change: transform;
+}
+.cust-shell.is-exploded.is-parallax .lightbox-frame,
+.cust-shell.is-exploded.is-parallax .explode-stage {
+  transform: none;
+}
+.cust-shell.is-parallax .explode-stage {
+  transition: transform 70ms linear;
+  transform: translate3d(calc(var(--par-x, 0px) * 0.45), calc(var(--par-y, 0px) * 0.36), 0);
+}
+.hero-intro-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 108;
+  pointer-events: none;
+  background: rgba(8, 8, 12, 0.72);
+  opacity: 1;
+  transition: opacity 280ms ease;
+}
+.hero-intro-mask.is-out {
+  opacity: 0;
+}
+.hero-intro-img {
+  position: fixed;
+  object-fit: contain;
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0,0,0,0.55), 0 0 40px rgba(229,193,104,0.18);
+  will-change: left, top, width, height, border-radius;
+  pointer-events: none;
+  background: #0f1014;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro-mask { display: none !important; }
+  .cust-shell.is-parallax .cust-aura-bg,
+  .cust-shell.is-parallax .passport-hero,
+  .cust-shell.is-parallax .lightbox-frame,
+  .cust-shell.is-parallax .explode-stage {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* Reduced Motion Accessibility Fallback for all 14 effects */
 @media (prefers-reduced-motion: reduce) {
   #venomCanvas { display: none !important; }
@@ -3494,11 +3728,15 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   .locked-box.stamp-seal,
   .click-ripple,
   .stamp-particle,
-  .type-reveal-caret::after {
+  .type-reveal-caret::after,
+  .drag-burst-line,
+  .explode-tile {
     animation: none !important;
   }
   .cust-shell .lightbox-window { transform: none !important; transition: none !important; }
   .adm-card::after { display: none !important; }
+  .liquid-distort-host { display: none !important; }
+  .drag-burst-layer { display: none !important; }
 }
 
 </style>
@@ -4228,8 +4466,16 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     if (cur.kind === 'effect' && o.model) captionBits.push(o.model);
     if (cur.kind === 'pattern' && o.pattern) captionBits.push('图案 · ' + o.pattern);
     const caption = captionBits.join('  ·  ');
+    const explodeItems = [
+      { label: '左脚效果图', src: effL, empty: '暂未上传左脚效果图' },
+      { label: '右脚效果图', src: effR, empty: '暂未上传右脚效果图' },
+      { label: '左脚图案', src: patL, empty: '暂未上传左脚图案' },
+      { label: '右脚图案', src: patR, empty: '暂未上传右脚图案' }
+    ];
+    const explodeJson = esc(JSON.stringify(explodeItems));
+    const exploded = !!st.exploded;
 
-    return '<div class="cust-shell" data-cbox="' + esc(prefix) + '">' +
+    return '<div class="cust-shell' + (exploded ? ' is-exploded' : '') + '" data-cbox="' + esc(prefix) + '" data-explode="' + explodeJson + '">' +
       '<div class="cust-aura-bg" aria-hidden="true"></div>' +
       '<div class="passport-hero">' +
         '<div class="passport-kicker has-border-beam"><span class="nfc-pulse-wrap" aria-hidden="true"><span class="nfc-pulse-core"></span></span><svg class="kicker-diamond" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8 9.2 5 5 9.2 0.8 5Z" fill="none" stroke="#D6B676" stroke-width="1"/></svg><span>DUCHAN 3D · NFC DIGITAL PASSPORT</span><svg class="kicker-diamond" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8 9.2 5 5 9.2 0.8 5Z" fill="none" stroke="#D6B676" stroke-width="1"/></svg></div>' +
@@ -4255,6 +4501,22 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         tab('effR', '右脚效果图') +
         tab('patL', '左脚图案') +
         tab('patR', '右脚图案') +
+      '</div>' +
+      '<div style="text-align:center">' +
+        '<button type="button" class="explode-toggle" data-act="explodeToggle" data-cpfx="' + esc(prefix) + '" aria-pressed="' + (exploded ? 'true' : 'false') + '">' +
+          (exploded ? '合拢视图' : '爆炸视图') +
+        '</button>' +
+      '</div>' +
+      '<div class="explode-stage" aria-hidden="' + (exploded ? 'false' : 'true') + '">' +
+        explodeItems.map(function(it) {
+          if (it.src) {
+            return '<button type="button" class="explode-tile" data-act="stZoom" data-src="' + esc(it.src) + '">' +
+              '<img src="' + esc(it.src) + '" alt="' + esc(it.label) + '" />' +
+              '<span class="explode-label">' + esc(it.label) + '</span></button>';
+          }
+          return '<div class="explode-tile"><div class="explode-empty">' + esc(it.empty || '暂无') + '</div>' +
+            '<span class="explode-label">' + esc(it.label) + '</span></div>';
+        }).join('') +
       '</div>' +
 
       renderCraftTimeline(o) +
@@ -5538,7 +5800,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   }
 
 
-  // ===== v5.9.0 Luxury 14 Motions Runtime =====
+  // ===== v5.9.1 Touch + 3 Motions Runtime =====
   function isFinePointer() {
     return Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   }
@@ -5548,6 +5810,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     venomActiveTarget: null,
     lastAdminCounts: {},
     revealedCustText: new Set(),
+    heroIntroPlayed: new Set(),
     justLockedCode: null,
     justCompletedStep: null,
     lastZoomOriginEl: null,
@@ -5556,9 +5819,24 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   };
   window.__DUCHAN_MOTION = MOTION_STATE;
 
-  // #1 Venom Button (Black-Gold liquid tendril Canvas, Desktop fine pointer only, auto-sleep rAF)
+
+  function eventEl(e) {
+    const t = e && e.target;
+    if (t && t.nodeType === 1) return t;
+    if (e && typeof e.clientX === 'number' && typeof document.elementFromPoint === 'function') {
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      if (hit && hit.nodeType === 1) return hit;
+    }
+    return null;
+  }
+  function closestEl(e, sel) {
+    const el = eventEl(e);
+    return el && el.closest ? el.closest(sel) : null;
+  }
+
+
   function initVenomSystem() {
-    if (!isFinePointer() || motionReduced()) return;
+    if (motionReduced()) return;
     let canvas = document.getElementById('venomCanvas');
     if (!canvas) {
       canvas = document.createElement('canvas');
@@ -5579,310 +5857,790 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas, { passive: true });
 
-    const TRIGGER_DIST = 48;
-    const BREAK_DIST = 128;
-    let rafId = 0;
-    let activeEl = null;
-    let mode = 'idle'; // 'idle' | 'attached' | 'retracting'
-    let pointerX = 0, pointerY = 0;
-    let tipX = 0, tipY = 0, vx = 0, vy = 0;
-    let anchorX = 0, anchorY = 0;
+    let mode = 'idle'; // idle | attached | retracting
+    let btn = null;
+    let bx = 0, by = 0, br = 28;
+    let mx = 0, my = 0;
+    let px = 0, py = 0;
+    let tipW = 18;
+    let raf = 0;
+    let lastFrame = 0;
+    let sleeping = true;
 
-    function clampPointToRect(px, py, r) {
-      const cx = Math.max(r.left, Math.min(px, r.right));
-      const cy = Math.max(r.top, Math.min(py, r.bottom));
-      const dx = px - cx;
-      const dy = py - cy;
-      return { ax: cx, ay: cy, dist: Math.hypot(dx, dy) };
+    // Touch drag state
+    let touchActive = false;
+    let touchId = null;
+    let tStartX = 0, tStartY = 0;
+    let touchDragging = false;
+    let touchCancelled = false;
+
+    window.__DUCHAN_VENOM_DEBUG = () => ({ mode, sleeping, px, py, bx, by, hasBtn: !!btn });
+    function wake() {
+      sleeping = false;
+      if (!raf) raf = requestAnimationFrame(frame);
     }
-
-    function findNearestVenom(px, py) {
-      const els = document.querySelectorAll('[data-venom="1"]');
-      let best = null, bestDist = Infinity, bestAx = 0, bestAy = 0;
-      for (const el of els) {
-        if (el.disabled) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width < 10 || r.height < 10) continue;
-        const { ax, ay, dist } = clampPointToRect(px, py, r);
-        if (dist < bestDist) {
-          best = el; bestDist = dist; bestAx = ax; bestAy = ay;
-        }
+    function sleepSoon() {
+      // stop loop after retract settles
+      if (mode === 'idle' && Math.hypot(px - bx, py - by) < 0.5) {
+        sleeping = true;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
       }
-      return best ? { el: best, dist: bestDist, ax: bestAx, ay: bestAy } : null;
     }
 
-    function startLoop() {
-      if (rafId) return;
-      MOTION_STATE.venomRunning = true;
-      rafId = requestAnimationFrame(tick);
+    function attachTo(el, cx, cy) {
+      if (!el || motionReduced()) return;
+      btn = el;
+      const r = el.getBoundingClientRect();
+      bx = r.left + r.width / 2;
+      by = r.top + r.height / 2;
+      br = Math.max(18, Math.min(r.width, r.height) * 0.42);
+      mx = cx; my = cy;
+      px = bx; py = by;
+      tipW = Math.max(10, br * 0.55);
+      mode = 'attached';
+      wake();
     }
 
-    function stopLoop() {
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      mode = 'idle';
-      activeEl = null;
-      MOTION_STATE.venomRunning = false;
-      MOTION_STATE.venomActiveTarget = null;
+    function setCursor(cx, cy) {
+      mx = cx; my = cy;
+      if (mode === 'attached') wake();
     }
 
-    function drawTendril(ax, ay, bx, by, stretchRatio) {
-      const dx = bx - ax;
-      const dy = by - ay;
-      const len = Math.hypot(dx, dy);
-      if (len < 2) return;
-      const nx = -dy / len;
-      const ny = dx / len;
-      const baseHalf = Math.max(9, 17 - stretchRatio * 5);
-      const tipR = Math.max(6, 11 - stretchRatio * 3);
-      const waistHalf = Math.max(2.2, baseHalf * (0.58 - stretchRatio * 0.42));
+    function retract() {
+      if (mode === 'attached') mode = 'retracting';
+      touchActive = false;
+      touchId = null;
+      touchDragging = false;
+      touchCancelled = false;
+      btn = null;
+      wake();
+    }
 
-      const curveBend = Math.min(18, len * 0.14) * (dx >= 0 ? 1 : -1);
-      const midX = (ax + bx) * 0.5 + nx * curveBend * 0.35;
-      const midY = (ay + by) * 0.5 + ny * curveBend * 0.35;
+    function drawTendril(t) {
+      const dx = px - bx;
+      const dy = py - by;
+      const dist = Math.hypot(dx, dy) || 0.0001;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      // soft bend control points
+      const mid = dist * 0.45;
+      const c1x = bx + nx * mid + (-ny) * Math.sin(t * 0.004) * Math.min(18, dist * 0.08);
+      const c1y = by + ny * mid + (nx) * Math.sin(t * 0.004) * Math.min(18, dist * 0.08);
+      const c2x = bx + nx * (dist * 0.78) + (-ny) * Math.sin(t * 0.005 + 1.2) * Math.min(12, dist * 0.05);
+      const c2y = by + ny * (dist * 0.78) + (nx) * Math.sin(t * 0.005 + 1.2) * Math.min(12, dist * 0.05);
 
-      const p1x = ax + nx * baseHalf, p1y = ay + ny * baseHalf;
-      const p2x = ax - nx * baseHalf, p2y = ay - ny * baseHalf;
-      const t1x = bx + nx * tipR * 0.72, t1y = by + ny * tipR * 0.72;
-      const t2x = bx - nx * tipR * 0.72, t2y = by - ny * tipR * 0.72;
-      const c1x = midX + nx * waistHalf, c1y = midY + ny * waistHalf;
-      const c2x = midX - nx * waistHalf, c2y = midY - ny * waistHalf;
+      // taper width
+      const baseW = br * 0.9;
+      const endW = Math.max(2.5, tipW * Math.max(0.18, 1 - dist / 420));
 
-      const grad = ctx.createLinearGradient(ax, ay, bx, by);
-      grad.addColorStop(0, 'rgba(11, 12, 16, 0.96)');
-      grad.addColorStop(0.55, 'rgba(22, 24, 32, 0.94)');
-      grad.addColorStop(1, 'rgba(14, 15, 20, 0.96)');
+      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+      if (dist < 2 && mode !== 'attached') return;
 
-      ctx.save();
+      // gold rim then black core
+      const grad = ctx.createLinearGradient(bx, by, px, py);
+      grad.addColorStop(0, 'rgba(229,193,104,0.55)');
+      grad.addColorStop(0.55, 'rgba(40,32,18,0.92)');
+      grad.addColorStop(1, 'rgba(12,10,8,0.96)');
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // outer gold glow
       ctx.beginPath();
-      ctx.moveTo(p1x, p1y);
-      ctx.quadraticCurveTo(c1x, c1y, t1x, t1y);
-      ctx.arc(bx, by, tipR, Math.atan2(t1y - by, t1x - bx), Math.atan2(t2y - by, t2x - bx), false);
-      ctx.quadraticCurveTo(c2x, c2y, p2x, p2y);
-      ctx.closePath();
+      ctx.moveTo(bx, by);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, px, py);
+      ctx.strokeStyle = 'rgba(229,193,104,0.28)';
+      ctx.lineWidth = baseW * 1.35;
+      ctx.stroke();
 
-      ctx.fillStyle = grad;
-      ctx.shadowColor = 'rgba(229, 193, 104, 0.28)';
-      ctx.shadowBlur = 10;
+      // body
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, px, py);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = baseW;
+      ctx.stroke();
+
+      // inner black
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, px, py);
+      ctx.strokeStyle = 'rgba(8,7,6,0.92)';
+      ctx.lineWidth = Math.max(endW, baseW * 0.55);
+      ctx.stroke();
+
+      // tip blob
+      const tipGrad = ctx.createRadialGradient(px, py, 0, px, py, endW * 1.8);
+      tipGrad.addColorStop(0, 'rgba(255,236,180,0.55)');
+      tipGrad.addColorStop(0.45, 'rgba(40,30,16,0.95)');
+      tipGrad.addColorStop(1, 'rgba(8,7,6,0)');
+      ctx.beginPath();
+      ctx.fillStyle = tipGrad;
+      ctx.arc(px, py, endW * 1.8, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 1.25;
-      ctx.strokeStyle = 'rgba(229, 193, 104, ' + (0.72 - stretchRatio * 0.18).toFixed(2) + ')';
-      ctx.stroke();
-
-      // Inner specular champagne-gold highlight along the spine
-      ctx.beginPath();
-      ctx.moveTo(ax + nx * (baseHalf * 0.22), ay + ny * (baseHalf * 0.22));
-      ctx.quadraticCurveTo(midX + nx * (waistHalf * 0.25), midY + ny * (waistHalf * 0.25), bx, by);
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(255, 244, 210, 0.36)';
-      ctx.stroke();
-      ctx.restore();
     }
 
-    function tick() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      MOTION_STATE.venomFrames += 1;
+    function frame(t) {
+      raf = 0;
+      if (sleeping) return;
+      lastFrame = t;
+      const targetX = (mode === 'attached') ? mx : bx;
+      const targetY = (mode === 'attached') ? my : by;
+      const ease = (mode === 'retracting') ? 0.22 : 0.18;
+      px += (targetX - px) * ease;
+      py += (targetY - py) * ease;
+      tipW += (((mode === 'attached') ? 14 : 4) - tipW) * 0.12;
 
-      if (!activeEl || !document.body.contains(activeEl)) {
-        stopLoop();
+      const dist = Math.hypot(px - bx, py - by);
+      if (mode === 'retracting' && dist < 1.2) {
+        mode = 'idle';
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        sleeping = true;
         return;
       }
-
-      const r = activeEl.getBoundingClientRect();
-      if (mode === 'attached') {
-        const { ax, ay, dist } = clampPointToRect(pointerX, pointerY, r);
-        anchorX = ax; anchorY = ay;
-        if (dist > BREAK_DIST) {
-          mode = 'retracting';
-        } else {
-          // Spring toward pointer
-          const tx = dist < 4 ? ax + (pointerX - (r.left + r.width / 2)) * 0.08 : pointerX;
-          const ty = dist < 4 ? ay + (pointerY - (r.top + r.height / 2)) * 0.08 : pointerY;
-          vx = (vx + (tx - tipX) * 0.28) * 0.68;
-          vy = (vy + (ty - tipY) * 0.28) * 0.68;
-          tipX += vx;
-          tipY += vy;
-          const ratio = Math.min(1, Math.hypot(tipX - anchorX, tipY - anchorY) / BREAK_DIST);
-          drawTendril(anchorX, anchorY, tipX, tipY, ratio);
-          rafId = requestAnimationFrame(tick);
-          return;
-        }
-      }
-
-      if (mode === 'retracting') {
-        vx = (vx + (anchorX - tipX) * 0.34) * 0.62;
-        vy = (vy + (anchorY - tipY) * 0.34) * 0.62;
-        tipX += vx;
-        tipY += vy;
-        const remain = Math.hypot(tipX - anchorX, tipY - anchorY);
-        const speed = Math.hypot(vx, vy);
-        if (remain < 0.8 && speed < 0.15) {
-          stopLoop();
-          return;
-        }
-        const ratio = Math.min(1, remain / BREAK_DIST);
-        drawTendril(anchorX, anchorY, tipX, tipY, ratio);
-        rafId = requestAnimationFrame(tick);
+      if (mode === 'idle' && dist < 0.5) {
+        sleeping = true;
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
         return;
       }
-
-      stopLoop();
+      drawTendril(t);
+      raf = requestAnimationFrame(frame);
     }
 
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      if (motionReduced()) return;
-      pointerX = e.clientX;
-      pointerY = e.clientY;
-      if (mode === 'attached' && activeEl && document.body.contains(activeEl)) {
-        const { ax, ay, dist } = clampPointToRect(pointerX, pointerY, activeEl.getBoundingClientRect());
-        anchorX = ax; anchorY = ay;
-        if (dist > BREAK_DIST) mode = 'retracting';
+    // ---- Mouse (fine pointer) ----
+    document.addEventListener('mouseenter', (e) => {
+      if (!isFinePointer()) return;
+      const el = closestEl(e, '[data-venom="1"]');
+      if (!el || el.disabled) return;
+      const r = el.getBoundingClientRect();
+      attachTo(el, e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+      setCursor(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+    }, true);
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isFinePointer()) return;
+      if (mode !== 'attached') {
+        const el = closestEl(e, '[data-venom="1"]');
+        if (el && !el.disabled) attachTo(el, e.clientX, e.clientY);
         return;
       }
-      const hit = findNearestVenom(pointerX, pointerY);
-      if (hit && hit.dist <= TRIGGER_DIST) {
-        activeEl = hit.el;
-        anchorX = hit.ax; anchorY = hit.ay;
-        if (mode === 'idle') {
-          tipX = hit.ax; tipY = hit.ay; vx = 0; vy = 0;
-        }
-        mode = 'attached';
-        MOTION_STATE.venomActiveTarget = activeEl.textContent.trim().slice(0, 24);
-        startLoop();
-      }
+      setCursor(e.clientX, e.clientY);
     }, { passive: true });
 
-    window.addEventListener('pointerleave', () => {
-      if (mode === 'attached') mode = 'retracting';
+    document.addEventListener('mouseleave', (e) => {
+      if (!isFinePointer()) return;
+      const el = closestEl(e, '[data-venom="1"]');
+      if (el && mode === 'attached') retract();
+    }, true);
+
+    // ---- Touch venom: press + drag from venom button ----
+    document.addEventListener('touchstart', (e) => {
+      if (isFinePointer()) return; // mouse path handles desktop
+      if (motionReduced() || !e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const el = closestEl(e, '[data-venom="1"]');
+      if (!el || el.disabled) return;
+      touchActive = true;
+      touchId = t.identifier;
+      tStartX = t.clientX;
+      tStartY = t.clientY;
+      touchDragging = false;
+      touchCancelled = false;
+      // prepare but do not attach yet — wait for drag intent so tap still clicks
+      btn = el;
     }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!touchActive || touchCancelled) return;
+      let t = null;
+      for (let i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === touchId) { t = e.touches[i]; break; }
+      }
+      if (!t) return;
+      const dx = t.clientX - tStartX;
+      const dy = t.clientY - tStartY;
+      const dist = Math.hypot(dx, dy);
+
+      // Vertical scroll intent before drag engages → cancel venom
+      if (!touchDragging && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        touchCancelled = true;
+        touchActive = false;
+        btn = null;
+        return;
+      }
+
+      if (!touchDragging && dist > 14) {
+        touchDragging = true;
+        if (btn) attachTo(btn, tStartX, tStartY);
+      }
+      if (touchDragging && mode === 'attached') {
+        setCursor(t.clientX, t.clientY);
+        // prevent page scroll while pulling venom
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+
+    function endTouch() {
+      if (!touchActive && !touchDragging) return;
+      if (touchDragging || mode === 'attached') retract();
+      else {
+        touchActive = false;
+        touchId = null;
+        touchDragging = false;
+        touchCancelled = false;
+        btn = null;
+      }
+    }
+    document.addEventListener('touchend', endTouch, { passive: true });
+    document.addEventListener('touchcancel', endTouch, { passive: true });
+
     window.addEventListener('blur', () => {
-      if (mode === 'attached') mode = 'retracting';
+      if (mode === 'attached') retract();
     }, { passive: true });
   }
 
-  // #2 Magnetic Buttons + #6 3D Tilt Glare + #13 Card Spotlight + #4 Click Ripple + ESC for FLIP Lightbox
+  // #2 Magnetic + #6 Tilt + #13 Spotlight + #4 Ripple + liquid + explode + drag-burst
   function bindLuxuryInteractions() {
     if (MOTION_STATE.bound) return;
     MOTION_STATE.bound = true;
 
     initVenomSystem();
+    initLiquidDistort();
+    initExplodeView();
+    initDragBurst();
+    initParallaxDepth();
 
     // #4 Click Ripple (desktop & mobile)
     const RIPPLE_SEL = '[data-act="copyUrl"], [data-act="doStep"], [data-act="confirmLock"], [data-act="saveAdminPw"], [data-act="saveSuperPw"], [data-act="saveGhTok"], [data-act="acctAdd"], #saveOrderBtn, .adm-manage-btn, .adm-cta-new, .app-cta-primary, .btn.gold';
     document.addEventListener('pointerdown', (e) => {
       if (motionReduced()) return;
-      const host = e.target.closest(RIPPLE_SEL);
+      const host = closestEl(e, RIPPLE_SEL);
       if (!host || host.disabled) return;
       host.classList.add('ripple-host');
       const rect = host.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height) * 0.9;
-      const x = (typeof e.clientX === 'number' && e.clientX > 0) ? (e.clientX - rect.left) : rect.width / 2;
-      const y = (typeof e.clientY === 'number' && e.clientY > 0) ? (e.clientY - rect.top) : rect.height / 2;
-      const span = document.createElement('span');
-      span.className = 'click-ripple';
-      span.style.width = size + 'px';
-      span.style.height = size + 'px';
-      span.style.left = x + 'px';
-      span.style.top = y + 'px';
-      host.appendChild(span);
-      let removed = false;
-      const clean = () => { if (!removed) { removed = true; span.remove(); } };
-      span.addEventListener('animationend', clean, { once: true });
-      setTimeout(clean, 540);
+      const span = Math.max(rect.width, rect.height) * 1.35;
+      const ripple = document.createElement('span');
+      ripple.className = 'click-ripple';
+      ripple.style.width = span + 'px';
+      ripple.style.height = span + 'px';
+      ripple.style.left = (e.clientX - rect.left) + 'px';
+      ripple.style.top = (e.clientY - rect.top) + 'px';
+      host.appendChild(ripple);
+      setTimeout(() => { if (ripple.parentNode) ripple.remove(); }, 520);
     }, { passive: true });
 
-    // ESC closes FLIP Lightbox
+    // ESC closes FLIP lightbox
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.getElementById('stZoomMask')) {
-        closeZoomMask();
+      if (e.key === 'Escape') {
+        const mask = document.querySelector('.st-zoom-mask');
+        if (mask) mask.click();
       }
     });
 
-    if (!isFinePointer()) return;
+    // ---- Magnetic (mouse hover OR touch press) ----
+    const MAG_MAX = 4.5;
+    function setMag(el, cx, cy) {
+      const r = el.getBoundingClientRect();
+      const dx = (cx - (r.left + r.width / 2)) / Math.max(r.width, 1);
+      const dy = (cy - (r.top + r.height / 2)) / Math.max(r.height, 1);
+      el.style.setProperty('--mag-x', (dx * MAG_MAX).toFixed(2) + 'px');
+      el.style.setProperty('--mag-y', (dy * MAG_MAX).toFixed(2) + 'px');
+    }
+    function clearMag(el) {
+      el.style.setProperty('--mag-x', '0px');
+      el.style.setProperty('--mag-y', '0px');
+    }
 
-    // #2 Magnetic Button tracking
-    let activeMag = null;
-    document.addEventListener('mousemove', (e) => {
+    // Desktop mouse magnetic
+    document.addEventListener('pointermove', (e) => {
       if (motionReduced()) return;
-      const mag = e.target.closest('[data-magnetic="1"]');
-      if (activeMag && activeMag !== mag) {
-        activeMag.style.setProperty('--mag-x', '0px');
-        activeMag.style.setProperty('--mag-y', '0px');
-        activeMag = null;
-      }
-      if (mag && !mag.disabled) {
-        activeMag = mag;
-        const r = mag.getBoundingClientRect();
-        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2));
-        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2));
-        mag.style.setProperty('--mag-x', (nx * 4.5).toFixed(2) + 'px');
-        mag.style.setProperty('--mag-y', (ny * 4.5).toFixed(2) + 'px');
-      }
+      if (e.pointerType === 'touch') return; // touch handled below
+      if (!isFinePointer()) return;
+      const el = closestEl(e, '[data-magnetic="1"]');
+      if (!el || el.disabled) return;
+      setMag(el, e.clientX, e.clientY);
+    }, { passive: true });
+    document.addEventListener('pointerleave', (e) => {
+      const el = closestEl(e, '[data-magnetic="1"]');
+      if (el) clearMag(el);
+    }, true);
 
-      // #6 Customer Shoe 3D Tilt + Liquid Glare
-      const win = e.target.closest('.cust-shell .lightbox-window');
+    // Touch magnetic: press → offset, release → spring back
+    document.addEventListener('pointerdown', (e) => {
+      if (motionReduced()) return;
+      const el = closestEl(e, '[data-magnetic="1"]');
+      if (!el || el.disabled) return;
+      setMag(el, e.clientX, e.clientY);
+      const up = () => {
+        clearMag(el);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+      };
+      window.addEventListener('pointerup', up, { passive: true });
+      window.addEventListener('pointercancel', up, { passive: true });
+    }, { passive: true });
+
+    // ---- Shoe 3D tilt + glare (mouse + touch) ----
+    let tiltTouchId = null;
+    let tiltScrollCancel = false;
+    let tiltStartX = 0, tiltStartY = 0;
+
+    function applyTilt(win, cx, cy) {
+      const r = win.getBoundingClientRect();
+      const px = (cx - r.left) / Math.max(r.width, 1);
+      const py = (cy - r.top) / Math.max(r.height, 1);
+      const rx = ((0.5 - py) * 10).toFixed(2);
+      const ry = ((px - 0.5) * 12).toFixed(2);
+      win.classList.add('is-tilting');
+      win.style.transform = 'perspective(900px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+      win.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
+      win.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
+    }
+    function resetTilt(win) {
+      win.classList.remove('is-tilting');
+      win.style.transform = '';
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      if (motionReduced()) return;
+      if (e.pointerType === 'touch') return;
+      if (!isFinePointer()) return;
+      let win = closestEl(e, '.cust-shell .lightbox-window');
+      if (!win) {
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        win = hit && hit.closest ? hit.closest('.cust-shell .lightbox-window') : null;
+      }
+      if (!win) return;
+      applyTilt(win, e.clientX, e.clientY);
+      updateLiquidAt(win, e.clientX, e.clientY, true);
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      const win = closestEl(e, '.cust-shell .lightbox-window');
       if (win) {
-        const r = win.getBoundingClientRect();
-        const px = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
-        const py = Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1)));
-        const ry = ((px - 0.5) * 10).toFixed(2);
-        const rx = ((0.5 - py) * 9).toFixed(2);
-        win.classList.add('is-tilting');
-        win.style.transform = 'perspective(900px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
-        win.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
-        win.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
-      } else {
-        document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(w => {
-          w.classList.remove('is-tilting');
-          w.style.transform = '';
-        });
+        resetTilt(win);
+        updateLiquidAt(win, 0, 0, false);
       }
+    }, true);
 
-      // #13 Admin Card Spotlight Border
-      const grid = e.target.closest('.adm-grid');
-      if (grid) {
-        const cards = grid.querySelectorAll('.adm-card');
-        cards.forEach(card => {
-          const r = card.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
-          const cx = Math.max(r.left, Math.min(e.clientX, r.right));
-          const cy = Math.max(r.top, Math.min(e.clientY, r.bottom));
-          const d = Math.hypot(e.clientX - cx, e.clientY - cy);
-          if (d < 240) {
-            card.style.setProperty('--spot-x', x.toFixed(1) + 'px');
-            card.style.setProperty('--spot-y', y.toFixed(1) + 'px');
-            card.style.setProperty('--spot-op', '1');
-          } else {
-            card.style.setProperty('--spot-op', '0');
-          }
-        });
-      } else {
-        document.querySelectorAll('.adm-card').forEach(card => {
-          if (card.style.getPropertyValue('--spot-op') === '1') {
-            card.style.setProperty('--spot-op', '0');
-          }
-        });
+    // Touch tilt on shoe image
+    document.addEventListener('touchstart', (e) => {
+      if (isFinePointer() || motionReduced()) return;
+      const win = closestEl(e, '.cust-shell .lightbox-window');
+      if (!win || !e.touches || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      tiltTouchId = t.identifier;
+      tiltScrollCancel = false;
+      tiltStartX = t.clientX;
+      tiltStartY = t.clientY;
+      win._tiltTouch = true;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (tiltTouchId == null || tiltScrollCancel) return;
+      let t = null;
+      for (let i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === tiltTouchId) { t = e.touches[i]; break; }
+      }
+      if (!t) return;
+      const dx = t.clientX - tiltStartX;
+      const dy = t.clientY - tiltStartY;
+      // page scroll intent → cancel tilt, allow scroll
+      if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+        tiltScrollCancel = true;
+        document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(resetTilt);
+        document.querySelectorAll('.liquid-distort-host.is-on').forEach(h => h.classList.remove('is-on'));
+        return;
+      }
+      const win = document.elementFromPoint(t.clientX, t.clientY);
+      const w = win && win.closest ? win.closest('.cust-shell .lightbox-window') : null;
+      if (w) {
+        applyTilt(w, t.clientX, t.clientY);
+        updateLiquidAt(w, t.clientX, t.clientY, true);
       }
     }, { passive: true });
 
-    document.addEventListener('mouseleave', () => {
-      if (activeMag) {
-        activeMag.style.setProperty('--mag-x', '0px');
-        activeMag.style.setProperty('--mag-y', '0px');
-        activeMag = null;
+    document.addEventListener('touchend', () => {
+      tiltTouchId = null;
+      document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(resetTilt);
+      document.querySelectorAll('.liquid-distort-host.is-on').forEach(h => h.classList.remove('is-on'));
+    }, { passive: true });
+    document.addEventListener('touchcancel', () => {
+      tiltTouchId = null;
+      document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(resetTilt);
+    }, { passive: true });
+
+    // ---- Card spotlight (mouse + touch press) ----
+    function setSpot(card, cx, cy, on) {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', (cx - r.left) + 'px');
+      card.style.setProperty('--spot-y', (cy - r.top) + 'px');
+      card.style.setProperty('--spot-op', on ? '1' : '0');
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      if (motionReduced()) return;
+      if (e.pointerType === 'touch') return;
+      if (!isFinePointer()) return;
+      let card = closestEl(e, '.adm-card');
+      if (!card) {
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        card = hit && hit.closest ? hit.closest('.adm-card') : null;
       }
-      document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(w => {
-        w.classList.remove('is-tilting');
-        w.style.transform = '';
+      if (!card) {
+        document.querySelectorAll('.adm-card').forEach(c => c.style.setProperty('--spot-op', '0'));
+        return;
+      }
+      setSpot(card, e.clientX, e.clientY, true);
+      // neighbor glow
+      document.querySelectorAll('.adm-card').forEach(c => {
+        if (c === card) return;
+        const r = c.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy);
+        if (d < 280) {
+          c.style.setProperty('--spot-x', (r.width / 2 + dx * 0.15) + 'px');
+          c.style.setProperty('--spot-y', (r.height / 2 + dy * 0.15) + 'px');
+          c.style.setProperty('--spot-op', String(Math.max(0, 0.55 - d / 500)));
+        } else {
+          c.style.setProperty('--spot-op', '0');
+        }
       });
+    }, { passive: true });
+
+    // Touch spotlight: finger down on card
+    document.addEventListener('pointerdown', (e) => {
+      if (motionReduced()) return;
+      if (e.pointerType !== 'touch' && !isFinePointer()) return;
+      // don't steal button clicks
+      if (closestEl(e, 'button, a, input, select, textarea, [data-act]')) {
+        if (closestEl(e, 'button, a, [data-act]')) return;
+      }
+      const card = closestEl(e, '.adm-card');
+      if (!card) return;
+      setSpot(card, e.clientX, e.clientY, true);
+      document.querySelectorAll('.adm-card').forEach(c => {
+        if (c === card) return;
+        const r = c.getBoundingClientRect();
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        c.style.setProperty('--spot-op', d < 260 ? '0.4' : '0');
+        c.style.setProperty('--spot-x', (r.width / 2) + 'px');
+        c.style.setProperty('--spot-y', (r.height / 2) + 'px');
+      });
+      const clear = () => {
+        document.querySelectorAll('.adm-card').forEach(c => c.style.setProperty('--spot-op', '0'));
+        window.removeEventListener('pointerup', clear);
+        window.removeEventListener('pointercancel', clear);
+      };
+      window.addEventListener('pointerup', clear, { passive: true });
+      window.addEventListener('pointercancel', clear, { passive: true });
+    }, { passive: true });
+
+    window.addEventListener('blur', () => {
+      document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(resetTilt);
       document.querySelectorAll('.adm-card').forEach(card => {
         card.style.setProperty('--spot-op', '0');
       });
     }, { passive: true });
+  }
+
+  // ===== Liquid distortion (SVG feDisplacementMap) =====
+  let liquidSvgReady = false;
+  function ensureLiquidFilter() {
+    if (liquidSvgReady) return;
+    if (document.getElementById('duchanLiquidSvg')) { liquidSvgReady = true; return; }
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('id', 'duchanLiquidSvg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svg.innerHTML = '<defs>' +
+      '<filter id="duchanLiquidFilter" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">' +
+        '<feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="3" result="noise">' +
+          '<animate attributeName="baseFrequency" values="0.016 0.028;0.02 0.032;0.016 0.028" dur="6s" repeatCount="indefinite"/>' +
+        '</feTurbulence>' +
+        '<feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="disp">' +
+        '</feDisplacementMap>' +
+      '</filter>' +
+    '</defs>';
+    document.body.appendChild(svg);
+    liquidSvgReady = true;
+  }
+
+  function ensureLiquidHost(win) {
+    if (!win || win.querySelector('.liquid-distort-host')) return win.querySelector('.liquid-distort-host');
+    ensureLiquidFilter();
+    const host = document.createElement('div');
+    host.className = 'liquid-distort-host';
+    host.setAttribute('aria-hidden', 'true');
+    // clone visible img into filtered overlay for displacement
+    const img = win.querySelector('img.lightbox-img');
+    if (!img) return null;
+    const clone = img.cloneNode(false);
+    clone.removeAttribute('data-act');
+    clone.style.cssText = 'width:100%;height:100%;object-fit:contain;filter:url(#duchanLiquidFilter);pointer-events:none;';
+    host.appendChild(clone);
+    win.appendChild(host);
+    return host;
+  }
+
+  function updateLiquidAt(win, cx, cy, on) {
+    if (motionReduced()) return;
+    const host = ensureLiquidHost(win);
+    if (!host) return;
+    const disp = document.querySelector('#duchanLiquidFilter feDisplacementMap');
+    if (!on) {
+      host.classList.remove('is-on');
+      if (disp) disp.setAttribute('scale', '0');
+      return;
+    }
+    host.classList.add('is-on');
+    // keep displacement subtle so shoe outline stays readable
+    if (disp) disp.setAttribute('scale', '12');
+    const r = win.getBoundingClientRect();
+    const px = ((cx - r.left) / Math.max(r.width, 1)) * 100;
+    const py = ((cy - r.top) / Math.max(r.height, 1)) * 100;
+    host.style.webkitMaskImage = 'radial-gradient(circle 90px at ' + px + '% ' + py + '%, #000 0%, transparent 72%)';
+    host.style.maskImage = 'radial-gradient(circle 90px at ' + px + '% ' + py + '%, #000 0%, transparent 72%)';
+  }
+
+  function initLiquidDistort() {
+    ensureLiquidFilter();
+    // touch path already updates via tilt handlers; mouse via pointermove above
+  }
+
+  // ===== Explode view (wired via render + data-act=explodeToggle) =====
+  function initExplodeView() {
+    /* markup rendered in renderCustomerPage; toggle in click router */
+  }
+
+  // ===== Drag burst (hold + drag gold lines) =====
+  function initDragBurst() {
+    let layer = document.getElementById('dragBurstLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'dragBurstLayer';
+      layer.className = 'drag-burst-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+    let down = false;
+    let fired = false;
+    let sx = 0, sy = 0;
+    let pid = null;
+    let ignore = false;
+
+    document.addEventListener('pointerdown', (e) => {
+      if (motionReduced()) return;
+      // never intercept buttons / inputs / venom / magnetic primary actions
+      if (closestEl(e, 'button, a, input, select, textarea, [data-act], [data-venom="1"], [contenteditable]')) {
+        ignore = true;
+        return;
+      }
+      ignore = false;
+      down = true;
+      fired = false;
+      sx = e.clientX; sy = e.clientY;
+      pid = e.pointerId;
+    }, { passive: true });
+
+    document.addEventListener('pointermove', (e) => {
+      if (!down || ignore || fired) return;
+      if (pid != null && e.pointerId !== pid) return;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      const dist = Math.hypot(dx, dy);
+      // scroll-like vertical move without much horizontal → don't burst
+      if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+        ignore = true;
+        return;
+      }
+      if (dist > 28) {
+        fired = true;
+        spawnBurst(sx, sy);
+      }
+    }, { passive: true });
+
+    function clearBurst() {
+      down = false;
+      fired = false;
+      pid = null;
+      ignore = false;
+      // remove lines after animation
+      setTimeout(() => {
+        if (layer) layer.innerHTML = '';
+      }, 480);
+    }
+    document.addEventListener('pointerup', clearBurst, { passive: true });
+    document.addEventListener('pointercancel', clearBurst, { passive: true });
+
+    function spawnBurst(x, y) {
+      const N = 14;
+      for (let i = 0; i < N; i++) {
+        const ang = (Math.PI * 2 * i) / N + (Math.random() * 0.15);
+        const len = 28 + Math.random() * 36;
+        const line = document.createElement('span');
+        line.className = 'drag-burst-line';
+        line.style.setProperty('--x', x + 'px');
+        line.style.setProperty('--y', y + 'px');
+        line.style.setProperty('--rot', (ang * 180 / Math.PI) + 'deg');
+        line.style.setProperty('--len', len + 'px');
+        layer.appendChild(line);
+      }
+    }
+  }
+
+  // ===== 7.2 Hero fullscreen intro (once per customer shell key) =====
+  function runHeroFullscreenIntro(shell, key) {
+    if (motionReduced() || !shell || !key) return;
+    if (MOTION_STATE.heroIntroPlayed.has(key)) return;
+    if (shell.classList.contains('is-exploded')) return;
+    if (document.getElementById('stZoomMask')) return;
+    const img = shell.querySelector('.lightbox-window img.lightbox-img');
+    if (!img || !img.getAttribute('src')) return;
+    // Mark played immediately so re-render / tab switch / zoom won't replay
+    MOTION_STATE.heroIntroPlayed.add(key);
+
+    const start = () => {
+      const dest = img.getBoundingClientRect();
+      if (dest.width < 24 || dest.height < 24) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const natW = img.naturalWidth || dest.width;
+      const natH = img.naturalHeight || dest.height;
+      const containScale = Math.min(vw * 0.92 / natW, vh * 0.88 / natH);
+      const fullW = Math.max(120, natW * containScale);
+      const fullH = Math.max(120, natH * containScale);
+      const fullL = (vw - fullW) / 2;
+      const fullT = (vh - fullH) / 2;
+
+      // hide source briefly so it does not double-show
+      img.style.opacity = '0';
+
+      let mask = document.getElementById('heroIntroMask');
+      if (mask) mask.remove();
+      mask = document.createElement('div');
+      mask.id = 'heroIntroMask';
+      mask.className = 'hero-intro-mask';
+      mask.setAttribute('aria-hidden', 'true');
+      const clone = document.createElement('img');
+      clone.className = 'hero-intro-img';
+      clone.src = img.currentSrc || img.src;
+      clone.alt = '';
+      mask.appendChild(clone);
+      document.body.appendChild(mask);
+
+      clone.style.left = fullL + 'px';
+      clone.style.top = fullT + 'px';
+      clone.style.width = fullW + 'px';
+      clone.style.height = fullH + 'px';
+      clone.style.borderRadius = '22px';
+
+      // hold briefly, then shrink to destination
+      const holdMs = 280;
+      const shrinkMs = 520;
+      setTimeout(() => {
+        // re-measure dest in case layout shifted
+        const d2 = img.getBoundingClientRect();
+        const target = (d2.width > 20) ? d2 : dest;
+        clone.style.transition = 'left ' + shrinkMs + 'ms var(--ease-out-expo), top ' + shrinkMs + 'ms var(--ease-out-expo), width ' + shrinkMs + 'ms var(--ease-out-expo), height ' + shrinkMs + 'ms var(--ease-out-expo), border-radius ' + shrinkMs + 'ms var(--ease-out-expo)';
+        clone.style.left = target.left + 'px';
+        clone.style.top = target.top + 'px';
+        clone.style.width = target.width + 'px';
+        clone.style.height = target.height + 'px';
+        clone.style.borderRadius = '16px';
+        mask.classList.add('is-out');
+        setTimeout(() => {
+          img.style.opacity = '';
+          if (mask.parentNode) mask.remove();
+        }, shrinkMs + 40);
+      }, holdMs);
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      requestAnimationFrame(start);
+    } else {
+      img.addEventListener('load', () => requestAnimationFrame(start), { once: true });
+      // safety: if load never fires, restore opacity later
+      setTimeout(() => { img.style.opacity = ''; }, 1600);
+    }
+  }
+
+  // ===== 7.2 3D depth parallax (mouse + touch, no gyro permission) =====
+  function initParallaxDepth() {
+    if (MOTION_STATE._parallaxBound) return;
+    MOTION_STATE._parallaxBound = true;
+    let raf = 0;
+    let cx = 0, cy = 0;
+    let touchId = null;
+    let t0x = 0, t0y = 0;
+    let scrollCancel = false;
+
+    function paint() {
+      raf = 0;
+      if (motionReduced()) return;
+      const shells = document.querySelectorAll('.cust-shell');
+      shells.forEach(shell => {
+        shell.classList.add('is-parallax');
+        shell.style.setProperty('--par-x', cx.toFixed(2) + 'px');
+        shell.style.setProperty('--par-y', cy.toFixed(2) + 'px');
+      });
+    }
+    function setPar(nx, ny) {
+      // nx/ny in -1..1 → px offsets (readable, no overflow)
+      cx = Math.max(-1, Math.min(1, nx)) * 14;
+      cy = Math.max(-1, Math.min(1, ny)) * 10;
+      if (!raf) raf = requestAnimationFrame(paint);
+    }
+    function fromPoint(x, y) {
+      setPar((x / Math.max(window.innerWidth, 1) - 0.5) * 2, (y / Math.max(window.innerHeight, 1) - 0.5) * 2);
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      if (motionReduced()) return;
+      if (!document.querySelector('.cust-shell')) return;
+      if (e.pointerType === 'touch') return;
+      if (!isFinePointer()) return;
+      // skip while FLIP zoom open
+      if (document.getElementById('stZoomMask')) return;
+      fromPoint(e.clientX, e.clientY);
+    }, { passive: true });
+
+    document.addEventListener('touchstart', (e) => {
+      if (motionReduced() || isFinePointer()) return;
+      if (!document.querySelector('.cust-shell')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      // don't fight venom / form controls
+      if (closestEl(e, 'button, a, input, select, textarea, [data-venom="1"]')) return;
+      const t = e.touches[0];
+      touchId = t.identifier;
+      t0x = t.clientX; t0y = t.clientY;
+      scrollCancel = false;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (touchId == null || scrollCancel || motionReduced()) return;
+      let t = null;
+      for (let i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === touchId) { t = e.touches[i]; break; }
+      }
+      if (!t) return;
+      const dx = t.clientX - t0x;
+      const dy = t.clientY - t0y;
+      // pure vertical page scroll → don't drive parallax strongly
+      if (Math.abs(dy) > 20 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+        // still allow subtle follow from absolute position, but damp
+        fromPoint(t.clientX, t.clientY);
+        return;
+      }
+      fromPoint(t.clientX, t.clientY);
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => { touchId = null; }, { passive: true });
+    document.addEventListener('touchcancel', () => { touchId = null; }, { passive: true });
   }
 
   // #7 Customer Typewriter Character Reveal (runs once per key)
@@ -5917,6 +6675,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       if (title) runTypeReveal(title, key + ':title', 640);
       const eggBody = shell.querySelector('.egg-body');
       if (eggBody) runTypeReveal(eggBody, key + ':egg', 760);
+      runHeroFullscreenIntro(shell, key + ':hero');
+      shell.classList.add('is-parallax');
     });
   }
 
@@ -6708,6 +7468,19 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
     if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); adminIntroPlayed = false; adminIntroPending = false; closeModal(); render(); return; }
+    if (act === 'explodeToggle') {
+      const pfx = actEl.dataset.cpfx;
+      if (!pfx) return;
+      getLR(pfx).exploded = !getLR(pfx).exploded;
+      const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
+      const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
+      const o = findOrder(code);
+      if (box && o) {
+        box.outerHTML = renderCustomerPage(o, pfx);
+        applyCustomerMotion();
+      }
+      return;
+    }
     if (act === 'stZoom') {
       const src = actEl.dataset.src || actEl.getAttribute('src') || '';
       if (!src) return;
