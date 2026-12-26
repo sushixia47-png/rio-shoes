@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.8.1 Station Add Row: mobile station step 2 input and add button stacked full width -->
+<!-- DUCHAN NFC v5.8.2 Delete Order: admin delete with password and confirmation -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -2806,6 +2806,39 @@ body::before {
   }
 }
 
+
+.adm-del-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 106, 106, 0.38);
+  background: rgba(240, 106, 106, 0.08);
+  color: #F3A0A0;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.adm-card-ft-right { display: flex; align-items: center; gap: 8px; }
+
+
+.cust-admin-return-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 14px 0;
+}
+.cust-admin-return {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(21,22,27,0.88);
+  color: rgba(244,241,234,0.72);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 </style>
 </head>
 <body>
@@ -3795,7 +3828,10 @@ body::before {
         '<div class="adm-bars">' + bars + '</div>' +
         '<div class="adm-card-ft">' +
           '<button type="button" class="adm-copy-pill" data-act="copyUrl" data-url="' + esc(url) + '">复制 NFC 链接</button>' +
-          '<button type="button" class="adm-manage-btn" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
+          '<div class="adm-card-ft-right">' +
+            '<button type="button" class="adm-del-btn" data-act="askDeleteOrder" data-code="' + esc(o.code) + '">删除</button>' +
+            '<button type="button" class="adm-manage-btn" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
+          '</div>' +
         '</div>' +
       '</article>';
     }).join('') : '<div class="empty">暂无符合条件的订单，点击上方「+ 新建订单」开始</div>';
@@ -3853,7 +3889,8 @@ body::before {
     if (o.loop.locked) {
       document.title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
       const lockedHint = ST.locked ? '<div class="st-readonly-hint" id="stReadonlyHint">本单已完工锁只读</div>' : '';
-      return lockedHint + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
+      const adminReturn = '<div class="cust-admin-return-bar"><button type="button" class="cust-admin-return" data-act="stationToAdmin">返回管理后台</button></div>';
+      return lockedHint + adminReturn + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
 
     // Unfinished => v5.7 two-stage clean Mobile App UI (no admin back button)
@@ -4618,6 +4655,45 @@ body::before {
   }
 
   // ===== 7. Modals =====
+
+  function openDeletePasswordModal(code) {
+    const o = findOrder(code);
+    if (!o) return;
+    showModal(
+      '<div class="modal-hd"><h3>删除订单</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+      '<form id="deleteOrderPwForm" data-code="' + esc(o.code) + '" style="display:contents">' +
+        '<div class="modal-bd">' +
+          '<div style="font-size:13px;color:var(--muted);margin-bottom:12px">删除前请输入普通管理员密码。密码错误不会删除。</div>' +
+          '<div class="fitem"><label class="flabel">管理员密码</label><input type="password" id="deleteOrderPw" autocomplete="current-password" required /></div>' +
+        '</div>' +
+        '<div class="modal-ft">' +
+          '<button type="button" class="btn" data-act="closeModal">取消</button>' +
+          '<button type="submit" class="btn gold">验证密码</button>' +
+        '</div>' +
+      '</form>',
+      true
+    );
+    setTimeout(() => document.getElementById('deleteOrderPw')?.focus(), 50);
+  }
+
+  function openDeleteConfirmModal(code) {
+    const o = findOrder(code);
+    if (!o) return;
+    const orderNo = o.order_no || o.code;
+    const name = o.public_name || '未命名客户';
+    showModal(
+      '<div class="modal-hd"><h3>确认删除订单</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+      '<div class="modal-bd">' +
+        '<div style="font-size:14px;line-height:1.7">确定删除订单 <b>' + esc(orderNo) + '</b>（客户：<b>' + esc(name) + '</b>）吗？删除后将从订单列表移除并同步到云端。</div>' +
+      '</div>' +
+      '<div class="modal-ft">' +
+        '<button type="button" class="btn" data-act="closeModal">取消</button>' +
+        '<button type="button" class="btn danger" data-act="confirmDeleteOrder" data-code="' + esc(o.code) + '">确认删除</button>' +
+      '</div>',
+      true
+    );
+  }
+
   function showModal(html, small = false) {
     document.getElementById('modalRoot').innerHTML =
       '<div class="modal-mask" id="modalMask"><div class="modal-box ' + (small ? 'sm' : '') + '">' + html + '</div></div>';
@@ -5153,6 +5229,25 @@ body::before {
       if (ST.code) await handleStationScan(ST.code, 'button');
       return;
     }
+    if (act === 'askDeleteOrder') {
+      if (getRoute().mode !== 'admin') return;
+      openDeletePasswordModal(actEl.dataset.code);
+      return;
+    }
+    if (act === 'confirmDeleteOrder') {
+      if (getRoute().mode !== 'admin') return;
+      const code = actEl.dataset.code;
+      const before = (DB.orders || []).length;
+      DB.orders = (DB.orders || []).filter(o => String(o.code).toUpperCase() !== String(code).toUpperCase());
+      if (DB.orders.length === before) { closeModal(); return; }
+      closeModal();
+      render();
+      const res = await ghPushNow();
+      if (res.ok) toast('已删除订单并同步云端');
+      else if (res.noToken) toast('已从本机删除（未填 Token，仅本机可见）');
+      else toast('已从本机删除，但云端同步失败：' + res.err, true);
+      return;
+    }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
     if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
     if (act === 'stZoom') {
@@ -5343,6 +5438,14 @@ body::before {
       const val = (inp?.value || '').trim();
       if (inp) inp.value = '';
       if (val) await handleStationScan(val, 'manual');
+      return;
+    }
+    if (e.target.id === 'deleteOrderPwForm') {
+      e.preventDefault();
+      const pw = (document.getElementById('deleteOrderPw')?.value || '').trim();
+      const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
+      if (pw !== expect) { toast('管理员密码错误，未删除', true); return; }
+      openDeleteConfirmModal(e.target.dataset.code);
       return;
     }
     if (e.target.id === 'stationPwForm') {
