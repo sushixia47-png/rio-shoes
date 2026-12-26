@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.8.6 Admin five motions -->
+<!-- DUCHAN NFC v5.9.0 Luxury 14 black-gold motions -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -3101,6 +3101,406 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   }
 }
 
+
+/* ===== v5.9.0 Luxury 14 Motions (Black-Gold) ===== */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* #1 Venom Canvas */
+#venomCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 90;
+}
+
+/* #2 Magnetic Buttons (Desktop fine pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  [data-magnetic="1"] {
+    will-change: transform;
+    transition: transform 260ms var(--ease-spring), background-color 180ms ease, color 180ms ease, border-color 180ms ease, filter 180ms ease;
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  }
+  [data-magnetic="1"]:active:not(:disabled) {
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.96);
+  }
+}
+
+/* #3 Border Beam */
+.has-border-beam {
+  position: relative !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+.has-border-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle, 0deg),
+    transparent 0deg,
+    transparent 275deg,
+    rgba(229, 193, 104, 0.72) 322deg,
+    rgba(255, 245, 212, 0.98) 346deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  animation: beamSpin 4.2s linear infinite;
+}
+@keyframes beamSpin {
+  to { --beam-angle: 360deg; }
+}
+
+/* #4 Click Ripple */
+.ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(248, 226, 166, 0.55) 0%, rgba(229, 193, 104, 0.28) 45%, rgba(229, 193, 104, 0) 72%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.75;
+  animation: rippleExpand 480ms var(--ease-out-expo) forwards;
+  z-index: 3;
+}
+@keyframes rippleExpand {
+  to {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* #6 Shoe 3D Light Tilt + Liquid Glare (Desktop fine pointer only) */
+.lightbox-window {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 240, 198, 0.28) 0%,
+    rgba(229, 193, 104, 0.14) 36%,
+    rgba(229, 193, 104, 0) 70%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 280ms ease;
+  z-index: 4;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cust-shell .lightbox-window {
+    transition: transform 360ms var(--ease-out-expo);
+    will-change: transform;
+  }
+  .cust-shell .lightbox-window.is-tilting {
+    transition: transform 70ms linear;
+  }
+  .cust-shell .lightbox-window.is-tilting .tilt-glare {
+    opacity: 1;
+  }
+}
+
+/* #7 Typewriter / Character Reveal */
+.type-reveal-caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background: #E5C168;
+  animation: caretBlink 0.7s steps(2, end) infinite;
+}
+@keyframes caretBlink {
+  50% { opacity: 0; }
+}
+
+/* #8 NFC Wake Pulse Rings */
+.nfc-pulse-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.nfc-pulse-core {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #E5C168;
+  box-shadow: 0 0 8px rgba(229, 193, 104, 0.75);
+}
+.nfc-pulse-wrap::before,
+.nfc-pulse-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 193, 104, 0.65);
+  pointer-events: none;
+  animation: nfcWave 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.nfc-pulse-wrap::after {
+  animation-delay: 1.4s;
+}
+@keyframes nfcWave {
+  0% { transform: scale(0.75); opacity: 0.78; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* #9 FLIP Lightbox */
+.st-zoom-mask {
+  z-index: 120;
+  transition: opacity 240ms ease;
+}
+.st-zoom-mask img.flip-zoom-img {
+  animation: none !important;
+  will-change: transform;
+  transform-origin: center center;
+}
+.st-zoom-mask.is-closing {
+  animation: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+.st-zoom-mask.is-closing img.flip-zoom-img {
+  animation: none !important;
+}
+
+/* #10 Customer Breathing Champagne-Gold Aura Background */
+.cust-shell {
+  position: relative;
+  isolation: isolate;
+}
+.cust-aura-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.cust-aura-bg::before,
+.cust-aura-bg::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.cust-aura-bg::before {
+  width: min(76vw, 460px);
+  height: min(76vw, 460px);
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(229, 193, 104, 0.16) 0%, rgba(229, 193, 104, 0.04) 48%, transparent 74%);
+  animation: auraDriftA 14s ease-in-out infinite alternate;
+}
+.cust-aura-bg::after {
+  width: min(70vw, 420px);
+  height: min(70vw, 420px);
+  right: -10%;
+  bottom: 6%;
+  background: radial-gradient(circle, rgba(214, 182, 118, 0.13) 0%, rgba(180, 140, 74, 0.03) 50%, transparent 74%);
+  animation: auraDriftB 16s ease-in-out infinite alternate;
+}
+@keyframes auraDriftA {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.65; }
+  100% { transform: translate3d(6%, 8%, 0) scale(1.08); opacity: 1; }
+}
+@keyframes auraDriftB {
+  0% { transform: translate3d(0, 0, 0) scale(1.04); opacity: 0.55; }
+  100% { transform: translate3d(-7%, -6%, 0) scale(0.94); opacity: 0.92; }
+}
+
+/* #11 Count-Up Tabular Numbers */
+.adm-count-num {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+/* #12 4-Step Process Glowing Connector Line */
+.step-list {
+  position: relative;
+}
+.step-connector {
+  position: relative;
+  height: 18px;
+  margin: -2px 0 -2px 26px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.step-connector.flow {
+  background: rgba(229, 193, 104, 0.34);
+  box-shadow: 0 0 8px rgba(229, 193, 104, 0.28);
+}
+.step-connector.flow::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  width: 4px;
+  height: 12px;
+  top: -12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, #FFF2C6 55%, #E5C168);
+  animation: stepBeamFlow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.step-connector.burst::after {
+  animation: stepBeamBurst 650ms var(--ease-out-expo) 1, stepBeamFlow 2.1s cubic-bezier(0.4, 0, 0.2, 1) 650ms infinite;
+}
+@keyframes stepBeamFlow {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  85% { opacity: 0.95; }
+  100% { transform: translateY(32px); opacity: 0; }
+}
+@keyframes stepBeamBurst {
+  0% { transform: translateY(0) scaleY(1.4); opacity: 1; }
+  100% { transform: translateY(32px) scaleY(1.4); opacity: 0.9; }
+}
+
+/* #13 Card Spotlight Border (Desktop fine pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  .adm-card {
+    position: relative;
+  }
+  .adm-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+      240px circle at var(--spot-x, -999px) var(--spot-y, -999px),
+      rgba(245, 220, 147, 0.85) 0%,
+      rgba(229, 193, 104, 0.35) 38%,
+      transparent 72%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: var(--spot-op, 0);
+    transition: opacity 220ms ease;
+    z-index: 2;
+  }
+}
+
+/* #14 Cloud Loading Shimmer Skeleton */
+.adm-skel-card {
+  background: #15161B;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.skel-block {
+  background: linear-gradient(100deg, rgba(255,255,255,0.05) 25%, rgba(229,193,104,0.14) 50%, rgba(255,255,255,0.05) 75%);
+  background-size: 240% 100%;
+  animation: skelShimmer 1.35s ease-in-out infinite;
+  border-radius: 10px;
+}
+.skel-thumb { width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0; }
+.skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.skel-line { height: 13px; width: 68%; }
+.skel-line.sm { height: 10px; width: 46%; }
+.skel-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.skel-bar { height: 4px; border-radius: 999px; }
+.skel-ft { display: flex; justify-content: space-between; gap: 10px; }
+.skel-btn { height: 34px; width: 96px; border-radius: 999px; }
+@keyframes skelShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* #15 Closed-Loop Lock Stamp & Gold Particles */
+.locked-box.stamp-seal {
+  animation: stampDrop 440ms var(--ease-spring) both;
+}
+@keyframes stampDrop {
+  0% { opacity: 0.2; transform: scale(1.16) rotate(-2deg); }
+  58% { opacity: 1; transform: scale(0.97) rotate(0.4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.stamp-particle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 6;
+}
+.stamp-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF7DC 0%, #E5C168 65%, transparent 100%);
+  box-shadow: 0 0 8px rgba(229, 193, 104, 0.85);
+  pointer-events: none;
+  animation: stampBurst 680ms var(--ease-out-expo) forwards;
+}
+@keyframes stampBurst {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(0.6); }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--px, 0px), var(--py, -24px), 0) scale(0.15); }
+}
+
+/* Reduced Motion Accessibility Fallback for all 14 effects */
+@media (prefers-reduced-motion: reduce) {
+  #venomCanvas { display: none !important; }
+  [data-magnetic="1"] { transform: none !important; transition: none !important; }
+  .has-border-beam::after,
+  .nfc-pulse-wrap::before,
+  .nfc-pulse-wrap::after,
+  .cust-aura-bg::before,
+  .cust-aura-bg::after,
+  .step-connector.flow::after,
+  .skel-block,
+  .locked-box.stamp-seal,
+  .click-ripple,
+  .stamp-particle,
+  .type-reveal-caret::after {
+    animation: none !important;
+  }
+  .cust-shell .lightbox-window { transform: none !important; transition: none !important; }
+  .adm-card::after { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3520,7 +3920,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     return new TextDecoder().decode(bytes);
   }
 
-  const GH_STATE = { status: 'init', sha: '', lastSync: '', err: '', booted: false };
+  const GH_STATE = { status: 'init', sha: '', lastSync: '', err: '', booted: false, refreshing: false };
 
   function saveDBLocal(markDirty = true) {
     safeSet(DB_KEY, JSON.stringify(DB));
@@ -3830,8 +4230,9 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     const caption = captionBits.join('  ·  ');
 
     return '<div class="cust-shell" data-cbox="' + esc(prefix) + '">' +
+      '<div class="cust-aura-bg" aria-hidden="true"></div>' +
       '<div class="passport-hero">' +
-        '<div class="passport-kicker"><svg class="kicker-diamond" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8 9.2 5 5 9.2 0.8 5Z" fill="none" stroke="#D6B676" stroke-width="1"/></svg><span>DUCHAN 3D · NFC DIGITAL PASSPORT</span><svg class="kicker-diamond" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8 9.2 5 5 9.2 0.8 5Z" fill="none" stroke="#D6B676" stroke-width="1"/></svg></div>' +
+        '<div class="passport-kicker has-border-beam"><span class="nfc-pulse-wrap" aria-hidden="true"><span class="nfc-pulse-core"></span></span><svg class="kicker-diamond" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8 9.2 5 5 9.2 0.8 5Z" fill="none" stroke="#D6B676" stroke-width="1"/></svg><span>DUCHAN 3D · NFC DIGITAL PASSPORT</span><svg class="kicker-diamond" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0.8 9.2 5 5 9.2 0.8 5Z" fill="none" stroke="#D6B676" stroke-width="1"/></svg></div>' +
         '<div class="passport-title">' + esc((o.public_name || '尊贵客户') + ' · 专属高定 3D 晶格鞋') + '</div>' +
         (plaque ? '<div class="passport-plaque">' + esc(plaque) + '</div>' : '') +
       '</div>' +
@@ -3839,6 +4240,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       '<div class="lightbox-frame media-card">' +
         '<div class="lightbox-groove">' +
           '<div class="lightbox-window" data-media-view="' + esc(view) + '">' +
+            '<span class="tilt-glare" aria-hidden="true"></span>' +
             '<span class="lb-corner tl"></span><span class="lb-corner tr"></span><span class="lb-corner bl"></span><span class="lb-corner br"></span>' +
             (o.order_no ? '<div class="lb-edition">EDITION · ' + esc(o.order_no) + '</div>' : '') +
             (cur.src
@@ -3860,7 +4262,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       // Easter Egg
       (eggText ? (
         '<div class="cust-card" style="padding:14px">' +
-          '<div class="egg-box egg-luxe" data-cegg="' + esc(prefix) + '">' +
+          '<div class="egg-box egg-luxe" data-cegg="' + esc(prefix) + '" data-venom="1">' +
             '<div class="egg-main">' + EGG_SVG +
               '<div>' +
                 '<div class="egg-title">' + (st.eggOpen ? '专属高定彩蛋已开启' : '轻触开启专属高定彩蛋') + '</div>' +
@@ -3941,7 +4343,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
           }).join('') +
         '</div>'
       ) : '';
-      return '<div class="locked-box">' +
+      return '<div class="locked-box has-border-beam" data-lock-code="' + esc(String(o.code || '').toUpperCase()) + '">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
           '<div>' +
             '<div style="font-weight:800;font-size:15px;color:#6ef5c2">🔒 已闭环锁定（客户免密只读）</div>' +
@@ -4007,7 +4409,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '<div class="step-note-row">' +
           '<input type="text" placeholder="选填备注（如批次/喷漆色号）" value="' + esc(st.note || '') + '" data-step-note="' + esc(o.code) + ':' + s.key + '" ' + (isDone ? 'readonly style="opacity:.75"' : '') + ' />' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      (idx < STEPS.length - 1 ? '<div class="step-connector ' + (isDone ? 'flow' : '') + (MOTION_STATE.justCompletedStep === (String(o.code).toUpperCase() + ':' + s.key) ? ' burst' : '') + '" data-conn-step="' + s.key + '" aria-hidden="true"></div>' : '');
     }).join('');
 
     return stationCard + '<div class="step-panel">' +
@@ -4031,7 +4434,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
           '<label class="flabel">管理员密码</label>' +
           '<input type="password" id="adminPwInput" placeholder="请输入密码（默认 duchan-admin）" autocomplete="current-password" required />' +
         '</div>' +
-        '<button type="submit" class="btn gold lg full">登录总后台</button>' +
+        '<button type="submit" class="btn gold lg full" data-venom="1">登录总后台</button>' +
       '</form>' +
     '</div>';
   }
@@ -4090,7 +4493,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '</div>' +
         '<div class="adm-bars">' + bars + '</div>' +
         '<div class="adm-card-ft">' +
-          '<button type="button" class="adm-copy-pill" data-act="copyUrl" data-url="' + esc(url) + '">复制 NFC 链接</button>' +
+          '<button type="button" class="adm-copy-pill" data-magnetic="1" data-act="copyUrl" data-url="' + esc(url) + '">复制 NFC 链接</button>' +
           '<div class="adm-card-ft-right">' +
             '<button type="button" class="adm-del-btn" data-act="askDeleteOrder" data-code="' + esc(o.code) + '">删除</button>' +
             '<button type="button" class="adm-manage-btn" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
@@ -4104,8 +4507,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '<div class="app-brand"><span class="app-brand-mark">D</span><span class="app-brand-name">DUCHAN 3D</span><span class="app-brand-sub">订单总后台</span></div>' +
         '<div class="app-top-right">' +
           syncDot +
-          '<button type="button" class="app-icon-btn" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-          '<button type="button" class="app-icon-btn" data-act="openSettings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
+          '<button type="button" class="app-icon-btn" data-magnetic="1" data-act="refreshCloud" title="从云端刷新" aria-label="刷新"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.2-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v4.5h-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<button type="button" class="app-icon-btn" data-magnetic="1" data-act="openSettings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>' +
           '<button type="button" class="app-top-text-btn" data-act="logoutAdmin">退出</button>' +
         '</div>' +
       '</div>' +
@@ -4113,19 +4516,19 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     '<div id="warnBannerSlot" style="padding:0 16px">' + warnBannerHtml() + '</div>' +
     '<main class="adm-wrap">' +
       '<div class="adm-action-row">' +
-        '<button type="button" class="adm-cta-new" data-act="openNewOrder">+ 新建订单</button>' +
-        '<button type="button" class="adm-cta-station" data-act="adminToStation">工位模式</button>' +
-        '<span class="adm-count-meta">共 ' + all.length + ' 单 · 进行中 ' + activeCount + '</span>' +
+        '<button type="button" class="adm-cta-new has-border-beam" data-venom="1" data-act="openNewOrder">+ 新建订单</button>' +
+        '<button type="button" class="adm-cta-station" data-magnetic="1" data-act="adminToStation">工位模式</button>' +
+        '<span class="adm-count-meta">共 <span class="adm-count-num" data-count-key="total" data-count-val="' + all.length + '">' + all.length + '</span> 单 · 进行中 <span class="adm-count-num" data-count-key="active_meta" data-count-val="' + activeCount + '">' + activeCount + '</span></span>' +
       '</div>' +
       '<div class="adm-filter-row">' +
         '<div class="adm-tabs"><span class="adm-tab-slider" aria-hidden="true"></span>' +
-          '<button type="button" class="adm-tab ' + (UI.filter === 'all' ? 'active' : '') + '" data-filter="all">全部 (' + all.length + ')</button>' +
-          '<button type="button" class="adm-tab ' + (UI.filter === 'active' ? 'active' : '') + '" data-filter="active">进行中 (' + activeCount + ')</button>' +
-          '<button type="button" class="adm-tab ' + (UI.filter === 'locked' ? 'active' : '') + '" data-filter="locked">已闭环 (' + lockedCount + ')</button>' +
+          '<button type="button" class="adm-tab ' + (UI.filter === 'all' ? 'active' : '') + '" data-filter="all">全部 (<span class="adm-count-num" data-count-key="tab_all" data-count-val="' + all.length + '">' + all.length + '</span>)</button>' +
+          '<button type="button" class="adm-tab ' + (UI.filter === 'active' ? 'active' : '') + '" data-filter="active">进行中 (<span class="adm-count-num" data-count-key="tab_active" data-count-val="' + activeCount + '">' + activeCount + '</span>)</button>' +
+          '<button type="button" class="adm-tab ' + (UI.filter === 'locked' ? 'active' : '') + '" data-filter="locked">已闭环 (<span class="adm-count-num" data-count-key="tab_locked" data-count-val="' + lockedCount + '">' + lockedCount + '</span>)</button>' +
         '</div>' +
         '<div class="adm-search"><input type="search" id="searchInput" placeholder="搜索订单号、客户名、短码..." value="' + esc(UI.search) + '" /></div>' +
       '</div>' +
-      '<div class="adm-grid">' + cards + '</div>' +
+      '<div class="adm-grid">' + (((!GH_STATE.booted && !all.length) || GH_STATE.refreshing) ? renderAdminSkeleton() : cards) + '</div>' +
     '</main>';
   }
 
@@ -4151,8 +4554,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     // Locked => Pure passwordless read-only customer page!
     if (o.loop.locked) {
       document.title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
-      const lockedHint = ST.locked ? '<div class="st-readonly-hint" id="stReadonlyHint">本单已完工锁只读</div>' : '';
-      const adminReturn = '<div class="cust-admin-return-bar"><button type="button" class="cust-admin-return" data-act="stationToAdmin">返回管理后台</button></div>';
+      const lockedHint = ST.locked ? '<div class="st-readonly-hint has-border-beam" id="stReadonlyHint">本单已完工锁只读</div>' : '';
+      const adminReturn = '<div class="cust-admin-return-bar"><button type="button" class="cust-admin-return" data-magnetic="1" data-act="stationToAdmin">返回管理后台</button></div>';
       return lockedHint + adminReturn + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
 
@@ -4907,12 +5310,27 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     if (!mask) return;
     if (mask.classList.contains('is-closing')) return;
     mask.classList.add('is-closing');
+    const img = mask.querySelector('img');
+    const originEl = MOTION_STATE.lastZoomOriginEl;
+    const originRect = (originEl && document.body.contains(originEl)) ? originEl.getBoundingClientRect() : MOTION_STATE.lastZoomOriginRect;
+    if (img && originRect && originRect.width > 10 && originRect.height > 10 && !motionReduced()) {
+      const curRect = img.getBoundingClientRect();
+      if (curRect.width > 10 && curRect.height > 10) {
+        const dx = (originRect.left + originRect.width / 2) - (curRect.left + curRect.width / 2);
+        const dy = (originRect.top + originRect.height / 2) - (curRect.top + curRect.height / 2);
+        const sx = Math.max(0.08, originRect.width / curRect.width);
+        const sy = Math.max(0.08, originRect.height / curRect.height);
+        img.style.transition = 'transform 240ms var(--ease-out-expo), opacity 220ms ease';
+        img.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+        img.style.opacity = '0.25';
+      }
+    }
     if (zoomCloseTimer) clearTimeout(zoomCloseTimer);
     zoomCloseTimer = setTimeout(() => {
       zoomCloseTimer = null;
       const cur = document.getElementById('stZoomMask');
       if (cur && cur.classList.contains('is-closing')) cur.remove();
-    }, motionReduced() ? 0 : 160);
+    }, motionReduced() ? 0 : 250);
   }
   let lastMotionView = '';
   function motionViewKey() {
@@ -5119,6 +5537,463 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     syncAdminTabSlider(true);
   }
 
+
+  // ===== v5.9.0 Luxury 14 Motions Runtime =====
+  function isFinePointer() {
+    return Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  }
+  const MOTION_STATE = {
+    venomRunning: false,
+    venomFrames: 0,
+    venomActiveTarget: null,
+    lastAdminCounts: {},
+    revealedCustText: new Set(),
+    justLockedCode: null,
+    justCompletedStep: null,
+    lastZoomOriginEl: null,
+    lastZoomOriginRect: null,
+    bound: false
+  };
+  window.__DUCHAN_MOTION = MOTION_STATE;
+
+  // #1 Venom Button (Black-Gold liquid tendril Canvas, Desktop fine pointer only, auto-sleep rAF)
+  function initVenomSystem() {
+    if (!isFinePointer() || motionReduced()) return;
+    let canvas = document.getElementById('venomCanvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'venomCanvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(canvas);
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    const TRIGGER_DIST = 48;
+    const BREAK_DIST = 128;
+    let rafId = 0;
+    let activeEl = null;
+    let mode = 'idle'; // 'idle' | 'attached' | 'retracting'
+    let pointerX = 0, pointerY = 0;
+    let tipX = 0, tipY = 0, vx = 0, vy = 0;
+    let anchorX = 0, anchorY = 0;
+
+    function clampPointToRect(px, py, r) {
+      const cx = Math.max(r.left, Math.min(px, r.right));
+      const cy = Math.max(r.top, Math.min(py, r.bottom));
+      const dx = px - cx;
+      const dy = py - cy;
+      return { ax: cx, ay: cy, dist: Math.hypot(dx, dy) };
+    }
+
+    function findNearestVenom(px, py) {
+      const els = document.querySelectorAll('[data-venom="1"]');
+      let best = null, bestDist = Infinity, bestAx = 0, bestAy = 0;
+      for (const el of els) {
+        if (el.disabled) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 10 || r.height < 10) continue;
+        const { ax, ay, dist } = clampPointToRect(px, py, r);
+        if (dist < bestDist) {
+          best = el; bestDist = dist; bestAx = ax; bestAy = ay;
+        }
+      }
+      return best ? { el: best, dist: bestDist, ax: bestAx, ay: bestAy } : null;
+    }
+
+    function startLoop() {
+      if (rafId) return;
+      MOTION_STATE.venomRunning = true;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopLoop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      mode = 'idle';
+      activeEl = null;
+      MOTION_STATE.venomRunning = false;
+      MOTION_STATE.venomActiveTarget = null;
+    }
+
+    function drawTendril(ax, ay, bx, by, stretchRatio) {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const baseHalf = Math.max(9, 17 - stretchRatio * 5);
+      const tipR = Math.max(6, 11 - stretchRatio * 3);
+      const waistHalf = Math.max(2.2, baseHalf * (0.58 - stretchRatio * 0.42));
+
+      const curveBend = Math.min(18, len * 0.14) * (dx >= 0 ? 1 : -1);
+      const midX = (ax + bx) * 0.5 + nx * curveBend * 0.35;
+      const midY = (ay + by) * 0.5 + ny * curveBend * 0.35;
+
+      const p1x = ax + nx * baseHalf, p1y = ay + ny * baseHalf;
+      const p2x = ax - nx * baseHalf, p2y = ay - ny * baseHalf;
+      const t1x = bx + nx * tipR * 0.72, t1y = by + ny * tipR * 0.72;
+      const t2x = bx - nx * tipR * 0.72, t2y = by - ny * tipR * 0.72;
+      const c1x = midX + nx * waistHalf, c1y = midY + ny * waistHalf;
+      const c2x = midX - nx * waistHalf, c2y = midY - ny * waistHalf;
+
+      const grad = ctx.createLinearGradient(ax, ay, bx, by);
+      grad.addColorStop(0, 'rgba(11, 12, 16, 0.96)');
+      grad.addColorStop(0.55, 'rgba(22, 24, 32, 0.94)');
+      grad.addColorStop(1, 'rgba(14, 15, 20, 0.96)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.quadraticCurveTo(c1x, c1y, t1x, t1y);
+      ctx.arc(bx, by, tipR, Math.atan2(t1y - by, t1x - bx), Math.atan2(t2y - by, t2x - bx), false);
+      ctx.quadraticCurveTo(c2x, c2y, p2x, p2y);
+      ctx.closePath();
+
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(229, 193, 104, 0.28)';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(229, 193, 104, ' + (0.72 - stretchRatio * 0.18).toFixed(2) + ')';
+      ctx.stroke();
+
+      // Inner specular champagne-gold highlight along the spine
+      ctx.beginPath();
+      ctx.moveTo(ax + nx * (baseHalf * 0.22), ay + ny * (baseHalf * 0.22));
+      ctx.quadraticCurveTo(midX + nx * (waistHalf * 0.25), midY + ny * (waistHalf * 0.25), bx, by);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255, 244, 210, 0.36)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      MOTION_STATE.venomFrames += 1;
+
+      if (!activeEl || !document.body.contains(activeEl)) {
+        stopLoop();
+        return;
+      }
+
+      const r = activeEl.getBoundingClientRect();
+      if (mode === 'attached') {
+        const { ax, ay, dist } = clampPointToRect(pointerX, pointerY, r);
+        anchorX = ax; anchorY = ay;
+        if (dist > BREAK_DIST) {
+          mode = 'retracting';
+        } else {
+          // Spring toward pointer
+          const tx = dist < 4 ? ax + (pointerX - (r.left + r.width / 2)) * 0.08 : pointerX;
+          const ty = dist < 4 ? ay + (pointerY - (r.top + r.height / 2)) * 0.08 : pointerY;
+          vx = (vx + (tx - tipX) * 0.28) * 0.68;
+          vy = (vy + (ty - tipY) * 0.28) * 0.68;
+          tipX += vx;
+          tipY += vy;
+          const ratio = Math.min(1, Math.hypot(tipX - anchorX, tipY - anchorY) / BREAK_DIST);
+          drawTendril(anchorX, anchorY, tipX, tipY, ratio);
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+      }
+
+      if (mode === 'retracting') {
+        vx = (vx + (anchorX - tipX) * 0.34) * 0.62;
+        vy = (vy + (anchorY - tipY) * 0.34) * 0.62;
+        tipX += vx;
+        tipY += vy;
+        const remain = Math.hypot(tipX - anchorX, tipY - anchorY);
+        const speed = Math.hypot(vx, vy);
+        if (remain < 0.8 && speed < 0.15) {
+          stopLoop();
+          return;
+        }
+        const ratio = Math.min(1, remain / BREAK_DIST);
+        drawTendril(anchorX, anchorY, tipX, tipY, ratio);
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      stopLoop();
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      if (motionReduced()) return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (mode === 'attached' && activeEl && document.body.contains(activeEl)) {
+        const { ax, ay, dist } = clampPointToRect(pointerX, pointerY, activeEl.getBoundingClientRect());
+        anchorX = ax; anchorY = ay;
+        if (dist > BREAK_DIST) mode = 'retracting';
+        return;
+      }
+      const hit = findNearestVenom(pointerX, pointerY);
+      if (hit && hit.dist <= TRIGGER_DIST) {
+        activeEl = hit.el;
+        anchorX = hit.ax; anchorY = hit.ay;
+        if (mode === 'idle') {
+          tipX = hit.ax; tipY = hit.ay; vx = 0; vy = 0;
+        }
+        mode = 'attached';
+        MOTION_STATE.venomActiveTarget = activeEl.textContent.trim().slice(0, 24);
+        startLoop();
+      }
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', () => {
+      if (mode === 'attached') mode = 'retracting';
+    }, { passive: true });
+    window.addEventListener('blur', () => {
+      if (mode === 'attached') mode = 'retracting';
+    }, { passive: true });
+  }
+
+  // #2 Magnetic Buttons + #6 3D Tilt Glare + #13 Card Spotlight + #4 Click Ripple + ESC for FLIP Lightbox
+  function bindLuxuryInteractions() {
+    if (MOTION_STATE.bound) return;
+    MOTION_STATE.bound = true;
+
+    initVenomSystem();
+
+    // #4 Click Ripple (desktop & mobile)
+    const RIPPLE_SEL = '[data-act="copyUrl"], [data-act="doStep"], [data-act="confirmLock"], [data-act="saveAdminPw"], [data-act="saveSuperPw"], [data-act="saveGhTok"], [data-act="acctAdd"], #saveOrderBtn, .adm-manage-btn, .adm-cta-new, .app-cta-primary, .btn.gold';
+    document.addEventListener('pointerdown', (e) => {
+      if (motionReduced()) return;
+      const host = e.target.closest(RIPPLE_SEL);
+      if (!host || host.disabled) return;
+      host.classList.add('ripple-host');
+      const rect = host.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.9;
+      const x = (typeof e.clientX === 'number' && e.clientX > 0) ? (e.clientX - rect.left) : rect.width / 2;
+      const y = (typeof e.clientY === 'number' && e.clientY > 0) ? (e.clientY - rect.top) : rect.height / 2;
+      const span = document.createElement('span');
+      span.className = 'click-ripple';
+      span.style.width = size + 'px';
+      span.style.height = size + 'px';
+      span.style.left = x + 'px';
+      span.style.top = y + 'px';
+      host.appendChild(span);
+      let removed = false;
+      const clean = () => { if (!removed) { removed = true; span.remove(); } };
+      span.addEventListener('animationend', clean, { once: true });
+      setTimeout(clean, 540);
+    }, { passive: true });
+
+    // ESC closes FLIP Lightbox
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('stZoomMask')) {
+        closeZoomMask();
+      }
+    });
+
+    if (!isFinePointer()) return;
+
+    // #2 Magnetic Button tracking
+    let activeMag = null;
+    document.addEventListener('mousemove', (e) => {
+      if (motionReduced()) return;
+      const mag = e.target.closest('[data-magnetic="1"]');
+      if (activeMag && activeMag !== mag) {
+        activeMag.style.setProperty('--mag-x', '0px');
+        activeMag.style.setProperty('--mag-y', '0px');
+        activeMag = null;
+      }
+      if (mag && !mag.disabled) {
+        activeMag = mag;
+        const r = mag.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2));
+        const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2));
+        mag.style.setProperty('--mag-x', (nx * 4.5).toFixed(2) + 'px');
+        mag.style.setProperty('--mag-y', (ny * 4.5).toFixed(2) + 'px');
+      }
+
+      // #6 Customer Shoe 3D Tilt + Liquid Glare
+      const win = e.target.closest('.cust-shell .lightbox-window');
+      if (win) {
+        const r = win.getBoundingClientRect();
+        const px = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+        const py = Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1)));
+        const ry = ((px - 0.5) * 10).toFixed(2);
+        const rx = ((0.5 - py) * 9).toFixed(2);
+        win.classList.add('is-tilting');
+        win.style.transform = 'perspective(900px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+        win.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
+        win.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
+      } else {
+        document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(w => {
+          w.classList.remove('is-tilting');
+          w.style.transform = '';
+        });
+      }
+
+      // #13 Admin Card Spotlight Border
+      const grid = e.target.closest('.adm-grid');
+      if (grid) {
+        const cards = grid.querySelectorAll('.adm-card');
+        cards.forEach(card => {
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          const cx = Math.max(r.left, Math.min(e.clientX, r.right));
+          const cy = Math.max(r.top, Math.min(e.clientY, r.bottom));
+          const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+          if (d < 240) {
+            card.style.setProperty('--spot-x', x.toFixed(1) + 'px');
+            card.style.setProperty('--spot-y', y.toFixed(1) + 'px');
+            card.style.setProperty('--spot-op', '1');
+          } else {
+            card.style.setProperty('--spot-op', '0');
+          }
+        });
+      } else {
+        document.querySelectorAll('.adm-card').forEach(card => {
+          if (card.style.getPropertyValue('--spot-op') === '1') {
+            card.style.setProperty('--spot-op', '0');
+          }
+        });
+      }
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      if (activeMag) {
+        activeMag.style.setProperty('--mag-x', '0px');
+        activeMag.style.setProperty('--mag-y', '0px');
+        activeMag = null;
+      }
+      document.querySelectorAll('.cust-shell .lightbox-window.is-tilting').forEach(w => {
+        w.classList.remove('is-tilting');
+        w.style.transform = '';
+      });
+      document.querySelectorAll('.adm-card').forEach(card => {
+        card.style.setProperty('--spot-op', '0');
+      });
+    }, { passive: true });
+  }
+
+  // #7 Customer Typewriter Character Reveal (runs once per key)
+  function runTypeReveal(el, key, maxDurationMs = 700) {
+    if (!el || !key) return;
+    if (MOTION_STATE.revealedCustText.has(key)) return;
+    MOTION_STATE.revealedCustText.add(key);
+    if (motionReduced()) return;
+    const full = el.textContent || '';
+    if (full.length < 2) return;
+    const chars = Array.from(full);
+    const stepMs = Math.max(14, Math.min(28, Math.floor(maxDurationMs / chars.length)));
+    let i = 1;
+    el.textContent = chars[0];
+    el.classList.add('type-reveal-caret');
+    const timer = setInterval(() => {
+      if (!document.body.contains(el)) { clearInterval(timer); return; }
+      i += 1;
+      el.textContent = chars.slice(0, i).join('');
+      if (i >= chars.length) {
+        clearInterval(timer);
+        el.classList.remove('type-reveal-caret');
+      }
+    }, stepMs);
+  }
+
+  function applyCustomerMotion() {
+    const shells = document.querySelectorAll('.cust-shell[data-cbox]');
+    shells.forEach(shell => {
+      const key = shell.getAttribute('data-cbox') || 'cust';
+      const title = shell.querySelector('.passport-title');
+      if (title) runTypeReveal(title, key + ':title', 640);
+      const eggBody = shell.querySelector('.egg-body');
+      if (eggBody) runTypeReveal(eggBody, key + ':egg', 760);
+    });
+  }
+
+  // #11 Admin Count-Up (animates only on first load or when number changes)
+  function runAdminCountUp() {
+    const nodes = document.querySelectorAll('.adm-count-num[data-count-key]');
+    nodes.forEach(el => {
+      const key = el.getAttribute('data-count-key');
+      const target = Number(el.getAttribute('data-count-val'));
+      if (!Number.isFinite(target)) return;
+      const prev = MOTION_STATE.lastAdminCounts[key];
+      MOTION_STATE.lastAdminCounts[key] = target;
+      if (motionReduced() || prev === target) {
+        el.textContent = String(target);
+        return;
+      }
+      const from = (typeof prev === 'number' && Number.isFinite(prev)) ? prev : 0;
+      const dur = prev === undefined ? 420 : 340;
+      const t0 = performance.now();
+      el.textContent = String(from);
+      function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(from + (target - from) * eased);
+        if (document.body.contains(el)) el.textContent = String(val);
+        if (p < 1 && document.body.contains(el)) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  // #15 Lock Stamp Gold Particles
+  function spawnStampParticles(host) {
+    if (!host || motionReduced()) return;
+    const layer = document.createElement('div');
+    layer.className = 'stamp-particle-layer';
+    host.appendChild(layer);
+    const count = 12;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'stamp-particle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const dist = 28 + Math.random() * 42;
+      p.style.left = (18 + Math.random() * 24) + '%';
+      p.style.top = (25 + Math.random() * 25) + '%';
+      p.style.setProperty('--px', (Math.cos(angle) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--py', (Math.sin(angle) * dist - 10).toFixed(1) + 'px');
+      p.style.animationDelay = (i * 18) + 'ms';
+      layer.appendChild(p);
+    }
+    setTimeout(() => layer.remove(), 900);
+  }
+
+  function applyStampMotion() {
+    if (!MOTION_STATE.justLockedCode) return;
+    const box = document.querySelector('.locked-box[data-lock-code="' + MOTION_STATE.justLockedCode + '"]');
+    if (!box) return;
+    MOTION_STATE.justLockedCode = null;
+    if (motionReduced()) return;
+    box.classList.add('stamp-seal');
+    spawnStampParticles(box);
+  }
+
+  // #14 Admin Skeleton HTML
+  function renderAdminSkeleton() {
+    return Array.from({ length: 4 }).map(() =>
+      '<div class="adm-skel-card" aria-hidden="true">' +
+        '<div class="skel-row">' +
+          '<div class="skel-block skel-thumb"></div>' +
+          '<div class="skel-lines"><div class="skel-block skel-line"></div><div class="skel-block skel-line sm"></div></div>' +
+        '</div>' +
+        '<div class="skel-bars"><div class="skel-block skel-bar"></div><div class="skel-block skel-bar"></div><div class="skel-block skel-bar"></div><div class="skel-block skel-bar"></div></div>' +
+        '<div class="skel-ft"><div class="skel-block skel-btn"></div><div class="skel-block skel-btn"></div></div>' +
+      '</div>'
+    ).join('');
+  }
+
   function render() {
     const route = getRoute();
     const app = document.getElementById('app');
@@ -5147,8 +6022,12 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       if (o) openDetailModal(o.code, true);
       else closeModal();
     }
+    bindLuxuryInteractions();
     playViewEntrance();
     applyAdminMotion();
+    runAdminCountUp();
+    applyCustomerMotion();
+    applyStampMotion();
   }
 
   // ===== 7. Modals =====
@@ -5461,8 +6340,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     }
     o.loop.steps[stepKey] = Object.assign({}, prevSt, { done: true, time: tNow, at: tNow, completedAt: tNow, note: note }, op ? { operator: op } : {}, durationPatch);
     o.updated_at = Date.now();
+    MOTION_STATE.justCompletedStep = String(o.code).toUpperCase() + ':' + stepKey;
     render();
     popDoneStep(stepKey);
+    setTimeout(() => { MOTION_STATE.justCompletedStep = null; }, 720);
     const res = await ghPushNow();
     if (res.ok) {
       const sObj = STEPS.find(s => s.key === stepKey);
@@ -5493,7 +6374,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       const box = document.querySelector('[data-cbox="' + CSS.escape(pfx) + '"]');
       const code = pfx.replace(/^(cust_|shoe_|det_)/, '');
       const o = findOrder(code);
-      if (box && o) box.outerHTML = renderCustomerPage(o, pfx);
+      if (box && o) {
+        box.outerHTML = renderCustomerPage(o, pfx);
+        applyCustomerMotion();
+      }
       return;
     }
 
@@ -5827,6 +6711,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     if (act === 'stZoom') {
       const src = actEl.dataset.src || actEl.getAttribute('src') || '';
       if (!src) return;
+      if (zoomCloseTimer) { clearTimeout(zoomCloseTimer); zoomCloseTimer = null; }
+      const originRect = actEl.getBoundingClientRect();
+      MOTION_STATE.lastZoomOriginEl = actEl;
+      MOTION_STATE.lastZoomOriginRect = originRect;
       let mask = document.getElementById('stZoomMask');
       if (!mask) {
         mask = document.createElement('div');
@@ -5834,8 +6722,30 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         mask.className = 'st-zoom-mask';
         document.body.appendChild(mask);
       }
-      mask.innerHTML = '<button type="button" class="st-zoom-close" data-act="stZoomClose" aria-label="关闭">关闭</button><img src="' + esc(src) + '" alt="放大查看" />';
+      mask.classList.remove('is-closing');
+      mask.style.opacity = '1';
+      mask.innerHTML = '<button type="button" class="st-zoom-close" data-act="stZoomClose" aria-label="关闭">关闭</button><img class="flip-zoom-img" src="' + esc(src) + '" alt="放大查看" />';
       mask.onclick = (ev) => { if (ev.target === mask || ev.target.closest('[data-act="stZoomClose"]')) closeZoomMask(); };
+      const img = mask.querySelector('img');
+      if (img && originRect && originRect.width > 10 && originRect.height > 10 && !motionReduced()) {
+        const runFlipIn = () => {
+          const destRect = img.getBoundingClientRect();
+          if (destRect.width < 10 || destRect.height < 10) return;
+          const dx = (originRect.left + originRect.width / 2) - (destRect.left + destRect.width / 2);
+          const dy = (originRect.top + originRect.height / 2) - (destRect.top + destRect.height / 2);
+          const sx = Math.max(0.08, originRect.width / destRect.width);
+          const sy = Math.max(0.08, originRect.height / destRect.height);
+          img.style.transition = 'none';
+          img.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+          void img.offsetWidth;
+          requestAnimationFrame(() => {
+            img.style.transition = 'transform 320ms var(--ease-out-expo)';
+            img.style.transform = 'translate3d(0,0,0) scale(1,1)';
+          });
+        };
+        if (img.complete && img.naturalWidth > 0) runFlipIn();
+        else img.addEventListener('load', runFlipIn, { once: true });
+      }
       return;
     }
     if (act === 'stZoomClose') {
@@ -5843,8 +6753,15 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       return;
     }
     if (act === 'refreshCloud') {
-      const r = await ghPull({ force: true, notify: true });
+      GH_STATE.refreshing = true;
       render();
+      let r = null;
+      try {
+        r = await ghPull({ force: true, notify: true });
+      } finally {
+        GH_STATE.refreshing = false;
+        render();
+      }
       if (r && r.ok) petSay('☁️ 云端数据已同步到最新', 'happy');
       return;
     }
@@ -5880,6 +6797,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       o.loop.locked_at = lockT;
       o.loop.lock_count = (o.loop.lock_count || 0) + 1;
       o.updated_at = Date.now();
+      MOTION_STATE.justLockedCode = String(code || '').toUpperCase();
       const res = await ghPushNow();
       if (getRoute().mode === 'admin') {
         openDetailModal(code);
