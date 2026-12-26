@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.8.3 Mobile Token: restore token entry on unfinished shoe and station pages -->
+<!-- DUCHAN NFC v5.8.4 Hide Timer UI and station account settings -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -2839,6 +2839,49 @@ body::before {
   cursor: pointer;
 }
 
+
+.acct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.acct-card {
+  background: #1C1D24;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 12px;
+  min-width: 0;
+}
+.acct-title { font-size: 13.5px; font-weight: 800; color: #F4F1EA; margin-bottom: 8px; }
+.acct-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.acct-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 0 8px 0 10px;
+  border-radius: 999px; background: #15161B;
+  color: #F4F1EA; font-size: 12.5px; font-weight: 700;
+}
+.acct-chip button {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); color: #F3A0A0;
+  font-size: 14px; line-height: 1;
+}
+.acct-empty { font-size: 12.5px; color: rgba(244,241,234,0.45); margin-bottom: 8px; }
+.acct-add { display: flex; gap: 6px; }
+.acct-add input {
+  flex: 1; min-width: 0; height: 40px;
+  border-radius: 12px; padding: 0 10px;
+  background: #15161B; border: 1px solid rgba(255,255,255,0.08);
+  color: #F4F1EA; font-size: 13px;
+}
+.acct-add button {
+  height: 40px; padding: 0 12px; border-radius: 12px;
+  background: #2A2D38; color: #F5E2B3; font-weight: 800; white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .acct-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.app-timer-readout.no-timer .app-timer-digits { display: none; }
+
 </style>
 </head>
 <body>
@@ -2862,6 +2905,7 @@ body::before {
 
   const STATION_LOCK_KEY = 'duchan_cl_station_lock_v1';
   const STATION_PROF_KEY = 'duchan_cl_station_profiles_v1';
+  const SHOW_TIMER_UI = false;
 
   const STEPS = [
     { key: 'print', num: 1, name: '打印完成', desc: '3D 晶格打印下机' },
@@ -3972,7 +4016,7 @@ body::before {
         '</div>' +
         '<div class="app-setup-head">' +
           '<h1>填写你的工位</h1>' +
-          '<p>选好负责的工序并填上名字，马上进入计时打卡</p>' +
+          '<p>选好负责的工序并填上名字，马上进入工位打卡</p>' +
         '</div>' +
         '<div>' +
           '<div class="app-sec-label">选择工序</div>' +
@@ -3989,7 +4033,7 @@ body::before {
         '<label class="app-toggle-row">' +
           '<div class="app-toggle-text">' +
             '<div class="app-toggle-title">同时锁定本机为该工位</div>' +
-            '<div class="app-toggle-sub">下次碰鞋自动进入工位计时打卡</div>' +
+            '<div class="app-toggle-sub">下次碰鞋自动进入工位打卡</div>' +
           '</div>' +
           '<input type="checkbox" id="shoeLockCheck" ' + (wantLock ? 'checked' : '') + ' />' +
         '</label>' +
@@ -4031,8 +4075,8 @@ body::before {
       const insRec = insObj ? (o.loop.steps[insObj.key] || {}) : null;
       if (insObj && insRec) {
         const meta = insRec.done
-          ? ('已完成' + (insRec.operator ? ' · ' + esc(insRec.operator) : '') + (insRec.durationText ? ' · 用时 ' + esc(insRec.durationText) : '') + (stepDoneTime(insRec) ? ' · ' + esc(stepDoneTime(insRec)) : ''))
-          : (insRec.startedAt ? ('进行中 · 开始于 ' + esc(insRec.startedAt) + (insRec.operator ? ' · ' + esc(insRec.operator) : '')) : '待开始');
+          ? ('已完成' + (insRec.operator ? ' · ' + esc(insRec.operator) : '') + (SHOW_TIMER_UI && insRec.durationText ? ' · 用时 ' + esc(insRec.durationText) : '') + (stepDoneTime(insRec) ? ' · ' + esc(stepDoneTime(insRec)) : ''))
+          : (insRec.startedAt ? ('进行中' + (insRec.operator ? ' · ' + esc(insRec.operator) : '')) : '待开始');
         const switchBtn = (!ST.locked && insObj.key !== curStep.key)
           ? '<button type="button" class="app-text-btn" data-act="shoeSwitchFocusStep" data-step="' + insObj.key + '" style="color:#E8D09A">切到本步</button>'
           : '';
@@ -4049,7 +4093,7 @@ body::before {
     let statusCls = 'app-timer-status';
     let opLine = '操作人：' + esc(ST.operator || '未选');
     if (rec.done) {
-      timerDigits = rec.durationText || '已完成';
+      timerDigits = SHOW_TIMER_UI ? (rec.durationText || '已完成') : '已完成';
       statusLabel = '已完成';
       statusCls += ' done';
       opLine = [rec.operator ? ('操作人：' + esc(rec.operator)) : '', stepDoneTime(rec) ? esc(stepDoneTime(rec)) : ''].filter(Boolean).join(' · ');
@@ -4068,9 +4112,9 @@ body::before {
       if (!ST.locked && nextUnfinished) {
         bottomBarHtml = '<button type="button" class="app-cta-primary" data-act="shoeSwitchFocusStep" data-step="' + nextUnfinished.key + '">继续下一道：' + esc(nextUnfinished.name) + ' →</button>';
       } else {
-        bottomBarHtml = '<div class="app-done-pill-bar">✓ ' + esc(curStep.name) + ' 已完成' + (rec.durationText ? ' · 用时 ' + esc(rec.durationText) : '') + '</div>';
+        bottomBarHtml = '<div class="app-done-pill-bar">✓ ' + esc(curStep.name) + ' 已完成' + (SHOW_TIMER_UI && rec.durationText ? ' · 用时 ' + esc(rec.durationText) : '') + '</div>';
       }
-    } else if (timing) {
+    } else if (timing || !SHOW_TIMER_UI) {
       bottomBarHtml = '<button type="button" class="app-cta-primary" id="shoeFinishBtn" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + curStep.key + '">' + (curStep.key === 'gift' ? '完成并闭环锁单' : '完成本工序') + '</button>';
     } else {
       bottomBarHtml =
@@ -4122,8 +4166,8 @@ body::before {
             '<div class="app-timer-step">' + curStep.num + '. ' + esc(curStep.name) + '</div>' +
             '<span class="' + statusCls + '">' + statusLabel + '</span>' +
           '</div>' +
-          '<div class="app-timer-readout">' +
-            '<div class="app-timer-digits">' + timerDigits + '</div>' +
+          '<div class="app-timer-readout' + (SHOW_TIMER_UI ? '' : ' no-timer') + '">' +
+            (SHOW_TIMER_UI ? '<div class="app-timer-digits">' + timerDigits + '</div>' : '') +
             '<div class="app-timer-op">' + opLine + '</div>' +
           '</div>' +
           (!rec.done
@@ -4277,7 +4321,7 @@ body::before {
     stopStationTimer();
     ST.feedback = {
       type: 'ok',
-      text: '✅ ' + sObj.name + '已完成 · ' + op + ' · 用时 ' + durationText + (stepKey === 'gift' ? '（已自动闭环锁定）' : '')
+      text: '✅ ' + sObj.name + '已完成 · ' + op + (SHOW_TIMER_UI ? ' · 用时 ' + durationText : '') + (stepKey === 'gift' ? '（已自动闭环锁定）' : '')
     };
     render();
     if (stepKey === 'gift') triggerCelebrate();
@@ -4319,7 +4363,7 @@ body::before {
       stopStationTimer();
       ST.feedback = {
         type: 'info',
-        text: '本工序「' + sObj.name + '」已完成（' + (rec.operator || '已记录') + (rec.durationText ? ' · 用时 ' + rec.durationText : '') + '），未覆盖原记录'
+        text: '本工序「' + sObj.name + '」已完成（' + (rec.operator || '已记录') + (SHOW_TIMER_UI && rec.durationText ? ' · 用时 ' + rec.durationText : '') + '），未覆盖原记录'
       };
       render();
       return;
@@ -4339,7 +4383,9 @@ body::before {
       o.updated_at = nowMs;
       ST.feedback = {
         type: 'info',
-        text: '已开始「' + sObj.name + '」计时 · 操作人：' + ST.operator + '（干完再碰卡或点完成按钮）'
+        text: SHOW_TIMER_UI
+          ? ('已开始「' + sObj.name + '」计时 · 操作人：' + ST.operator + '（干完再碰卡或点完成按钮）')
+          : ('已开始「' + sObj.name + '」· 操作人：' + ST.operator + '（干完再碰卡或点完成按钮）')
       };
       render();
       startStationTimer();
@@ -4352,7 +4398,7 @@ body::before {
     const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || Date.now();
     const elapsedMs = Date.now() - startMs;
     if (source !== 'button' && elapsedMs < 5000) {
-      const msg = '已开始计时，干完后再碰卡完成，或直接点下方完成按钮';
+      const msg = SHOW_TIMER_UI ? '已开始计时，干完后再碰卡完成，或直接点下方完成按钮' : '已开始打卡，干完后再碰卡完成，或直接点下方完成按钮';
       ST.feedback = { type: 'warn', text: msg };
       toast(msg);
       render();
@@ -4494,7 +4540,7 @@ body::before {
       stageHtml = '<div class="st-idle-card">' +
         '<div class="st-idle-ring">NFC</div>' +
         '<div class="st-idle-title">请将鞋款 NFC 纽扣贴近桌面读卡器</div>' +
-        '<div class="st-idle-sub">无需点击输入框，读卡器感应即刻铺开 4 张大图并开始计时；干完活再碰一次即可完成打卡</div>' +
+        '<div class="st-idle-sub">无需点击输入框，读卡器感应即刻铺开 4 张大图并开始打卡；干完活再碰一次即可完成打卡</div>' +
       '</div>';
     } else {
       ensureOrderShape(o);
@@ -4518,7 +4564,12 @@ body::before {
       if (rec.done) {
         actionBar = '<div class="st-state-row done">' +
           '<span class="pill ok">✅ ' + esc(curStepObj.name) + ' 已完成</span>' +
-          '<span class="st-state-meta">操作人：' + esc(rec.operator || '已记录') + (rec.durationText ? ' · 用时 ' + esc(rec.durationText) : '') + (stepDoneTime(rec) ? ' · ' + esc(stepDoneTime(rec)) : '') + '</span>' +
+          '<span class="st-state-meta">操作人：' + esc(rec.operator || '已记录') + (SHOW_TIMER_UI && rec.durationText ? ' · 用时 ' + esc(rec.durationText) : '') + (stepDoneTime(rec) ? ' · ' + esc(stepDoneTime(rec)) : '') + '</span>' +
+        '</div>';
+      } else if (!SHOW_TIMER_UI) {
+        actionBar = '<div class="st-state-row doing">' +
+          '<span class="pill">当前工序：' + esc(curStepObj.name) + '</span>' +
+          '<button type="button" class="btn gold lg" id="stFinishBtn" data-act="stationFinishNow">完成本工序（' + esc(curStepObj.name) + '）</button>' +
         '</div>';
       } else if (rec.startedAt) {
         const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || Date.now();
@@ -4823,12 +4874,39 @@ body::before {
     );
   }
 
+
+  function renderStationAccountSettings() {
+    const profs = getStationProfiles();
+    const cards = STEPS.map(s => {
+      const list = profs[s.key] || [];
+      const chips = list.length
+        ? '<div class="acct-chips">' + list.map(name =>
+            '<span class="acct-chip">' + esc(name) +
+              '<button type="button" data-act="acctDel" data-step="' + s.key + '" data-op="' + esc(name) + '" aria-label="删除账户">×</button>' +
+            '</span>'
+          ).join('') + '</div>'
+        : '<div class="acct-empty">暂无账户</div>';
+      return '<section class="acct-card" data-acct-step="' + s.key + '">' +
+        '<div class="acct-title">' + s.num + '. ' + esc(s.name) + '</div>' +
+        chips +
+        '<div class="acct-add">' +
+          '<input type="text" id="acctInput_' + s.key + '" placeholder="工位或姓名" autocomplete="off" data-acct-input="' + s.key + '" />' +
+          '<button type="button" data-act="acctAdd" data-step="' + s.key + '">添加</button>' +
+        '</div>' +
+      '</section>';
+    }).join('');
+    return '<div class="set-sec" id="stationAccountSettings">' +
+      '<h4>工位账户管理（按 4 道工序分列）</h4>' +
+      '<div class="acct-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
   function openSettingsModal() {
     UI.detailCode = null;
     const tok = ghGetToken();
     showModal(
       '<div class="modal-hd">' +
-        '<h3>⚙️ 系统设置（共 3 项）</h3>' +
+        '<h3>⚙️ 系统设置</h3>' +
         '<button type="button" class="btn sm" data-act="closeModal">✕</button>' +
       '</div>' +
       '<div class="modal-bd">' +
@@ -4846,6 +4924,7 @@ body::before {
             '<button type="button" class="btn gold sm" data-act="saveSuperPw">保存</button>' +
           '</div>' +
         '</div>' +
+        renderStationAccountSettings() +
         '<div class="set-sec" style="margin-bottom:0">' +
           '<h4>3. GitHub 云端同步 Token（跨设备同步）</h4>' +
           '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">状态：' + (tok ? '<b style="color:#5ef0b9">已填写</b>（仅保存在本机浏览器）' : '<b style="color:#ffd07a">未填写</b>（填入后自动补传本地订单）') + '</div>' +
@@ -4856,7 +4935,7 @@ body::before {
           '</div>' +
         '</div>' +
       '</div>',
-      true
+      false
     );
   }
 
@@ -5033,6 +5112,31 @@ body::before {
     if (act === 'openNewOrder') { openOrderEditor(null); return; }
     if (act === 'openEditOrder') { openOrderEditor(actEl.dataset.code); return; }
     if (act === 'openSettings') { openSettingsModal(); return; }
+    if (act === 'acctAdd') {
+      const step = actEl.dataset.step;
+      const inp = document.getElementById('acctInput_' + step);
+      const name = (inp && inp.value || '').trim();
+      if (!name) { toast('请输入工位或姓名', true); return; }
+      const profs = getStationProfiles();
+      if (!profs[step]) profs[step] = [];
+      if (!profs[step].includes(name)) profs[step].push(name);
+      setStationProfiles(profs);
+      openSettingsModal();
+      const res = await ghPushNow();
+      toast(res.ok ? '已添加并同步账户「' + name + '」' : '已添加账户「' + name + '」');
+      return;
+    }
+    if (act === 'acctDel') {
+      const step = actEl.dataset.step;
+      const name = actEl.dataset.op;
+      const profs = getStationProfiles();
+      profs[step] = (profs[step] || []).filter(x => x !== name);
+      setStationProfiles(profs);
+      openSettingsModal();
+      await ghPushNow();
+      toast('已删除账户「' + name + '」');
+      return;
+    }
     if (act === 'openTokenPaste') { openTokenPasteModal(); return; }
     if (act === 'adminToStation') {
       location.href = location.pathname + '?mode=station';
@@ -5418,6 +5522,14 @@ body::before {
   document.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'shoeLockCheck') {
       ST.shoeWantLock = e.target.checked;
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.acctInput) {
+      e.preventDefault();
+      const btn = e.target.parentElement && e.target.parentElement.querySelector('[data-act="acctAdd"]');
+      if (btn) btn.click();
     }
   });
 
