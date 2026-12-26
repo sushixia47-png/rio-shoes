@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.8.5 App motion and micro interactions -->
+<!-- DUCHAN NFC v5.8.6 Admin five motions -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -3000,6 +3000,107 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   button:active, .btn:active, .app-cta-primary:active { transform: none !important; }
 }
 
+
+/* ===== v5.8.6 Admin 5 motions ===== */
+.adm-bar {
+  transition: background-color .28s ease, transform .28s var(--ease-out-expo);
+}
+.adm-card.reveal-wait {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.adm-card.reveal-in {
+  animation: admCardReveal .38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+.adm-card.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+@keyframes admCardReveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.app-topbar {
+  transition: background-color .24s ease, box-shadow .24s ease, border-color .24s ease, height .24s ease;
+}
+.app-topbar .app-topbar-inner {
+  transition: padding .24s ease;
+}
+.app-topbar.is-scrolled {
+  height: 46px;
+  background: rgba(11, 11, 14, 0.96);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+.app-topbar.is-scrolled .app-topbar-inner {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.adm-tabs { position: relative; }
+.adm-tab { position: relative; z-index: 1; }
+.adm-tab.active { background: transparent; }
+.adm-tab-slider {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 32px;
+  border-radius: 999px;
+  background: #232530;
+  z-index: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform .32s cubic-bezier(0.22, 1, 0.36, 1), width .32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .adm-card {
+    transition: transform .22s var(--ease-out-expo), border-color .22s ease, box-shadow .22s ease;
+  }
+  .adm-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(229, 193, 104, 0.42);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(229, 193, 104, 0.10);
+  }
+  .adm-cta-new:hover, .adm-cta-station:hover, .adm-manage-btn:hover, .adm-copy-pill:hover, .adm-del-btn:hover, .app-icon-btn:hover, .app-top-text-btn:hover {
+    filter: brightness(1.06);
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-box,
+  .modal-box.sm { animation: sheetIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+
+.login-intro .brand-emblem { animation: brandIntro .42s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--intro-delay, 0ms); }
+.login-intro .gate-card { animation: introRise .42s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--intro-delay, 0ms); }
+.admin-intro .app-brand-mark { animation: brandIntro .42s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--intro-delay, 0ms); }
+.admin-intro .adm-wrap { animation: introRise .45s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--intro-delay, 0ms); }
+@keyframes brandIntro {
+  from { opacity: .35; filter: brightness(.7); transform: scale(.96); }
+  to { opacity: 1; filter: brightness(1); transform: scale(1); }
+}
+@keyframes introRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-card.reveal-wait, .adm-card.reveal-in, .adm-card.is-revealed {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .adm-tab-slider, .app-topbar, .app-topbar .app-topbar-inner, .adm-bar {
+    transition: none !important;
+  }
+  .login-intro .brand-emblem, .login-intro .gate-card, .admin-intro .app-brand-mark, .admin-intro .adm-wrap {
+    animation: none !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3978,7 +4079,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         ? '<span class="adm-status-pill ok">已锁只读</span>'
         : '<span class="adm-status-pill gold">' + done + '/4 ' + esc(nextStep ? nextStep.name : '进行中') + '</span>';
       const subLine = [o.order_no || o.code, formatSize(o.size), o.feet].filter(Boolean).join(' · ');
-      return '<article class="adm-card" style="--idx:' + idx + '">' +
+      return '<article class="adm-card" data-code="' + esc(o.code) + '" style="--idx:' + idx + '">' +
         '<div class="adm-card-hd" data-act="openDetail" data-code="' + esc(o.code) + '">' +
           '<div class="adm-thumb">' + (thumb ? '<img src="' + esc(thumb) + '" alt="鞋款" />' : '鞋款') + '</div>' +
           '<div class="adm-card-info">' +
@@ -4017,7 +4118,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '<span class="adm-count-meta">共 ' + all.length + ' 单 · 进行中 ' + activeCount + '</span>' +
       '</div>' +
       '<div class="adm-filter-row">' +
-        '<div class="adm-tabs">' +
+        '<div class="adm-tabs"><span class="adm-tab-slider" aria-hidden="true"></span>' +
           '<button type="button" class="adm-tab ' + (UI.filter === 'all' ? 'active' : '') + '" data-filter="all">全部 (' + all.length + ')</button>' +
           '<button type="button" class="adm-tab ' + (UI.filter === 'active' ? 'active' : '') + '" data-filter="active">进行中 (' + activeCount + ')</button>' +
           '<button type="button" class="adm-tab ' + (UI.filter === 'locked' ? 'active' : '') + '" data-filter="locked">已闭环 (' + lockedCount + ')</button>' +
@@ -4837,7 +4938,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     lastMotionView = key;
     const app = document.getElementById('app');
     if (!app) return;
-    playStagger(app.querySelectorAll('.adm-card, .app-order-strip, .cust-card, .tl-row, .app-photo-tile, .st-photo-card'));
+    playStagger(app.querySelectorAll('.app-order-strip, .cust-card, .tl-row, .app-photo-tile, .st-photo-card'));
   }
   function popDoneStep(stepKey) {
     if (motionReduced()) return;
@@ -4859,6 +4960,151 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         el.classList.add('motion-chip-pop');
       }
     });
+  }
+
+
+  const revealedAdminCodes = new Set();
+  let adminCardObserver = null;
+  let prevTabGeom = null;
+  let loginIntroPlayed = false;
+  let loginIntroAt = 0;
+  let adminIntroAt = 0;
+  let adminIntroPending = false;
+  let adminIntroPlayed = false;
+  let topbarScrollBound = false;
+  let topbarScrollRaf = 0;
+
+  function syncTopbarScrolled() {
+    const bar = document.querySelector('.app-topbar');
+    if (!bar) return;
+    bar.classList.toggle('is-scrolled', window.scrollY > 16);
+  }
+  function bindTopbarScroll() {
+    if (topbarScrollBound) return;
+    topbarScrollBound = true;
+    window.addEventListener('scroll', () => {
+      if (topbarScrollRaf) return;
+      topbarScrollRaf = requestAnimationFrame(() => {
+        topbarScrollRaf = 0;
+        syncTopbarScrolled();
+      });
+    }, { passive: true });
+  }
+  function syncAdminTabSlider(animate) {
+    const tabs = document.querySelector('.adm-tabs');
+    const slider = tabs && tabs.querySelector('.adm-tab-slider');
+    const active = tabs && tabs.querySelector('.adm-tab.active');
+    if (!slider || !active) return;
+    const left = active.offsetLeft;
+    const width = active.offsetWidth;
+    const moved = prevTabGeom && (prevTabGeom.left !== left || prevTabGeom.width !== width);
+    if (animate && moved && prevTabGeom && !motionReduced()) {
+      slider.style.transition = 'none';
+      slider.style.width = prevTabGeom.width + 'px';
+      slider.style.transform = 'translateX(' + prevTabGeom.left + 'px)';
+      void slider.offsetWidth;
+      requestAnimationFrame(() => {
+        slider.style.transition = '';
+        slider.style.width = width + 'px';
+        slider.style.transform = 'translateX(' + left + 'px)';
+      });
+    } else {
+      slider.style.transition = 'none';
+      slider.style.width = width + 'px';
+      slider.style.transform = 'translateX(' + left + 'px)';
+      requestAnimationFrame(() => { slider.style.transition = ''; });
+    }
+    prevTabGeom = { left: left, width: width };
+  }
+  function markCardRevealed(card) {
+    const code = String(card.getAttribute('data-code') || '').toUpperCase();
+    if (code) revealedAdminCodes.add(code);
+    card.classList.remove('reveal-wait');
+    card.classList.add('is-revealed');
+  }
+  function setupAdminCardReveal() {
+    if (adminCardObserver) { adminCardObserver.disconnect(); adminCardObserver = null; }
+    const cards = Array.from(document.querySelectorAll('.adm-card'));
+    if (!cards.length) return;
+    if (motionReduced() || typeof IntersectionObserver === 'undefined') {
+      cards.forEach(markCardRevealed);
+      return;
+    }
+    const pending = [];
+    cards.forEach(card => {
+      const code = String(card.getAttribute('data-code') || '').toUpperCase();
+      if (code && revealedAdminCodes.has(code)) {
+        card.classList.add('is-revealed');
+        card.classList.remove('reveal-wait', 'reveal-in');
+      } else {
+        card.classList.add('reveal-wait');
+        pending.push(card);
+      }
+    });
+    if (!pending.length) return;
+    adminCardObserver = new IntersectionObserver((entries) => {
+      const visible = entries.filter(en => en.isIntersecting).map(en => en.target);
+      visible.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      visible.forEach((card, i) => {
+        const code = String(card.getAttribute('data-code') || '').toUpperCase();
+        if (code && revealedAdminCodes.has(code)) {
+          markCardRevealed(card);
+          return;
+        }
+        if (code) revealedAdminCodes.add(code);
+        const delay = Math.min(i * 36, 220);
+        card.style.setProperty('--reveal-delay', delay + 'ms');
+        card.classList.remove('reveal-wait');
+        card.classList.add('reveal-in');
+        card.addEventListener('animationend', () => {
+          card.classList.remove('reveal-in');
+          card.classList.add('is-revealed');
+          card.style.removeProperty('--reveal-delay');
+        }, { once: true });
+        if (adminCardObserver) adminCardObserver.unobserve(card);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+    pending.forEach(card => adminCardObserver.observe(card));
+  }
+  function applyAdminMotion() {
+    bindTopbarScroll();
+    syncTopbarScrolled();
+    const route = getRoute();
+    const adminRoute = route.mode !== 'station' && route.mode !== 'shoe';
+    if (!adminRoute) return;
+    const authed = sessGet(SESS_ADMIN) === '1';
+    if (!authed) {
+      const gate = document.querySelector('.gate-wrap');
+      if (gate && !motionReduced()) {
+        if (!loginIntroPlayed) {
+          loginIntroPlayed = true;
+          loginIntroAt = performance.now();
+          gate.classList.add('login-intro');
+        } else {
+          const elapsed = performance.now() - loginIntroAt;
+          if (elapsed < 420) {
+            gate.style.setProperty('--intro-delay', (-elapsed) + 'ms');
+            gate.classList.add('login-intro');
+          }
+        }
+      }
+      return;
+    }
+    const appEl = document.getElementById('app');
+    if (adminIntroPending && !adminIntroPlayed) {
+      adminIntroPlayed = true;
+      adminIntroPending = false;
+      adminIntroAt = performance.now();
+      if (appEl && !motionReduced()) appEl.classList.add('admin-intro');
+    } else if (adminIntroPlayed && appEl && !motionReduced()) {
+      const elapsed = performance.now() - adminIntroAt;
+      if (elapsed < 450) {
+        appEl.style.setProperty('--intro-delay', (-elapsed) + 'ms');
+        appEl.classList.add('admin-intro');
+      }
+    }
+    setupAdminCardReveal();
+    syncAdminTabSlider(true);
   }
 
   function render() {
@@ -4890,6 +5136,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       else closeModal();
     }
     playViewEntrance();
+    applyAdminMotion();
   }
 
   // ===== 7. Modals =====
@@ -5564,7 +5811,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       return;
     }
     if (act === 'openUnlock') { openUnlockModal(actEl.dataset.code); return; }
-    if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); closeModal(); render(); return; }
+    if (act === 'logoutAdmin') { sessDel(SESS_ADMIN); adminIntroPlayed = false; adminIntroPending = false; closeModal(); render(); return; }
     if (act === 'stZoom') {
       const src = actEl.dataset.src || actEl.getAttribute('src') || '';
       if (!src) return;
@@ -5787,6 +6034,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       const expect = (DB.settings && DB.settings.admin_pw) || 'duchan-admin';
       if (pw !== expect) { toast('密码错误，请重试', true); return; }
       sessSet(SESS_ADMIN, '1');
+      adminIntroPending = true;
+      adminIntroPlayed = false;
       render();
       return;
     }
@@ -5871,6 +6120,9 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       return;
     }
   });
+
+
+  window.addEventListener('resize', () => { syncAdminTabSlider(false); });
 
   // ===== 9. Boot =====
   render();
