@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.9.2 admin motions -->
+<!-- DUCHAN NFC v5.9.3 remove customer admin return -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -2825,24 +2825,6 @@ body::before {
 .adm-card-ft-right { display: flex; align-items: center; gap: 8px; }
 
 
-.cust-admin-return-bar {
-  display: flex;
-  justify-content: flex-end;
-  padding: 10px 14px 0;
-}
-.cust-admin-return {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(21,22,27,0.88);
-  color: rgba(244,241,234,0.72);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-
 .acct-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4996,8 +4978,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     if (o.loop.locked) {
       document.title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
       const lockedHint = ST.locked ? '<div class="st-readonly-hint has-border-beam" id="stReadonlyHint">本单已完工锁只读</div>' : '';
-      const adminReturn = '<div class="cust-admin-return-bar"><button type="button" class="cust-admin-return" data-magnetic="1" data-act="stationToAdmin">返回管理后台</button></div>';
-      return lockedHint + adminReturn + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
+      return lockedHint + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
 
     // Unfinished => v5.7 two-stage clean Mobile App UI (no admin back button)
@@ -6312,7 +6293,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   function bindV592() {
     if (V592.bound) return;
     V592.bound = true;
-    const PRESS = '.btn.gold, .adm-cta-new, .adm-cta-station, .app-cta-primary, [data-venom="1"], .cust-admin-return';
+    const PRESS = '.btn.gold, .adm-cta-new, .adm-cta-station, .app-cta-primary, [data-venom="1"]';
     document.addEventListener('pointerdown', (e) => {
       if (motionReduced()) return;
       const btn = closestEl(e, PRESS);
