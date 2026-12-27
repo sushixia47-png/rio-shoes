@@ -6162,39 +6162,66 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
 
     function halfWidth(s, dist) {
       const stretch = Math.max(0, Math.min(1, (dist - 18) / 170));
-      const root = 30;
-      const mid = 7.2 - stretch * 1.8;
-      const tip = 5.4;
+      const root = 8.5;
+      const mid = 5.6 - stretch * 1.4;
+      const tip = 4.6;
       let hw;
-      if (s < 0.22) {
-        const u = s / 0.22;
-        // concave fillet: drops fast then eases into the neck
-        const k = Math.pow(u, 0.72);
-        hw = root + (mid + 1.4 - root) * k;
+      if (s < 0.18) {
+        const u = s / 0.18;
+        hw = root + (mid - root) * (u * u * (3 - 2 * u));
       } else if (s < 0.78) {
-        const u = (s - 0.22) / 0.56;
-        hw = (mid + 1.4) + (mid - (mid + 1.4)) * u;
-        hw *= 1 + 0.07 * Math.sin(s * 16.0);
+        hw = mid * (1 + 0.04 * Math.sin(s * 14.0));
       } else {
         const u = (s - 0.78) / 0.22;
         hw = mid + (tip - mid) * u;
-        if (s > 0.93) hw *= 1 - 0.28 * ((s - 0.93) / 0.07);
       }
-      return Math.max(0.7, hw);
+      return Math.max(1.2, hw);
     }
 
-    function ribbon(pts, widthFn, sideShift) {
+    function ribbonEdges(pts, widthFn) {
       const left = [], right = [];
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i];
         const hw = widthFn(p.s, i);
-        const sh = sideShift ? sideShift(p.s) : 0;
-        left.push({ x: p.x + p.nx * (hw + sh), y: p.y + p.ny * (hw + sh) });
-        right.push({ x: p.x + p.nx * (-hw + sh), y: p.y + p.ny * (-hw + sh) });
+        left.push({ x: p.x + p.nx * hw, y: p.y + p.ny * hw });
+        right.push({ x: p.x + p.nx * -hw, y: p.y + p.ny * -hw });
       }
+      return { left, right };
+    }
+
+    function ribbon(pts, widthFn, roundTip) {
+      const edges = ribbonEdges(pts, widthFn);
+      const left = edges.left, right = edges.right;
       ctx.beginPath();
       ctx.moveTo(left[0].x, left[0].y);
       for (let i = 1; i < left.length; i++) ctx.lineTo(left[i].x, left[i].y);
+      if (roundTip && pts.length > 2) {
+        const end = pts[pts.length - 1];
+        const prev = pts[pts.length - 2];
+        let fx = end.x - prev.x, fy = end.y - prev.y;
+        const fl = Math.hypot(fx, fy) || 1;
+        fx /= fl; fy /= fl;
+        const hw = widthFn(end.s, pts.length - 1);
+        const a0 = Math.atan2(left[left.length - 1].y - end.y, left[left.length - 1].x - end.x);
+        const a1 = Math.atan2(right[right.length - 1].y - end.y, right[right.length - 1].x - end.x);
+        // sweep the short way that passes through the forward direction
+        let delta = a1 - a0;
+        while (delta <= -Math.PI) delta += Math.PI * 2;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        const fwd = Math.atan2(fy, fx);
+        let midA = a0 + delta / 2;
+        let diff = midA - fwd;
+        while (diff <= -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        if (Math.abs(diff) > Math.PI / 2) {
+          delta = delta > 0 ? delta - Math.PI * 2 : delta + Math.PI * 2;
+        }
+        const steps = 10;
+        for (let i = 1; i <= steps; i++) {
+          const a = a0 + delta * (i / steps);
+          ctx.lineTo(end.x + Math.cos(a) * hw, end.y + Math.sin(a) * hw);
+        }
+      }
       for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
       ctx.closePath();
     }
@@ -6218,140 +6245,181 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       ctx.clip('evenodd');
     }
 
-    function strandPoints(spine, startS, endS, bulge, sign) {
-      const out = [];
-      const N = 22;
-      for (let i = 0; i <= N; i++) {
-        const u = i / N;
-        const s = startS + (endS - startS) * u;
-        const idx = Math.round(s * (spine.length - 1));
-        const p = spine[Math.max(0, Math.min(spine.length - 1, idx))];
-        const arch = Math.sin(Math.PI * u) * bulge;
-        const base = halfWidth(s, pull) + 2.4;
-        const off = sign * (base + arch);
-        out.push({
-          x: p.x + p.nx * off,
-          y: p.y + p.ny * off,
-          s: u,
-          tx: p.tx, ty: p.ty, nx: p.nx, ny: p.ny
-        });
+    function perimeterOf(el) {
+      const r = el.getBoundingClientRect();
+      const rad = radiusOf(el, r);
+      const l = r.left, t = r.top, rt = r.right, b = r.bottom;
+      const sw = Math.max(0, (rt - l) - 2 * rad);
+      const sh = Math.max(0, (b - t) - 2 * rad);
+      const arc = Math.PI * rad / 2;
+      const lens = [sw, arc, sh, arc, sw, arc, sh, arc];
+      const total = lens.reduce((a, c) => a + c, 0) || 1;
+      function pointAt(s) {
+        s = ((s % total) + total) % total;
+        let i = 0;
+        while (i < lens.length - 1 && s > lens[i]) { s -= lens[i]; i++; }
+        const u = lens[i] <= 0.0001 ? 0 : s / lens[i];
+        if (i === 0) return { x: l + rad + sw * u, y: t, tx: 1, ty: 0 };
+        if (i === 1) {
+          const a = -Math.PI / 2 + (Math.PI / 2) * u;
+          return { x: rt - rad + Math.cos(a) * rad, y: t + rad + Math.sin(a) * rad, tx: -Math.sin(a), ty: Math.cos(a) };
+        }
+        if (i === 2) return { x: rt, y: t + rad + sh * u, tx: 0, ty: 1 };
+        if (i === 3) {
+          const a = 0 + (Math.PI / 2) * u;
+          return { x: rt - rad + Math.cos(a) * rad, y: b - rad + Math.sin(a) * rad, tx: -Math.sin(a), ty: Math.cos(a) };
+        }
+        if (i === 4) return { x: rt - rad - sw * u, y: b, tx: -1, ty: 0 };
+        if (i === 5) {
+          const a = Math.PI / 2 + (Math.PI / 2) * u;
+          return { x: l + rad + Math.cos(a) * rad, y: b - rad + Math.sin(a) * rad, tx: -Math.sin(a), ty: Math.cos(a) };
+        }
+        if (i === 6) return { x: l, y: b - rad - sh * u, tx: 0, ty: -1 };
+        const a = Math.PI + (Math.PI / 2) * u;
+        return { x: l + rad + Math.cos(a) * rad, y: t + rad + Math.sin(a) * rad, tx: -Math.sin(a), ty: Math.cos(a) };
       }
-      return out;
+      function coordOf(px, py) {
+        let best = 0, bestD = Infinity;
+        const steps = 240;
+        for (let i = 0; i <= steps; i++) {
+          const s = total * i / steps;
+          const p = pointAt(s);
+          const d = (p.x - px) * (p.x - px) + (p.y - py) * (p.y - py);
+          if (d < bestD) { bestD = d; best = s; }
+        }
+        return best;
+      }
+      return { total, pointAt, coordOf, rect: r, rad: rad };
+    }
+
+    function borderRun(per, s0, s1) {
+      let d = s1 - s0;
+      const pts = [];
+      const n = Math.max(6, Math.ceil(Math.abs(d) / 2));
+      for (let i = 0; i <= n; i++) pts.push(per.pointAt(s0 + d * (i / n)));
+      return pts;
     }
 
     function drawBody(anchor, tip, dist, bend, alpha) {
       const spine = buildSpine(anchor, tip, bend);
       ctx.save();
       clipOutside(btn);
-      // wide concave root skirt fused to the outer border
-      (function drawSkirt() {
-        const neck = spine[Math.round(spine.length * 0.20)];
-        const spread = 32;
-        const lx = anchor.x - anchor.tx * spread;
-        const ly = anchor.y - anchor.ty * spread;
-        const rx = anchor.x + anchor.tx * spread;
-        const ry = anchor.y + anchor.ty * spread;
-        const nlx = neck.x + neck.nx * halfWidth(neck.s, dist) * 0.9;
-        const nly = neck.y + neck.ny * halfWidth(neck.s, dist) * 0.9;
-        const nrx = neck.x - neck.nx * halfWidth(neck.s, dist) * 0.9;
-        const nry = neck.y - neck.ny * halfWidth(neck.s, dist) * 0.9;
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.quadraticCurveTo(lx + anchor.nx * 10 + anchor.tx * 8, ly + anchor.ny * 10 + anchor.ty * 8, nlx, nly);
-        ctx.lineTo(nrx, nry);
-        ctx.quadraticCurveTo(rx + anchor.nx * 10 - anchor.tx * 8, ry + anchor.ny * 10 - anchor.ty * 8, rx, ry);
-        ctx.quadraticCurveTo(anchor.x + anchor.nx * 1.5, anchor.y + anchor.ny * 1.5, lx, ly);
-        ctx.closePath();
-        const sg = ctx.createLinearGradient(anchor.x, anchor.y, neck.x, neck.y);
-        sg.addColorStop(0, '#0c1018');
-        sg.addColorStop(1, '#1b2433');
-        ctx.fillStyle = sg;
-        ctx.fill();
-        ctx.lineWidth = 0.9;
-        ctx.strokeStyle = 'rgba(212, 180, 122, 0.32)';
-        ctx.stroke();
-      })();
-
       ctx.globalAlpha = alpha;
 
-      const strands = [
-        strandPoints(spine, 0.16, 0.84, 10, 1),
-        strandPoints(spine, 0.20, 0.90, 8.5, -1),
-        strandPoints(spine, 0.30, 0.72, 7, 1)
-      ];
-      strands.forEach((st, si) => {
-        ribbon(st, (s) => {
-          const w = (si === 2 ? 0.55 : 0.85) * Math.sin(Math.PI * Math.min(1, Math.max(0, s)));
-          return Math.max(0.55, Math.min(1.6, 0.45 + w));
-        });
-        ctx.fillStyle = '#1a2230';
-        ctx.fill();
-        ctx.lineWidth = 0.8;
-        ctx.strokeStyle = 'rgba(186, 198, 214, 0.22)';
-        ctx.stroke();
-      });
+      const per = perimeterOf(btn);
+      const sA = per.coordOf(anchor.x, anchor.y);
+      const minSide = Math.min(per.rect.width, per.rect.height);
+      const spread = Math.max(20, Math.min(34, minSide * 0.42));
+      const baseL = per.pointAt(sA - spread);
+      const baseR = per.pointAt(sA + spread);
+      const neck = spine[Math.max(2, Math.round(spine.length * 0.22))];
+      const neckHW = halfWidth(neck.s, dist);
+      let neckL = { x: neck.x + neck.nx * neckHW, y: neck.y + neck.ny * neckHW };
+      let neckR = { x: neck.x - neck.nx * neckHW, y: neck.y - neck.ny * neckHW };
+      const dSame = Math.hypot(neckL.x - baseL.x, neckL.y - baseL.y) + Math.hypot(neckR.x - baseR.x, neckR.y - baseR.y);
+      const dSwap = Math.hypot(neckR.x - baseL.x, neckR.y - baseL.y) + Math.hypot(neckL.x - baseR.x, neckL.y - baseR.y);
+      if (dSwap < dSame) { const tmp = neckL; neckL = neckR; neckR = tmp; }
 
-      ribbon(spine, (s) => halfWidth(s, dist));
+      // skirt: base points stay on the real outer border, fillets leave along the border tangent
+      const run = borderRun(per, sA - spread, sA + spread);
+      ctx.beginPath();
+      ctx.moveTo(run[0].x, run[0].y);
+      for (let i = 1; i < run.length; i++) ctx.lineTo(run[i].x, run[i].y);
+      const towardL = { x: baseR.tx, y: baseR.ty }; // clockwise tangent at baseR points toward increasing s, away from anchor
+      ctx.quadraticCurveTo(
+        baseR.x - baseR.tx * spread * 0.42 + anchor.nx * 3,
+        baseR.y - baseR.ty * spread * 0.42 + anchor.ny * 3,
+        neckR.x, neckR.y
+      );
+      ctx.lineTo(neckL.x, neckL.y);
+      ctx.quadraticCurveTo(
+        baseL.x + baseL.tx * spread * 0.42 + anchor.nx * 3,
+        baseL.y + baseL.ty * spread * 0.42 + anchor.ny * 3,
+        baseL.x, baseL.y
+      );
+      ctx.closePath();
+      const sg = ctx.createLinearGradient(anchor.x, anchor.y, neck.x, neck.y);
+      sg.addColorStop(0, '#0a0c11');
+      sg.addColorStop(1, '#171d28');
+      ctx.fillStyle = sg;
+      ctx.fill();
+
+      function strandFromBorder(offsetArc, endS, bulge, sign) {
+        const start = per.pointAt(sA + offsetArc);
+        const endIdx = Math.max(1, Math.min(spine.length - 1, Math.round(endS * (spine.length - 1))));
+        const end = spine[endIdx];
+        const endHW = halfWidth(end.s, dist) * 0.15;
+        const ex = end.x + end.nx * sign * endHW;
+        const ey = end.y + end.ny * sign * endHW;
+        const midS = 0.42;
+        const midIdx = Math.round(midS * (spine.length - 1));
+        const mid = spine[midIdx];
+        const cx = mid.x + mid.nx * sign * (halfWidth(mid.s, dist) + bulge);
+        const cy = mid.y + mid.ny * sign * (halfWidth(mid.s, dist) + bulge);
+        const pts = [];
+        const N = 20;
+        for (let i = 0; i <= N; i++) {
+          const u = i / N;
+          const v = 1 - u;
+          pts.push({
+            x: v * v * start.x + 2 * v * u * cx + u * u * ex,
+            y: v * v * start.y + 2 * v * u * cy + u * u * ey,
+            s: u
+          });
+        }
+        for (let i = 0; i <= N; i++) {
+          const a = pts[Math.max(0, i - 1)];
+          const b = pts[Math.min(N, i + 1)];
+          let tx = b.x - a.x, ty = b.y - a.y;
+          const len = Math.hypot(tx, ty) || 1;
+          pts[i].tx = tx / len; pts[i].ty = ty / len;
+          pts[i].nx = -pts[i].ty; pts[i].ny = pts[i].tx;
+        }
+        ribbon(pts, (s) => {
+          const belly = Math.sin(Math.PI * Math.min(1, Math.max(0, s)));
+          return 1.05 + belly * 1.15;
+        }, true);
+        ctx.fillStyle = '#121821';
+        ctx.fill();
+      }
+
+      strandFromBorder(-spread * 0.62, 0.78, 11, -1);
+      strandFromBorder(spread * 0.62, 0.84, 10, 1);
+      strandFromBorder(-spread * 0.28, 0.66, 8, -1);
+
+      ribbon(spine, (s) => halfWidth(s, dist), true);
       const g = ctx.createLinearGradient(anchor.x, anchor.y, tip.x, tip.y);
-      g.addColorStop(0, '#0a0d14');
-      g.addColorStop(0.35, '#243044');
-      g.addColorStop(0.7, '#151c28');
-      g.addColorStop(1, '#0d1118');
+      g.addColorStop(0, '#0a0c11');
+      g.addColorStop(0.55, '#171d28');
+      g.addColorStop(1, '#10151e');
       ctx.fillStyle = g;
       ctx.fill();
-      ctx.lineWidth = 1.0;
-      ctx.strokeStyle = 'rgba(212, 180, 122, 0.38)';
+      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = 'rgba(210, 185, 138, 0.28)';
       ctx.stroke();
 
-      // wet highlights inside the body
+      // one soft wet highlight
       ctx.save();
-      ribbon(spine, (s) => halfWidth(s, dist));
+      ribbon(spine, (s) => halfWidth(s, dist), true);
       ctx.clip();
+      const hg = ctx.createLinearGradient(anchor.x, anchor.y, tip.x, tip.y);
+      hg.addColorStop(0, 'rgba(255, 245, 220, 0)');
+      hg.addColorStop(0.35, 'rgba(255, 245, 220, 0.16)');
+      hg.addColorStop(0.8, 'rgba(255, 255, 255, 0.10)');
+      hg.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.beginPath();
       for (let i = 0; i < spine.length; i++) {
         const p = spine[i];
-        const off = halfWidth(p.s, dist) * 0.28;
+        const off = halfWidth(p.s, dist) * 0.22;
         const x = p.x + p.nx * off;
         const y = p.y + p.ny * off;
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(255, 245, 220, 0.20)';
-      ctx.lineWidth = 1.15;
+      ctx.strokeStyle = hg;
+      ctx.lineWidth = 1.6;
       ctx.lineCap = 'round';
       ctx.stroke();
-      ctx.beginPath();
-      for (let i = 0; i < spine.length; i++) {
-        const p = spine[i];
-        const off = -halfWidth(p.s, dist) * 0.22;
-        const x = p.x + p.nx * off;
-        const y = p.y + p.ny * off;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.lineWidth = 0.85;
-      ctx.stroke();
       ctx.restore();
-
-      // two short micro claws near the tip, kept small
-      const end = spine[spine.length - 1];
-      const prev = spine[spine.length - 4];
-      const dirx = end.x - prev.x, diry = end.y - prev.y;
-      const dl = Math.hypot(dirx, diry) || 1;
-      const ux = dirx / dl, uy = diry / dl;
-      [-1, 1].forEach((sign) => {
-        ctx.beginPath();
-        ctx.moveTo(end.x - ux * 7 + (-uy) * sign * 2.2, end.y - uy * 7 + ux * sign * 2.2);
-        ctx.quadraticCurveTo(
-          end.x + ux * 2 + (-uy) * sign * 4.2,
-          end.y + uy * 2 + ux * sign * 4.2,
-          end.x + ux * 7 + (-uy) * sign * 1.4,
-          end.y + uy * 7 + ux * sign * 1.4
-        );
-        ctx.strokeStyle = 'rgba(12, 14, 18, 0.95)';
-        ctx.lineWidth = 1.3;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      });
 
       ctx.restore();
     }
