@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.9.3 remove customer admin return -->
+<!-- DUCHAN NFC v5.9.4 venom symbiote -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -4631,7 +4631,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         tab('patR', '右脚图案') +
       '</div>' +
       '<div style="text-align:center">' +
-        '<button type="button" class="explode-toggle" data-act="explodeToggle" data-cpfx="' + esc(prefix) + '" aria-pressed="' + (exploded ? 'true' : 'false') + '">' +
+        '<button type="button" id="btnExplode" class="explode-toggle" data-venom="1" data-act="explodeToggle" data-cpfx="' + esc(prefix) + '" aria-pressed="' + (exploded ? 'true' : 'false') + '">' +
           (exploded ? '合拢视图' : '爆炸视图') +
         '</button>' +
       '</div>' +
@@ -6017,186 +6017,532 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas, { passive: true });
 
-    let mode = 'idle'; // idle | attached | retracting
-    let btn = null;
-    let bx = 0, by = 0, br = 28;
-    let mx = 0, my = 0;
-    let px = 0, py = 0;
-    let tipW = 18;
-    let raf = 0;
-    let lastFrame = 0;
-    let sleeping = true;
+    const BREAK_DIST = 208;
+    const MAX_PULL = 216;
 
-    // Touch drag state
+    let mode = 'idle'; // idle | armed | pulling | retracting | snapping
+    let btn = null;
+    let mx = 0, my = 0;
+    let tipX = 0, tipY = 0;
+    let lagX = 0, lagY = 0;
+    let lag2X = 0, lag2Y = 0;
+    let pull = 0;
+    let snapT = 0;
+    let raf = 0;
+    let sleeping = true;
+    let particles = [];
+    let armedInside = false;
+
     let touchActive = false;
     let touchId = null;
     let tStartX = 0, tStartY = 0;
     let touchDragging = false;
     let touchCancelled = false;
 
-    window.__DUCHAN_VENOM_DEBUG = () => ({ mode, sleeping, px, py, bx, by, hasBtn: !!btn });
+    window.__DUCHAN_VENOM_DEBUG = () => ({
+      mode, sleeping, pull, mx, my, tipX, tipY,
+      hasBtn: !!btn,
+      tag: btn ? (btn.id || btn.className) : null
+    });
+
     function wake() {
       sleeping = false;
       if (!raf) raf = requestAnimationFrame(frame);
     }
-    function sleepSoon() {
-      // stop loop after retract settles
-      if (mode === 'idle' && Math.hypot(px - bx, py - by) < 0.5) {
-        sleeping = true;
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-      }
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
     }
 
-    function attachTo(el, cx, cy) {
-      if (!el || motionReduced()) return;
-      btn = el;
+    function radiusOf(el, r) {
+      const cs = getComputedStyle(el);
+      const raw = parseFloat(cs.borderTopLeftRadius) || 0;
+      return Math.max(0, Math.min(raw, r.width / 2, r.height / 2));
+    }
+
+    function insideRounded(el, x, y, inset) {
       const r = el.getBoundingClientRect();
-      bx = r.left + r.width / 2;
-      by = r.top + r.height / 2;
-      br = Math.max(18, Math.min(r.width, r.height) * 0.42);
-      mx = cx; my = cy;
-      px = bx; py = by;
-      tipW = Math.max(10, br * 0.55);
-      mode = 'attached';
-      wake();
+      const l = r.left + inset, t = r.top + inset, rt = r.right - inset, b = r.bottom - inset;
+      if (x < l || x > rt || y < t || y > b) return false;
+      const rad = Math.max(0, radiusOf(el, r) - inset);
+      const cx = Math.min(Math.max(x, l + rad), rt - rad);
+      const cy = Math.min(Math.max(y, t + rad), b - rad);
+      const dx = x - cx, dy = y - cy;
+      return dx * dx + dy * dy <= rad * rad + 0.01;
     }
 
-    function setCursor(cx, cy) {
+    function closestOnBorder(el, x, y) {
+      const r = el.getBoundingClientRect();
+      const rad = radiusOf(el, r);
+      const l = r.left, t = r.top, rt = r.right, b = r.bottom;
+      const il = l + rad, ir = rt - rad, it = t + rad, ib = b - rad;
+      let px, py, nx, ny;
+      const inX = x >= il && x <= ir;
+      const inY = y >= it && y <= ib;
+      if (inX && y < it) { px = x; py = t; nx = 0; ny = -1; }
+      else if (inX && y > ib) { px = x; py = b; nx = 0; ny = 1; }
+      else if (inY && x < il) { px = l; py = y; nx = -1; ny = 0; }
+      else if (inY && x > ir) { px = rt; py = y; nx = 1; ny = 0; }
+      else {
+        const ccx = x < il ? il : ir;
+        const ccy = y < it ? it : ib;
+        let dx = x - ccx, dy = y - ccy;
+        const len = Math.hypot(dx, dy) || 1;
+        nx = dx / len; ny = dy / len;
+        px = ccx + nx * rad;
+        py = ccy + ny * rad;
+      }
+      // if pointer is inside, outward normal still points toward nearest edge; flip so normal points out of the box
+      const midX = (l + rt) / 2, midY = (t + b) / 2;
+      if ((px - midX) * nx + (py - midY) * ny < 0) { nx = -nx; ny = -ny; }
+      return { x: px, y: py, nx: nx, ny: ny, tx: -ny, ty: nx, rect: r, rad: rad };
+    }
+
+    function arm(el, cx, cy) {
+      if (!el || el.disabled || motionReduced()) return;
+      btn = el;
       mx = cx; my = cy;
-      if (mode === 'attached') wake();
+      tipX = cx; tipY = cy;
+      lagX = cx; lagY = cy;
+      lag2X = cx; lag2Y = cy;
+      mode = 'armed';
+      armedInside = insideRounded(el, cx, cy, 0);
+      pull = 0;
     }
 
     function retract() {
-      if (mode === 'attached') mode = 'retracting';
+      if (!btn) { mode = 'idle'; return; }
+      if (mode === 'pulling' || mode === 'armed' || mode === 'snapping') mode = 'retracting';
       touchActive = false;
       touchId = null;
       touchDragging = false;
-      touchCancelled = false;
-      btn = null;
       wake();
     }
 
-    function drawTendril(t) {
-      const dx = px - bx;
-      const dy = py - by;
-      const dist = Math.hypot(dx, dy) || 0.0001;
-      const nx = dx / dist;
-      const ny = dy / dist;
-      // soft bend control points
-      const mid = dist * 0.45;
-      const c1x = bx + nx * mid + (-ny) * Math.sin(t * 0.004) * Math.min(18, dist * 0.08);
-      const c1y = by + ny * mid + (nx) * Math.sin(t * 0.004) * Math.min(18, dist * 0.08);
-      const c2x = bx + nx * (dist * 0.78) + (-ny) * Math.sin(t * 0.005 + 1.2) * Math.min(12, dist * 0.05);
-      const c2y = by + ny * (dist * 0.78) + (nx) * Math.sin(t * 0.005 + 1.2) * Math.min(12, dist * 0.05);
-
-      // taper width
-      const baseW = br * 0.9;
-      const endW = Math.max(2.5, tipW * Math.max(0.18, 1 - dist / 420));
-
-      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-      if (dist < 2 && mode !== 'attached') return;
-
-      // gold rim then black core
-      const grad = ctx.createLinearGradient(bx, by, px, py);
-      grad.addColorStop(0, 'rgba(229,193,104,0.55)');
-      grad.addColorStop(0.55, 'rgba(40,32,18,0.92)');
-      grad.addColorStop(1, 'rgba(12,10,8,0.96)');
-
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      // outer gold glow
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, px, py);
-      ctx.strokeStyle = 'rgba(229,193,104,0.28)';
-      ctx.lineWidth = baseW * 1.35;
-      ctx.stroke();
-
-      // body
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, px, py);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = baseW;
-      ctx.stroke();
-
-      // inner black
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, px, py);
-      ctx.strokeStyle = 'rgba(8,7,6,0.92)';
-      ctx.lineWidth = Math.max(endW, baseW * 0.55);
-      ctx.stroke();
-
-      // tip blob
-      const tipGrad = ctx.createRadialGradient(px, py, 0, px, py, endW * 1.8);
-      tipGrad.addColorStop(0, 'rgba(255,236,180,0.55)');
-      tipGrad.addColorStop(0.45, 'rgba(40,30,16,0.95)');
-      tipGrad.addColorStop(1, 'rgba(8,7,6,0)');
-      ctx.beginPath();
-      ctx.fillStyle = tipGrad;
-      ctx.arc(px, py, endW * 1.8, 0, Math.PI * 2);
-      ctx.fill();
+    function bez(p0, p1, p2, p3, s) {
+      const u = 1 - s;
+      return u*u*u*p0 + 3*u*u*s*p1 + 3*u*s*s*p2 + s*s*s*p3;
     }
 
-    function frame(t) {
+    function buildSpine(anchor, tip, bend) {
+      const dx = tip.x - anchor.x;
+      const dy = tip.y - anchor.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      const leave = Math.min(52, Math.max(16, dist * 0.42));
+      const c1 = { x: anchor.x + anchor.nx * leave, y: anchor.y + anchor.ny * leave };
+      const back = Math.min(40, dist * 0.28);
+      const dirx = dx / dist, diry = dy / dist;
+      const c2 = {
+        x: tip.x - dirx * back + bend.x,
+        y: tip.y - diry * back + bend.y
+      };
+      // S: push first control a little sideways opposite to bend so the curve reverses
+      c1.x += -bend.x * 0.55;
+      c1.y += -bend.y * 0.55;
+      const N = 36;
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const s = i / N;
+        pts.push({
+          x: bez(anchor.x, c1.x, c2.x, tip.x, s),
+          y: bez(anchor.y, c1.y, c2.y, tip.y, s),
+          s: s
+        });
+      }
+      for (let i = 0; i <= N; i++) {
+        const a = pts[Math.max(0, i - 1)];
+        const b = pts[Math.min(N, i + 1)];
+        let tx = b.x - a.x, ty = b.y - a.y;
+        const len = Math.hypot(tx, ty) || 1;
+        tx /= len; ty /= len;
+        pts[i].tx = tx; pts[i].ty = ty;
+        pts[i].nx = -ty; pts[i].ny = tx;
+      }
+      return pts;
+    }
+
+    function halfWidth(s, dist) {
+      const stretch = Math.max(0, Math.min(1, (dist - 18) / 170));
+      const root = 30;
+      const mid = 7.2 - stretch * 1.8;
+      const tip = 5.4;
+      let hw;
+      if (s < 0.22) {
+        const u = s / 0.22;
+        // concave fillet: drops fast then eases into the neck
+        const k = Math.pow(u, 0.72);
+        hw = root + (mid + 1.4 - root) * k;
+      } else if (s < 0.78) {
+        const u = (s - 0.22) / 0.56;
+        hw = (mid + 1.4) + (mid - (mid + 1.4)) * u;
+        hw *= 1 + 0.07 * Math.sin(s * 16.0);
+      } else {
+        const u = (s - 0.78) / 0.22;
+        hw = mid + (tip - mid) * u;
+        if (s > 0.93) hw *= 1 - 0.28 * ((s - 0.93) / 0.07);
+      }
+      return Math.max(0.7, hw);
+    }
+
+    function ribbon(pts, widthFn, sideShift) {
+      const left = [], right = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const hw = widthFn(p.s, i);
+        const sh = sideShift ? sideShift(p.s) : 0;
+        left.push({ x: p.x + p.nx * (hw + sh), y: p.y + p.ny * (hw + sh) });
+        right.push({ x: p.x + p.nx * (-hw + sh), y: p.y + p.ny * (-hw + sh) });
+      }
+      ctx.beginPath();
+      ctx.moveTo(left[0].x, left[0].y);
+      for (let i = 1; i < left.length; i++) ctx.lineTo(left[i].x, left[i].y);
+      for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i].x, right[i].y);
+      ctx.closePath();
+    }
+
+    function clipOutside(el) {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const r = el.getBoundingClientRect();
+      const inset = 1;
+      const x = r.left + inset, y = r.top + inset;
+      const w = Math.max(0, r.width - inset * 2);
+      const h = Math.max(0, r.height - inset * 2);
+      const rad = Math.max(0, radiusOf(el, r) - inset);
+      ctx.beginPath();
+      ctx.rect(0, 0, vw, vh);
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+      ctx.clip('evenodd');
+    }
+
+    function strandPoints(spine, startS, endS, bulge, sign) {
+      const out = [];
+      const N = 22;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const s = startS + (endS - startS) * u;
+        const idx = Math.round(s * (spine.length - 1));
+        const p = spine[Math.max(0, Math.min(spine.length - 1, idx))];
+        const arch = Math.sin(Math.PI * u) * bulge;
+        const base = halfWidth(s, pull) + 2.4;
+        const off = sign * (base + arch);
+        out.push({
+          x: p.x + p.nx * off,
+          y: p.y + p.ny * off,
+          s: u,
+          tx: p.tx, ty: p.ty, nx: p.nx, ny: p.ny
+        });
+      }
+      return out;
+    }
+
+    function drawBody(anchor, tip, dist, bend, alpha) {
+      const spine = buildSpine(anchor, tip, bend);
+      ctx.save();
+      clipOutside(btn);
+      // wide concave root skirt fused to the outer border
+      (function drawSkirt() {
+        const neck = spine[Math.round(spine.length * 0.20)];
+        const spread = 32;
+        const lx = anchor.x - anchor.tx * spread;
+        const ly = anchor.y - anchor.ty * spread;
+        const rx = anchor.x + anchor.tx * spread;
+        const ry = anchor.y + anchor.ty * spread;
+        const nlx = neck.x + neck.nx * halfWidth(neck.s, dist) * 0.9;
+        const nly = neck.y + neck.ny * halfWidth(neck.s, dist) * 0.9;
+        const nrx = neck.x - neck.nx * halfWidth(neck.s, dist) * 0.9;
+        const nry = neck.y - neck.ny * halfWidth(neck.s, dist) * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.quadraticCurveTo(lx + anchor.nx * 10 + anchor.tx * 8, ly + anchor.ny * 10 + anchor.ty * 8, nlx, nly);
+        ctx.lineTo(nrx, nry);
+        ctx.quadraticCurveTo(rx + anchor.nx * 10 - anchor.tx * 8, ry + anchor.ny * 10 - anchor.ty * 8, rx, ry);
+        ctx.quadraticCurveTo(anchor.x + anchor.nx * 1.5, anchor.y + anchor.ny * 1.5, lx, ly);
+        ctx.closePath();
+        const sg = ctx.createLinearGradient(anchor.x, anchor.y, neck.x, neck.y);
+        sg.addColorStop(0, '#0c1018');
+        sg.addColorStop(1, '#1b2433');
+        ctx.fillStyle = sg;
+        ctx.fill();
+        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = 'rgba(212, 180, 122, 0.32)';
+        ctx.stroke();
+      })();
+
+      ctx.globalAlpha = alpha;
+
+      const strands = [
+        strandPoints(spine, 0.16, 0.84, 10, 1),
+        strandPoints(spine, 0.20, 0.90, 8.5, -1),
+        strandPoints(spine, 0.30, 0.72, 7, 1)
+      ];
+      strands.forEach((st, si) => {
+        ribbon(st, (s) => {
+          const w = (si === 2 ? 0.55 : 0.85) * Math.sin(Math.PI * Math.min(1, Math.max(0, s)));
+          return Math.max(0.55, Math.min(1.6, 0.45 + w));
+        });
+        ctx.fillStyle = '#1a2230';
+        ctx.fill();
+        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = 'rgba(186, 198, 214, 0.22)';
+        ctx.stroke();
+      });
+
+      ribbon(spine, (s) => halfWidth(s, dist));
+      const g = ctx.createLinearGradient(anchor.x, anchor.y, tip.x, tip.y);
+      g.addColorStop(0, '#0a0d14');
+      g.addColorStop(0.35, '#243044');
+      g.addColorStop(0.7, '#151c28');
+      g.addColorStop(1, '#0d1118');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 1.0;
+      ctx.strokeStyle = 'rgba(212, 180, 122, 0.38)';
+      ctx.stroke();
+
+      // wet highlights inside the body
+      ctx.save();
+      ribbon(spine, (s) => halfWidth(s, dist));
+      ctx.clip();
+      ctx.beginPath();
+      for (let i = 0; i < spine.length; i++) {
+        const p = spine[i];
+        const off = halfWidth(p.s, dist) * 0.28;
+        const x = p.x + p.nx * off;
+        const y = p.y + p.ny * off;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(255, 245, 220, 0.20)';
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < spine.length; i++) {
+        const p = spine[i];
+        const off = -halfWidth(p.s, dist) * 0.22;
+        const x = p.x + p.nx * off;
+        const y = p.y + p.ny * off;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+      ctx.restore();
+
+      // two short micro claws near the tip, kept small
+      const end = spine[spine.length - 1];
+      const prev = spine[spine.length - 4];
+      const dirx = end.x - prev.x, diry = end.y - prev.y;
+      const dl = Math.hypot(dirx, diry) || 1;
+      const ux = dirx / dl, uy = diry / dl;
+      [-1, 1].forEach((sign) => {
+        ctx.beginPath();
+        ctx.moveTo(end.x - ux * 7 + (-uy) * sign * 2.2, end.y - uy * 7 + ux * sign * 2.2);
+        ctx.quadraticCurveTo(
+          end.x + ux * 2 + (-uy) * sign * 4.2,
+          end.y + uy * 2 + ux * sign * 4.2,
+          end.x + ux * 7 + (-uy) * sign * 1.4,
+          end.y + uy * 7 + ux * sign * 1.4
+        );
+        ctx.strokeStyle = 'rgba(12, 14, 18, 0.95)';
+        ctx.lineWidth = 1.3;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function spawnDrops(x, y) {
+      particles = [];
+      for (let i = 0; i < 5; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 0.6 + Math.random() * 1.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          r: 1.1 + Math.random() * 1.1,
+          life: 1
+        });
+      }
+    }
+
+    function drawParticles() {
+      particles.forEach((p) => {
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(8, 10, 14,' + (0.9 * p.life).toFixed(3) + ')';
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(230, 236, 245,' + (0.35 * p.life).toFixed(3) + ')';
+        ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function frame() {
       raf = 0;
       if (sleeping) return;
-      lastFrame = t;
-      const targetX = (mode === 'attached') ? mx : bx;
-      const targetY = (mode === 'attached') ? my : by;
-      const ease = (mode === 'retracting') ? 0.22 : 0.18;
-      px += (targetX - px) * ease;
-      py += (targetY - py) * ease;
-      tipW += (((mode === 'attached') ? 14 : 4) - tipW) * 0.12;
+      clearCanvas();
 
-      const dist = Math.hypot(px - bx, py - by);
-      if (mode === 'retracting' && dist < 1.2) {
+      if (btn && !btn.isConnected) {
+        btn = null;
         mode = 'idle';
-        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+      }
+
+      particles.forEach((p) => {
+        p.x += p.vx; p.y += p.vy;
+        p.vx *= 0.96; p.vy *= 0.96;
+        p.life -= 0.045;
+      });
+      particles = particles.filter((p) => p.life > 0);
+
+      if (!btn || mode === 'idle') {
+        if (particles.length) { drawParticles(); raf = requestAnimationFrame(frame); return; }
         sleeping = true;
         return;
       }
-      if (mode === 'idle' && dist < 0.5) {
-        sleeping = true;
-        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-        return;
+
+      const inside = insideRounded(btn, mx, my, 0);
+      const anchor = closestOnBorder(btn, mx, my);
+      const edgeDist = Math.hypot(mx - anchor.x, my - anchor.y);
+
+      if (mode === 'armed') {
+        if (!inside && edgeDist > 3) {
+          mode = 'pulling';
+          tipX = anchor.x; tipY = anchor.y;
+          lagX = anchor.x; lagY = anchor.y;
+          lag2X = anchor.x; lag2Y = anchor.y;
+        } else {
+          if (particles.length) drawParticles();
+          sleeping = particles.length === 0;
+          if (!sleeping) raf = requestAnimationFrame(frame);
+          return;
+        }
       }
-      drawTendril(t);
+
+      if (mode === 'pulling' && inside) {
+        mode = 'retracting';
+      }
+
+      if (mode === 'pulling') {
+        const d = Math.hypot(mx - anchor.x, my - anchor.y);
+        if (d > BREAK_DIST) {
+          mode = 'snapping';
+          snapT = 0;
+          spawnDrops(tipX, tipY);
+        }
+      }
+
+      const followX = mx;
+      const followY = my;
+      if (mode === 'pulling') {
+        tipX += (followX - tipX) * 0.34;
+        tipY += (followY - tipY) * 0.34;
+        lagX += (tipX - lagX) * 0.16;
+        lagY += (tipY - lagY) * 0.16;
+        lag2X += (lagX - lag2X) * 0.12;
+        lag2Y += (lagY - lag2Y) * 0.12;
+      } else if (mode === 'retracting' || mode === 'snapping') {
+        const home = closestOnBorder(btn, tipX, tipY);
+        const speed = mode === 'snapping' ? 0.28 : 0.2;
+        tipX += (home.x - tipX) * speed;
+        tipY += (home.y - tipY) * speed;
+        lagX += (tipX - lagX) * 0.22;
+        lagY += (tipY - lagY) * 0.22;
+        if (mode === 'snapping') snapT += 1;
+      }
+
+      const liveAnchor = closestOnBorder(btn, (mode === 'pulling' ? mx : tipX), (mode === 'pulling' ? my : tipY));
+      let dist = Math.hypot(tipX - liveAnchor.x, tipY - liveAnchor.y);
+      if (mode === 'pulling' && dist > MAX_PULL) {
+        const k = MAX_PULL / dist;
+        tipX = liveAnchor.x + (tipX - liveAnchor.x) * k;
+        tipY = liveAnchor.y + (tipY - liveAnchor.y) * k;
+        dist = MAX_PULL;
+      }
+      pull = dist;
+
+      // bend from lag relative to the straight pull, plus a sideways component so a settled diagonal pull still curves
+      let bendX = (lag2X - (liveAnchor.x + tipX) / 2) * 0.9;
+      let bendY = (lag2Y - (liveAnchor.y + tipY) / 2) * 0.9;
+      const pdx = tipX - liveAnchor.x, pdy = tipY - liveAnchor.y;
+      const plen = Math.hypot(pdx, pdy) || 1;
+      const side = (liveAnchor.nx * (pdy / plen) - liveAnchor.ny * (pdx / plen));
+      const curve = Math.max(-16, Math.min(16, side * Math.min(28, dist * 0.18)));
+      bendX += (-pdy / plen) * curve;
+      bendY += (pdx / plen) * curve;
+
+      if ((mode === 'retracting' || mode === 'snapping') && dist < 1.6) {
+        mode = insideRounded(btn, mx, my, 0) ? 'armed' : 'idle';
+        if (mode === 'idle') btn = null;
+        if (!particles.length) {
+          sleeping = true;
+          clearCanvas();
+          return;
+        }
+      }
+
+      let alpha = 1;
+      let drawDist = dist;
+      if (mode === 'snapping') {
+        alpha = Math.max(0.15, 1 - snapT / 16);
+        drawDist = dist;
+      }
+      if (dist > 2.2 && (mode === 'pulling' || mode === 'retracting' || mode === 'snapping')) {
+        // stop a few px before the pointer so the tip does not cover the click
+        const tip = { x: tipX, y: tipY };
+        const back = Math.min(6, dist * 0.06);
+        tip.x -= (tipX - liveAnchor.x) / (dist || 1) * back;
+        tip.y -= (tipY - liveAnchor.y) / (dist || 1) * back;
+        drawBody(liveAnchor, tip, drawDist, { x: bendX, y: bendY }, alpha);
+      }
+      if (particles.length) drawParticles();
+
+      const settledArmed = mode === 'armed' && particles.length === 0;
+      if (settledArmed) { sleeping = true; return; }
       raf = requestAnimationFrame(frame);
     }
 
-    // ---- Mouse (fine pointer) ----
     document.addEventListener('mouseenter', (e) => {
       if (!isFinePointer()) return;
       const el = closestEl(e, '[data-venom="1"]');
       if (!el || el.disabled) return;
-      const r = el.getBoundingClientRect();
-      attachTo(el, e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
-      setCursor(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+      arm(el, e.clientX, e.clientY);
     }, true);
 
     document.addEventListener('mousemove', (e) => {
       if (!isFinePointer()) return;
-      if (mode !== 'attached') {
-        const el = closestEl(e, '[data-venom="1"]');
-        if (el && !el.disabled) attachTo(el, e.clientX, e.clientY);
+      mx = e.clientX; my = e.clientY;
+      const over = closestEl(e, '[data-venom="1"]');
+      if (over && !over.disabled && over !== btn) {
+        arm(over, e.clientX, e.clientY);
         return;
       }
-      setCursor(e.clientX, e.clientY);
+      if (!btn) {
+        if (over && !over.disabled) arm(over, e.clientX, e.clientY);
+        return;
+      }
+      if (mode === 'armed' || mode === 'pulling' || mode === 'retracting' || mode === 'snapping') wake();
     }, { passive: true });
 
     document.addEventListener('mouseleave', (e) => {
+      // leaving a venom element must NOT break the strand; only leaving the window does
       if (!isFinePointer()) return;
-      const el = closestEl(e, '[data-venom="1"]');
-      if (el && mode === 'attached') retract();
+      if (e.target === document.documentElement || e.target === document.body) {
+        if (mode === 'pulling' || mode === 'armed') retract();
+      }
     }, true);
+    document.documentElement.addEventListener('mouseleave', () => {
+      if (mode === 'pulling' || mode === 'armed') retract();
+    });
 
-    // ---- Touch venom: press + drag from venom button ----
     document.addEventListener('touchstart', (e) => {
-      if (isFinePointer()) return; // mouse path handles desktop
+      if (isFinePointer()) return;
       if (motionReduced() || !e.touches || e.touches.length !== 1) return;
       const t = e.touches[0];
       const el = closestEl(e, '[data-venom="1"]');
@@ -6207,8 +6553,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       tStartY = t.clientY;
       touchDragging = false;
       touchCancelled = false;
-      // prepare but do not attach yet — wait for drag intent so tap still clicks
-      btn = el;
+      arm(el, t.clientX, t.clientY);
     }, { passive: true });
 
     document.addEventListener('touchmove', (e) => {
@@ -6220,43 +6565,49 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       if (!t) return;
       const dx = t.clientX - tStartX;
       const dy = t.clientY - tStartY;
-      const dist = Math.hypot(dx, dy);
-
-      // Vertical scroll intent before drag engages → cancel venom
       if (!touchDragging && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.15) {
         touchCancelled = true;
         touchActive = false;
         btn = null;
+        mode = 'idle';
+        clearCanvas();
         return;
       }
-
-      if (!touchDragging && dist > 14) {
-        touchDragging = true;
-        if (btn) attachTo(btn, tStartX, tStartY);
-      }
-      if (touchDragging && mode === 'attached') {
-        setCursor(t.clientX, t.clientY);
-        // prevent page scroll while pulling venom
-        if (e.cancelable) e.preventDefault();
+      mx = t.clientX; my = t.clientY;
+      if (!touchDragging && Math.hypot(dx, dy) > 10) touchDragging = true;
+      if (touchDragging && btn) {
+        const outside = !insideRounded(btn, t.clientX, t.clientY, 0);
+        if (outside) {
+          if (mode === 'armed' || mode === 'retracting') mode = 'pulling';
+          wake();
+          if (e.cancelable) e.preventDefault();
+        } else {
+          wake();
+        }
       }
     }, { passive: false });
 
     function endTouch() {
-      if (!touchActive && !touchDragging) return;
-      if (touchDragging || mode === 'attached') retract();
+      if (!touchActive && !touchDragging && mode !== 'pulling') return;
+      if (mode === 'pulling' || touchDragging) retract();
       else {
         touchActive = false;
         touchId = null;
         touchDragging = false;
         touchCancelled = false;
-        btn = null;
+        if (mode === 'armed') { mode = 'idle'; btn = null; }
       }
+      touchActive = false;
+      touchDragging = false;
     }
     document.addEventListener('touchend', endTouch, { passive: true });
     document.addEventListener('touchcancel', endTouch, { passive: true });
 
     window.addEventListener('blur', () => {
-      if (mode === 'attached') retract();
+      if (mode === 'pulling' || mode === 'armed') retract();
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (btn && mode === 'pulling') wake();
     }, { passive: true });
   }
 
