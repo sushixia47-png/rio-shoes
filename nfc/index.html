@@ -8,7 +8,7 @@
 <meta property="og:type" content="website" />
 <meta name="description" content="DUCHAN 3D 高定数字护照，记录专属鞋款的工艺与交付。" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.9.6 optional design note and egg -->
+<!-- DUCHAN NFC v5.9.7 pure customer passport -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -1577,17 +1577,6 @@ body::before {
 
 
 /* ===== v5.6.2 mobile station ===== */
-.st-readonly-hint {
-  margin: 10px 14px 0;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: rgba(78,168,133,0.12);
-  border: 1px solid rgba(78,168,133,0.38);
-  color: #b7f0d6;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-}
 .st-lock-actions {
   display: flex;
   align-items: center;
@@ -5073,8 +5062,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     // Locked => Pure passwordless read-only customer page!
     if (o.loop.locked) {
       updateShareMeta(o);
-      const lockedHint = ST.locked ? '<div class="st-readonly-hint has-border-beam" id="stReadonlyHint">本单已完工锁只读</div>' : '';
-      return lockedHint + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
+      return '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
 
     // Unfinished => v5.7 two-stage clean Mobile App UI (no admin back button)
