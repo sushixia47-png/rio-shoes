@@ -2,9 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta property="og:title" content="DUCHAN 3D · NFC 专属数字护照" />
+<meta property="og:description" content="DUCHAN 3D 高定数字护照，记录专属鞋款的工艺与交付。" />
+<meta property="og:type" content="website" />
+<meta name="description" content="DUCHAN 3D 高定数字护照，记录专属鞋款的工艺与交付。" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.9.4 venom symbiote -->
+<!-- DUCHAN NFC v5.9.5 14 optimizations -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -3867,6 +3871,36 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   .btn-squash.is-pressed { scale: 1; }
 }
 
+
+.passport-skel { max-width: 520px; margin: 28px auto; padding: 18px; }
+.ps-top, .ps-hero, .ps-line, .ps-card { border-radius: 16px; background: linear-gradient(90deg, #16130e, #2a2418, #16130e); background-size: 200% 100%; animation: psShine 1.4s ease infinite; border: 1px solid rgba(214,182,118,.22); }
+.ps-top { height: 28px; width: 62%; margin: 0 auto 18px; }
+.ps-hero { height: 280px; margin-bottom: 16px; }
+.ps-line { height: 16px; margin: 10px 0; }
+.ps-line.short { width: 46%; }
+.ps-card { height: 88px; margin-top: 14px; }
+.ps-card.sm { height: 64px; }
+@keyframes psShine { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.media-fallback { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #e5c168; background: radial-gradient(circle at 50% 30%, rgba(214,182,118,.16), transparent 62%), #0c0d12; }
+.media-fallback-mark { width: 64px; height: 64px; border-radius: 18px; border: 1px solid rgba(229,193,104,.7); display: grid; place-items: center; font-weight: 800; font-size: 28px; color: #f5dc93; }
+.media-fallback-brand { letter-spacing: .28em; font-size: 18px; font-weight: 700; }
+.media-fallback-sub { color: #f4efe4; font-size: 14px; }
+.media-fallback-note { color: #b9a57a; font-size: 12px; letter-spacing: .08em; }
+.brand-missing-card { border: 1px solid rgba(214,182,118,.35); background: linear-gradient(180deg, #16130e, #0b0c11); }
+.story-card .story-body { font-size: 13.5px; color: #dbe1ef; line-height: 1.75; }
+.passport-meta-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(214,182,118,.16); font-size: 13px; color: #cbb98a; }
+.passport-meta-row b { color: #f4efe4; font-weight: 650; }
+.sync-fixed-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 10px 14px; background: #3a2410; color: #ffe7b0; border-bottom: 1px solid #e5c168; font-size: 13px; font-weight: 700; }
+.detail-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0 12px; }
+.detail-qr svg { background: #fff; border-radius: 8px; padding: 6px; }
+.detail-qr-cap { font-size: 12px; color: #cbb98a; }
+.adm-sort { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.backlog-tag { display: inline-flex; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #f0d59a; border: 1px solid rgba(229,193,104,.45); }
+.backlog-tag.hot { color: #ffd0c2; border-color: rgba(232,120,90,.6); }
+.issue-list { margin: 0; padding-left: 18px; line-height: 1.8; }
+.zoom-tools { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 3; }
+.st-zoom-mask { touch-action: none; }
+
 </style>
 </head>
 <body>
@@ -3906,7 +3940,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   }
   function safeSet(k, v) {
     MEM[k] = String(v);
-    try { localStorage.setItem(k, String(v)); } catch (e) {}
+    try { localStorage.setItem(k, String(v)); } catch (e) {
+      const quota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+      toast(quota ? '本机缓存已满，请先同步云端后再继续' : ('本机保存失败：' + (e && e.message ? e.message : '未知错误')), true);
+    }
   }
   function safeDel(k) {
     delete MEM[k];
@@ -4025,7 +4062,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     const _petOrder = _petRoute.mode === 'shoe' ? findOrder(_petRoute.code) : null;
     const _isFinalCust = _petRoute.mode === 'shoe' && _petOrder && _petOrder.loop && _petOrder.loop.locked;
     const _isMobile = window.innerWidth <= 640;
-    if (_petRoute.mode === 'station' || (_petRoute.mode === 'shoe' && !_isFinalCust) || (_petRoute.mode === 'admin' && _isMobile)) {
+    if (_isFinalCust || _petRoute.mode === 'station' || (_petRoute.mode === 'shoe' && !_isFinalCust) || (_petRoute.mode === 'admin' && _isMobile)) {
       root.innerHTML = '';
       return;
     }
@@ -4194,7 +4231,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         const img = new Image();
         img.onerror = () => reject(new Error('图片格式不支持'));
         img.onload = () => {
-          const maxSide = 800;
+          const maxSide = 1400;
           let w = img.width, h = img.height;
           if (w > maxSide || h > maxSide) {
             if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
@@ -4206,7 +4243,14 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
           ctx.fillStyle = '#0e1118';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(cv.toDataURL('image/jpeg', 0.75));
+          let quality = 0.86;
+          let out = cv.toDataURL('image/jpeg', quality);
+          const limit = 420 * 1024;
+          while (out.length > limit && quality > 0.48) {
+            quality -= 0.08;
+            out = cv.toDataURL('image/jpeg', quality);
+          }
+          resolve(out);
         };
         img.src = reader.result;
       };
@@ -4491,6 +4535,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
   // ===== 4. Routing & UI State =====
   const UI = {
     filter: 'all', // all | active | locked
+    sort: 'updated',
     search: '',
     detailCode: null,
     lrState: {} // { [prefix]: { eff: 'left'|'right', pat: 'left'|'right', eggOpen: bool } }
@@ -4542,13 +4587,22 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     const progress = o.loop.locked || doneCount === 4
       ? (doneCount + ' / 4 已完成')
       : (doneCount + ' / 4 制作中');
+    const doneTimes = STEPS.map(st => {
+      const rec = o.loop.steps[st.key] || {};
+      return rec.done ? parseTimeMs(stepDoneTime(rec)) : null;
+    }).filter(v => v);
+    let disordered = false;
+    for (let i = 1; i < doneTimes.length; i++) {
+      if (doneTimes[i] < doneTimes[i - 1]) disordered = true;
+    }
+    const hideTimes = !!o.loop.locked && disordered;
     const rows = STEPS.map((st, idx) => {
       const rec = o.loop.steps[st.key] || {};
       const done = !!rec.done;
       const current = !done && next && next.key === st.key;
       const state = done ? 'done' : (current ? 'doing' : 'todo');
       const status = done ? '已完成' : (current ? '进行中' : '待开始');
-      const time = done ? stepDoneTime(rec) : '';
+      const time = (done && !hideTimes) ? stepDoneTime(rec) : '';
       const dot = done
         ? '<span class="tl-dot done"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.6 8.2 6.6 11.1 12.4 4.8" stroke="#4EA885" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
         : '<span class="tl-dot ' + state + '"></span>';
@@ -4578,14 +4632,17 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     const effR = o.effect_right || '';
     const patL = o.pattern_left || '';
     const patR = o.pattern_right || '';
-    const view = st.view || 'effL';
     const mediaMap = {
-      effL: { src: effL, label: '左脚效果图', empty: '暂未上传左脚效果图', kind: 'effect' },
-      effR: { src: effR, label: '右脚效果图', empty: '暂未上传右脚效果图', kind: 'effect' },
-      patL: { src: patL, label: '左脚图案', empty: '暂未上传左脚图案', kind: 'pattern' },
-      patR: { src: patR, label: '右脚图案', empty: '暂未上传右脚图案', kind: 'pattern' }
+      effL: { src: effL, label: '左脚效果图', empty: '', kind: 'effect' },
+      effR: { src: effR, label: '右脚效果图', empty: '', kind: 'effect' },
+      patL: { src: patL, label: '左脚图案', empty: '', kind: 'pattern' },
+      patR: { src: patR, label: '右脚图案', empty: '', kind: 'pattern' }
     };
+    const availableViews = ['effL', 'effR', 'patL', 'patR'].filter(k => mediaMap[k].src);
+    let view = st.view || 'effL';
+    if (!mediaMap[view] || !mediaMap[view].src) view = availableViews[0] || 'effL';
     const cur = mediaMap[view] || mediaMap.effL;
+    const noMedia = availableViews.length === 0;
     const eggText = getEggText(o);
     const tab = (key, label) => '<button type="button" class="media-tab ' + (view === key ? 'active' : '') + '" data-cview="' + key + '" data-cpfx="' + esc(prefix) + '">' + label + '</button>';
 
@@ -4619,31 +4676,24 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
             (o.order_no ? '<div class="lb-edition">EDITION · ' + esc(o.order_no) + '</div>' : '') +
             (cur.src
               ? '<img class="swap-in lightbox-img" src="' + esc(cur.src) + '" alt="' + esc(cur.label) + '" data-act="stZoom" data-src="' + esc(cur.src) + '" />'
-              : '<div class="media-empty">' + esc(cur.empty) + '</div>') +
+              : '<div class="media-fallback" id="custMediaFallback"><div class="media-fallback-mark">D</div><div class="media-fallback-brand">DUCHAN 3D</div><div class="media-fallback-sub">高定数字护照</div><div class="media-fallback-note">参数化晶格 · 专属工艺档案</div></div>') +
           '</div>' +
-          '<div class="lightbox-caption">' + esc(caption) + '</div>' +
+          '<div class="lightbox-caption">' + esc(noMedia ? 'DUCHAN 3D · 高定数字护照' : caption) + '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="media-tabs seg" role="tablist">' +
-        tab('effL', '左脚效果图') +
-        tab('effR', '右脚效果图') +
-        tab('patL', '左脚图案') +
-        tab('patR', '右脚图案') +
-      '</div>' +
-      '<div style="text-align:center">' +
+      (availableViews.length > 1 ? ('<div class="media-tabs seg" role="tablist">' +
+        availableViews.map(k => tab(k, mediaMap[k].label)).join('') +
+      '</div>') : '') +
+      (noMedia ? '' : ('<div style="text-align:center">' +
         '<button type="button" id="btnExplode" class="explode-toggle" data-venom="1" data-act="explodeToggle" data-cpfx="' + esc(prefix) + '" aria-pressed="' + (exploded ? 'true' : 'false') + '">' +
           (exploded ? '合拢视图' : '爆炸视图') +
         '</button>' +
-      '</div>' +
+      '</div>')) +
       '<div class="explode-stage" aria-hidden="' + (exploded ? 'false' : 'true') + '">' +
-        explodeItems.map(function(it) {
-          if (it.src) {
+        explodeItems.filter(function(it) { return !!it.src; }).map(function(it) {
             return '<button type="button" class="explode-tile" data-act="stZoom" data-src="' + esc(it.src) + '">' +
               '<img src="' + esc(it.src) + '" alt="' + esc(it.label) + '" />' +
               '<span class="explode-label">' + esc(it.label) + '</span></button>';
-          }
-          return '<div class="explode-tile"><div class="explode-empty">' + esc(it.empty || '暂无') + '</div>' +
-            '<span class="explode-label">' + esc(it.label) + '</span></div>';
         }).join('') +
       '</div>' +
 
@@ -4665,6 +4715,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
           '</div>' +
         '</div>'
       ) : '') +
+
+      storyCardsHtml(o) +
+      passportMetaHtml(o) +
+      '<div style="text-align:center;margin:12px 0 4px"><button type="button" class="btn gold" id="btnSaveMemory" data-act="saveMemoryCard" data-code="' + esc(o.code) + '">保存专属纪念卡</button></div>' +
 
       // Design Note moved below the egg so the timeline sits directly between the slider and the egg
       (o.design_note ? (
@@ -4791,7 +4845,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
           (isDone
             ? '<span class="pill ok">已完成</span>'
             : (shoeMode && timing
-              ? '<button type="button" class="btn gold" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '完成并闭环锁单' : '完成本工序') + '</button>'
+              ? '<button type="button" class="btn gold" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + finishActionLabel(o, s.key) + '</button>'
               : (shoeMode
                 ? '<div class="shoe-step-actions"><button type="button" class="btn ghost-gold sm" data-act="shoeStartStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">开始计时</button><button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button></div>'
                 : '<button type="button" class="btn ' + (isNext ? 'gold' : '') + ' sm" ' + (canClick ? '' : 'disabled') + ' data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + s.key + '">' + (s.key === 'gift' ? '确认锁单' : '打勾完成') + '</button>'))) +
@@ -4835,7 +4889,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     const activeCount = all.filter(o => !o.loop?.locked).length;
     const lockedCount = all.filter(o => !!o.loop?.locked).length;
     const q = UI.search.trim().toLowerCase();
-    const list = all.filter(o => {
+    let list = all.filter(o => {
       if (UI.filter === 'active' && o.loop?.locked) return false;
       if (UI.filter === 'locked' && !o.loop?.locked) return false;
       if (q) {
@@ -4843,6 +4897,23 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         if (!hay.includes(q)) return false;
       }
       return true;
+    });
+    const sortKey = UI.sort || 'updated';
+    const createdMs = (o) => {
+      const times = [];
+      STEPS.forEach(s => {
+        const rec = (o.loop && o.loop.steps && o.loop.steps[s.key]) || {};
+        const ms = parseTimeMs(rec.startedAt || rec.time || rec.completedAt || '');
+        if (ms) times.push(ms);
+      });
+      if (times.length) return Math.min.apply(null, times);
+      return Number(o.updated_at) || 0;
+    };
+    const lockedMs = (o) => parseTimeMs((o.loop && o.loop.locked_at) || '') || 0;
+    list = list.slice().sort((a, b) => {
+      if (sortKey === 'locked') return lockedMs(b) - lockedMs(a);
+      if (sortKey === 'created') return createdMs(b) - createdMs(a);
+      return (Number(b.updated_at) || 0) - (Number(a.updated_at) || 0);
     });
 
     const hasTok = Boolean(ghGetToken());
@@ -4855,6 +4926,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       ? '<button type="button" class="' + syncCls + '" data-act="retryPush"><i></i>' + syncLbl + '</button>'
       : '<span class="' + syncCls + '"><i></i>' + syncLbl + '</span>';
 
+    const sortBar = '<div class="adm-sort" id="admSortBar">' +
+      [['updated','最近更新'],['locked','锁单时间'],['created','创建时间']].map(pair =>
+        '<button type="button" class="btn sm' + ((UI.sort || 'updated') === pair[0] ? ' gold' : '') + '" data-sort="' + pair[0] + '">' + pair[1] + '</button>'
+      ).join('') + '</div>';
     const cards = list.length ? list.map((o, idx) => {
       ensureOrderShape(o);
       const url = getOrderUrl(o.code);
@@ -4868,9 +4943,30 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         return '<div class="adm-bar ' + cls + '"></div>';
       }).join('');
       const thumb = o.effect_left || o.effect_image || o.effect_right || '';
-      const statusPill = locked
+      let backlog = '';
+      if (!locked) {
+        const cur = nextStep;
+        let since = 0;
+        if (cur) {
+          const rec = o.loop.steps[cur.key] || {};
+          since = parseTimeMs(rec.startedAt || '') || 0;
+          if (!since) {
+            const idx = STEPS.findIndex(s => s.key === cur.key);
+            for (let i = idx - 1; i >= 0; i--) {
+              const prev = o.loop.steps[STEPS[i].key] || {};
+              const ms = parseTimeMs(stepDoneTime(prev) || '');
+              if (ms) { since = ms; break; }
+            }
+          }
+          if (!since) since = Number(o.updated_at) || 0;
+        }
+        const hours = since ? (Date.now() - since) / 3600000 : 0;
+        if (hours >= 48) backlog = '<span class="backlog-tag hot">积压 48h+</span>';
+        else if (hours >= 24) backlog = '<span class="backlog-tag">停留 24h+</span>';
+      }
+      const statusPill = (locked
         ? '<span class="adm-status-pill ok">已锁只读</span>'
-        : '<span class="adm-status-pill gold">' + done + '/4 ' + esc(nextStep ? nextStep.name : '进行中') + '</span>';
+        : '<span class="adm-status-pill gold">' + done + '/4 ' + esc(nextStep ? nextStep.name : '进行中') + '</span>') + backlog;
       const subLine = [o.order_no || o.code, formatSize(o.size), o.feet].filter(Boolean).join(' · ');
       const stepLines = STEPS.map(st => {
         const rec = o.loop.steps[st.key] || {};
@@ -4893,6 +4989,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
           '<button type="button" class="adm-copy-pill" data-magnetic="1" data-act="copyUrl" data-url="' + esc(url) + '">复制 NFC 链接</button>' +
           '<div class="adm-card-ft-right">' +
             '<button type="button" class="adm-del-btn" data-act="askDeleteOrder" data-code="' + esc(o.code) + '">删除</button>' +
+            '<button type="button" class="adm-manage-btn" data-act="flipProgress" data-code="' + esc(o.code) + '">看进度</button>' +
             '<button type="button" class="adm-manage-btn" data-act="openDetail" data-code="' + esc(o.code) + '">管理进度</button>' +
           '</div>' +
         '</div>' +
@@ -4951,7 +5048,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '</div>' +
         '<div class="adm-search"><input type="search" id="searchInput" placeholder="搜索订单号、客户名、短码..." value="' + esc(UI.search) + '" /></div>' +
       '</div>' +
-      '<div class="adm-grid">' + (((!GH_STATE.booted && !all.length) || GH_STATE.refreshing) ? renderAdminSkeleton() : cards) + '</div>' +
+      sortBar + '<div class="adm-grid">' + (((!GH_STATE.booted && !all.length) || GH_STATE.refreshing) ? renderAdminSkeleton() : cards) + '</div>' +
     '</main>';
   }
 
@@ -4959,16 +5056,15 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     const o = findOrder(code);
     if (!o && !GH_STATE.booted) {
       document.title = '正在加载专属护照 · DUCHAN 3D';
-      return '<div class="gate-wrap"><div class="gate-card" style="text-align:center"><div style="font-size:32px;margin-bottom:8px">☁️</div><div class="gate-title">正在加载专属护照...</div><div class="gate-sub">正在从云端同步最新数据，请稍候</div></div></div>';
+      return '<div class="passport-skel" id="passportSkeleton" aria-hidden="true"><div class="ps-top"></div><div class="ps-hero"></div><div class="ps-line"></div><div class="ps-line short"></div><div class="ps-card"></div><div class="ps-card sm"></div></div>';
     }
     if (!o) {
       document.title = '未找到该专属页面 · DUCHAN 3D';
-      return '<div class="gate-wrap">' +
-        '<div class="gate-card" style="text-align:center">' +
-          '<div style="font-size:36px;margin-bottom:8px">🔍</div>' +
-          '<div class="gate-title">未找到该专属页面</div>' +
-          '<div class="gate-sub">短码 <b>' + esc(code) + '</b> 对应的订单尚未同步或不存在，请确认链接是否正确。</div>' +
-          '<button type="button" class="btn gold full" data-act="refreshCloud">重新拉取云端数据</button>' +
+      return '<div class="gate-wrap brand-missing">' +
+        '<div class="gate-card brand-missing-card" style="text-align:center">' +
+          '<div class="media-fallback-mark">D</div>' +
+          '<div class="gate-title">这份专属护照暂时无法打开</div>' +
+          '<div class="gate-sub">请联系门店核对芯片与链接，我们会协助您重新开启专属数字护照。</div>' +
         '</div>' +
       '</div>';
     }
@@ -4976,7 +5072,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
 
     // Locked => Pure passwordless read-only customer page!
     if (o.loop.locked) {
-      document.title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
+      updateShareMeta(o);
       const lockedHint = ST.locked ? '<div class="st-readonly-hint has-border-beam" id="stReadonlyHint">本单已完工锁只读</div>' : '';
       return lockedHint + '<div id="clCustomerOnly">' + renderCustomerPage(o, 'cust_' + o.code) + '</div>';
     }
@@ -5159,7 +5255,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         bottomBarHtml = '<div class="app-done-pill-bar">✓ ' + esc(curStep.name) + ' 已完成' + (SHOW_TIMER_UI && rec.durationText ? ' · 用时 ' + esc(rec.durationText) : '') + '</div>';
       }
     } else if (timing || !SHOW_TIMER_UI) {
-      bottomBarHtml = '<button type="button" class="app-cta-primary" id="shoeFinishBtn" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + curStep.key + '">' + (curStep.key === 'gift' ? '完成并闭环锁单' : '完成本工序') + '</button>';
+      bottomBarHtml = '<button type="button" class="app-cta-primary" id="shoeFinishBtn" data-act="doStep" data-code="' + esc(o.code) + '" data-step="' + curStep.key + '">' + finishActionLabel(o, curStep.key) + '</button>';
     } else {
       bottomBarHtml =
         '<button type="button" class="app-cta-primary" id="shoeStartBtn" data-act="shoeStartStep" data-code="' + esc(o.code) + '" data-step="' + curStep.key + '">开始计时</button>' +
@@ -5334,6 +5430,18 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
 
   async function completeStationStep(o, stepKey) {
     ensureOrderShape(o);
+    if (!skipApproved) {
+      const missing = previousStepsMissing(o, stepKey);
+      if (missing.length) {
+        openSkipModal(o.code, stepKey, missing, 'station');
+        return;
+      }
+    }
+    skipApproved = false;
+    if (stepKey === 'gift') {
+      const issues = lockIssues(o);
+      if (issues.length) { showIssueModal('暂不能闭环锁单', issues); return; }
+    }
     const sObj = STEPS.find(x => x.key === stepKey);
     const rec = o.loop.steps[stepKey] || {};
     const nowMs = Date.now();
@@ -5614,14 +5722,14 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       } else if (!SHOW_TIMER_UI) {
         actionBar = '<div class="st-state-row doing">' +
           '<span class="pill">当前工序：' + esc(curStepObj.name) + '</span>' +
-          '<button type="button" class="btn gold lg" id="stFinishBtn" data-act="stationFinishNow">完成本工序（' + esc(curStepObj.name) + '）</button>' +
+          '<button type="button" class="btn gold lg" id="stFinishBtn" data-act="stationFinishNow">' + esc(finishActionLabel(ST.code ? findOrder(ST.code) : null, ST.step)) + '</button>' +
         '</div>';
       } else if (rec.startedAt) {
         const startMs = rec.startedMs || parseTimeMs(rec.startedAt) || Date.now();
         const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
         actionBar = '<div class="st-state-row doing">' +
           '<div class="st-timer-badge">进行中 · 已用时 <b id="stLiveTimer">' + formatTimerMMSS(elapsedSec) + '</b></div>' +
-          '<button type="button" class="btn gold lg" id="stFinishBtn" data-act="stationFinishNow">完成本工序（' + esc(curStepObj.name) + '）</button>' +
+          '<button type="button" class="btn gold lg" id="stFinishBtn" data-act="stationFinishNow">' + esc(finishActionLabel(ST.code ? findOrder(ST.code) : null, ST.step)) + '</button>' +
         '</div>';
       } else {
         actionBar = '<div class="st-state-row idle">' +
@@ -5997,6 +6105,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
 
   function initVenomSystem() {
     if (motionReduced()) return;
+    const venomRoute = getRoute();
+    if (venomRoute.mode === 'admin') return;
     let canvas = document.getElementById('venomCanvas');
     if (!canvas) {
       canvas = document.createElement('canvas');
@@ -6034,6 +6144,9 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     let armedInside = false;
 
     let touchActive = false;
+    let touchHeld = false;
+    let touchStartedAt = 0;
+    let touchHoldTimer = null;
     let touchId = null;
     let tStartX = 0, tStartY = 0;
     let touchDragging = false;
@@ -6621,6 +6734,10 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       tStartY = t.clientY;
       touchDragging = false;
       touchCancelled = false;
+      touchHeld = false;
+      touchStartedAt = Date.now();
+      clearTimeout(touchHoldTimer);
+      touchHoldTimer = setTimeout(() => { if (touchActive && !touchCancelled) touchHeld = true; }, 420);
       arm(el, t.clientX, t.clientY);
     }, { passive: true });
 
@@ -6633,22 +6750,28 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       if (!t) return;
       const dx = t.clientX - tStartX;
       const dy = t.clientY - tStartY;
-      if (!touchDragging && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+      const vertical = Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx);
+      if (!touchHeld && vertical) {
         touchCancelled = true;
         touchActive = false;
+        clearTimeout(touchHoldTimer);
         btn = null;
         mode = 'idle';
         clearCanvas();
         return;
       }
+      const horizontal = Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy) * 1.35;
+      const edgeOut = (tStartX < 36 && dx > 28) || (tStartX > window.innerWidth - 36 && dx < -28);
+      if (!touchHeld && !horizontal && !edgeOut) {
+        return;
+      }
       mx = t.clientX; my = t.clientY;
-      if (!touchDragging && Math.hypot(dx, dy) > 10) touchDragging = true;
+      if (!touchDragging && Math.hypot(dx, dy) > 18) touchDragging = true;
       if (touchDragging && btn) {
         const outside = !insideRounded(btn, t.clientX, t.clientY, 0);
-        if (outside) {
+        if (outside && (touchHeld || horizontal || edgeOut)) {
           if (mode === 'armed' || mode === 'retracting') mode = 'pulling';
           wake();
-          if (e.cancelable) e.preventDefault();
         } else {
           wake();
         }
@@ -6730,15 +6853,23 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     }, { passive: true });
 
     document.addEventListener('click', (e) => {
+      const flipBtn = e.target.closest && e.target.closest('[data-act="flipProgress"]');
+      if (flipBtn) {
+        const card = flipBtn.closest('.adm-card');
+        if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const code = card.getAttribute('data-code') || '';
+        const on = !card.classList.contains('is-flipped');
+        card.classList.toggle('is-flipped', on);
+        if (on) V592.flipped.add(code); else V592.flipped.delete(code);
+        return;
+      }
       const card = e.target.closest && e.target.closest('.adm-card');
       if (!card) return;
       if (e.target.closest('button, a, input, select, textarea')) return;
-      e.preventDefault();
-      e.stopPropagation();
       const code = card.getAttribute('data-code') || '';
-      const on = !card.classList.contains('is-flipped');
-      card.classList.toggle('is-flipped', on);
-      if (on) V592.flipped.add(code); else V592.flipped.delete(code);
+      if (code && typeof openDetailModal === 'function') openDetailModal(code);
     }, true);
   }
 
@@ -7264,7 +7395,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       const fullT = (vh - fullH) / 2;
 
       // hide source briefly so it does not double-show
-      img.style.opacity = '0';
+      // keep hero image visible immediately
 
       let mask = document.getElementById('heroIntroMask');
       if (mask) mask.remove();
@@ -7528,6 +7659,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       if (o) openDetailModal(o.code, true);
       else closeModal();
     }
+    refreshSyncBanner();
     bindLuxuryInteractions();
     applyV592AfterRender();
     playViewEntrance();
@@ -7626,6 +7758,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px">' +
           '<div style="font-size:12px;color:var(--gold2);font-weight:700;margin-bottom:6px">写入芯片的专属网址（两颗纽扣共用）</div>' +
           '<div class="url-row" style="margin-bottom:9px"><div class="url-text" id="detailUrlBox">' + esc(url) + '</div></div>' +
+          '<div class="detail-qr" id="detailNfcQr">' + duchanQrSvg(url) + '<div class="detail-qr-cap">扫码核对 NFC 专属链接</div></div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
             '<button type="button" class="btn gold sm" data-act="copyUrl" data-url="' + esc(url) + '">复制链接</button>' +
             '<a class="btn sm" style="text-decoration:none" href="' + esc(url) + '" target="_blank" rel="noopener">打开专属页</a>' +
@@ -7814,6 +7947,9 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         '<div class="modal-bd">' +
           '<div class="fitem" style="margin-bottom:12px"><label class="flabel">最高权限密码 *</label><input type="password" name="super_pw" required placeholder="请输入最高权限密码" /></div>' +
           '<div class="fitem"><label class="flabel">解锁返工原因（必填） *</label><textarea name="reason" required placeholder="例如：右脚补漆返工 / 重新写入 NFC 芯片"></textarea></div>' +
+          '<div class="fitem" style="margin-top:12px"><label class="flabel">从哪一道工序重新开始</label>' +
+            STEPS.map(s => '<label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px"><input type="radio" name="rollback_from_step" value="' + s.key + '"' + (s.key === 'gift' ? ' checked' : '') + ' /> ' + s.num + ' ' + esc(s.name) + '</label>').join('') +
+          '</div>' +
         '</div>' +
         '<div class="modal-ft">' +
           '<button type="button" class="btn" data-act="closeSubModal" data-back="' + esc(code) + '">取消</button>' +
@@ -7831,7 +7967,17 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     ensureOrderShape(o);
     const noteEl = document.querySelector('[data-step-note="' + CSS.escape(code + ':' + stepKey) + '"]');
     const note = noteEl ? noteEl.value.trim() : '';
+    if (!skipApproved) {
+      const missing = previousStepsMissing(o, stepKey);
+      if (missing.length) {
+        openSkipModal(code, stepKey, missing, 'step');
+        return;
+      }
+    }
+    skipApproved = false;
     if (stepKey === 'gift') {
+      const issues = lockIssues(o);
+      if (issues.length) { showIssueModal('暂不能闭环锁单', issues); return; }
       openConfirmLockModal(code, note);
       return;
     }
@@ -7885,6 +8031,14 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
         box.outerHTML = renderCustomerPage(o, pfx);
         applyCustomerMotion();
       }
+      return;
+    }
+
+    // Filter tabs
+    const sortBtn = e.target.closest('[data-sort]');
+    if (sortBtn) {
+      UI.sort = sortBtn.dataset.sort || 'updated';
+      render();
       return;
     }
 
@@ -8213,7 +8367,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       const delSnap = delCard ? { rect: delCard.getBoundingClientRect() } : null;
       DB.orders = (DB.orders || []).filter(o => String(o.code).toUpperCase() !== String(code).toUpperCase());
       if (DB.orders.length === before) { closeModal(); return; }
-      V592.shatter = delSnap;
+      V592.shatter = null; // admin delete stays quiet
       closeModal();
       render();
       const res = await ghPushNow();
@@ -8253,8 +8407,11 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       }
       mask.classList.remove('is-closing');
       mask.style.opacity = '1';
-      mask.innerHTML = '<button type="button" class="st-zoom-close" data-act="stZoomClose" aria-label="关闭">关闭</button><img class="flip-zoom-img" src="' + esc(src) + '" alt="放大查看" />';
+      mask.innerHTML = '<button type="button" class="st-zoom-close" data-act="stZoomClose" aria-label="关闭">关闭</button>' +
+        '<div class="zoom-tools"><button type="button" class="btn sm" data-zoom="out" aria-label="缩小">－</button><button type="button" class="btn sm" data-zoom="in" aria-label="放大">＋</button><button type="button" class="btn sm" data-zoom="reset">复位</button></div>' +
+        '<img class="flip-zoom-img" src="' + esc(src) + '" alt="放大查看" />';
       mask.onclick = (ev) => { if (ev.target === mask || ev.target.closest('[data-act="stZoomClose"]')) closeZoomMask(); };
+      bindZoomGestures(mask);
       const img = mask.querySelector('img');
       if (img && originRect && originRect.width > 10 && originRect.height > 10 && !motionReduced()) {
         const runFlipIn = () => {
@@ -8301,6 +8458,26 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       render();
       return;
     }
+    if (act === 'confirmSkipStep') {
+      const pw = (document.getElementById('skipAdminPw') || {}).value || '';
+      if (!adminPasswordOk(pw)) { toast('管理员密码不正确，不能跳过', true); return; }
+      const job = pendingSkip;
+      pendingSkip = null;
+      closeModal();
+      if (!job) return;
+      skipApproved = true;
+      if (job.resume === 'station') {
+        const o = findOrder(job.code);
+        if (o) await completeStationStep(o, job.stepKey);
+      } else {
+        await handleStepComplete(job.code, job.stepKey);
+      }
+      return;
+    }
+    if (act === 'saveMemoryCard') {
+      downloadMemoryCard(actEl.dataset.code);
+      return;
+    }
     if (act === 'doStep') {
       await handleStepComplete(actEl.dataset.code, actEl.dataset.step);
       return;
@@ -8310,6 +8487,8 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       const note = actEl.dataset.note || '';
       const o = findOrder(code);
       if (!o) return;
+      const issues = lockIssues(o);
+      if (issues.length) { showIssueModal('暂不能闭环锁单', issues); return; }
       actEl.disabled = true;
       actEl.textContent = '☁️ 锁单同步中...';
       const lockT = nowStr();
@@ -8571,11 +8750,18 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       if (!o) return;
       const btn = document.getElementById('unlockSubmitBtn');
       if (btn) { btn.disabled = true; btn.textContent = '☁️ 解锁同步中...'; }
+      const fromKey = String(fd.get('rollback_from_step') || 'gift');
+      const fromIdx = Math.max(0, STEPS.findIndex(s => s.key === fromKey));
       o.loop.locked = false;
-      o.loop.steps.gift = { done: false, time: '', note: '' };
+      o.loop.locked_at = '';
+      STEPS.forEach((s, idx) => {
+        if (idx >= fromIdx) o.loop.steps[s.key] = { done: false, time: '', note: '' };
+      });
+      if (fromIdx <= 2 && o.loop.steps.nfc) o.loop.steps.nfc = { done: false, time: '', note: '' };
       o.updated_at = Date.now();
       if (!Array.isArray(DB.unlock_logs)) DB.unlock_logs = [];
-      DB.unlock_logs.push({ code: o.code, order_no: o.order_no, time: nowStr(), reason });
+      const fromStep = STEPS[fromIdx] || STEPS[3];
+      DB.unlock_logs.push({ code: o.code, order_no: o.order_no, time: nowStr(), reason: reason, rollback_from_step: fromStep.key, note: '从第' + fromStep.num + '步「' + fromStep.name + '」重新开始' });
       const res = await ghPushNow();
       if (getRoute().mode === 'admin') {
         openDetailModal(code);
@@ -8593,6 +8779,462 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
 
 
   window.addEventListener('resize', () => { syncAdminTabSlider(false); });
+
+
+  function finishActionLabel(o, stepKey) {
+    const s = STEPS.find(x => x.key === stepKey) || { name: '' };
+    const name = (o && o.public_name) ? o.public_name : '客户';
+    if (stepKey === 'gift') return '完成并锁单「' + name + ' · ' + s.name + '」';
+    return '完成「' + name + ' · ' + s.name + '」';
+  }
+
+  function storyCardsHtml(o) {
+    const mods = Array.isArray(o.modules) ? o.modules.filter(m => m && m.type === 'story') : [];
+    if (!mods.length) return '';
+    return mods.map(m =>
+      '<div class="cust-card story-card">' +
+        '<div class="sec-hd"><div class="sec-title">' + esc(m.title || '匠造故事') + '</div></div>' +
+        '<div class="story-body">' + esc(m.body || '').replace(/\n/g, '<br>') + '</div>' +
+      '</div>'
+    ).join('');
+  }
+
+  function passportMetaHtml(o) {
+    const plaque = o.order_no || o.code || '';
+    const delivered = o.loop && o.loop.locked_at ? o.loop.locked_at : '';
+    return '<div class="cust-card passport-meta" id="passportMeta">' +
+      '<div class="passport-meta-row"><span>唯一铭牌编号</span><b>' + esc(plaque) + '</b></div>' +
+      (delivered ? '<div class="passport-meta-row"><span>闭环交付日期</span><b>' + esc(delivered) + '</b></div>' : '') +
+    '</div>';
+  }
+
+  function textIsWeak(s) {
+    const v = String(s || '').trim();
+    if (!v) return true;
+    if (/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+$/u.test(v)) return true;
+    if (v.length <= 2) return true;
+    if (/^(hi|ok|test|测试)$/i.test(v)) return true;
+    return false;
+  }
+
+  function lockIssues(o) {
+    ensureOrderShape(o);
+    const issues = [];
+    const missing = STEPS.slice(0, 3).filter(s => !(o.loop.steps[s.key] && o.loop.steps[s.key].done));
+    if (missing.length) issues.push('前 3 步尚未全部完成：' + missing.map(s => s.num + '.' + s.name).join('、'));
+    const name = String(o.public_name || '').trim();
+    if (!name) issues.push('客户公开称呼为空');
+    else if (/^\d+$/.test(name)) issues.push('客户公开称呼不能是纯数字');
+    else if (name.length <= 1) issues.push('客户公开称呼过短');
+    const hasEffect = !!(o.effect_left || o.effect_right || o.effect_image);
+    if (!hasEffect) issues.push('至少需要上传 1 张效果图');
+    if (textIsWeak(o.design_note)) issues.push('设计说明为空、过短或仅为表情/测试字');
+    if (textIsWeak(getEggText(o))) issues.push('彩蛋文案为空、过短或仅为表情/测试字');
+    return issues;
+  }
+
+  function showIssueModal(title, issues) {
+    showModal(
+      '<div class="modal-hd"><h3>' + esc(title) + '</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+      '<div class="modal-bd"><ul class="issue-list">' + issues.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="modal-ft"><button type="button" class="btn gold" data-act="closeModal">知道了</button></div>',
+      true
+    );
+  }
+
+  function previousStepsMissing(o, stepKey) {
+    const idx = STEPS.findIndex(s => s.key === stepKey);
+    if (idx <= 0) return [];
+    return STEPS.slice(0, idx).filter(s => !(o.loop.steps[s.key] && o.loop.steps[s.key].done));
+  }
+
+  let skipApproved = false;
+  let pendingSkip = null;
+  function openSkipModal(code, stepKey, missing, resume) {
+    pendingSkip = { code: code, stepKey: stepKey, resume: resume };
+    showModal(
+      '<div class="modal-hd"><h3>不能跳过前序工序</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+      '<div class="modal-bd">' +
+        '<p style="margin:0 0 10px">请先完成：' + esc(missing.map(s => s.num + '.' + s.name).join('、')) + '</p>' +
+        '<label class="flabel">管理员密码特批跳过</label>' +
+        '<input type="password" id="skipAdminPw" placeholder="输入管理员密码后放行" />' +
+      '</div>' +
+      '<div class="modal-ft">' +
+        '<button type="button" class="btn" data-act="closeModal">取消</button>' +
+        '<button type="button" class="btn gold" data-act="confirmSkipStep">验证并跳过</button>' +
+      '</div>',
+      true
+    );
+  }
+
+  function adminPasswordOk(pw) {
+    const expect = (DB.settings && DB.settings.admin_pw) || '';
+    return !!expect && String(pw || '') === String(expect);
+  }
+
+function duchanQrMatrix(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  const ECC_M = [null,
+    { ec: 10, blocks: [1], data: 16 },
+    { ec: 16, blocks: [1], data: 28 },
+    { ec: 26, blocks: [1], data: 44 },
+    { ec: 18, blocks: [2], data: 64 },
+    { ec: 24, blocks: [2], data: 86 },
+    { ec: 16, blocks: [4], data: 108 },
+    { ec: 18, blocks: [4], data: 124 },
+    { ec: 22, blocks: [2, 2], data: 154 },
+    { ec: 22, blocks: [3, 2], data: 182 },
+    { ec: 26, blocks: [4, 1], data: 216 }
+  ];
+  const ALIGN = [null, [], [6,18], [6,22], [6,26], [6,30], [6,34], [6,22,38], [6,24,42], [6,26,46], [6,28,50]];
+  let ver = 0;
+  for (let v = 1; v <= 10; v++) {
+    const countBits = v < 10 ? 8 : 16;
+    const need = 4 + countBits + data.length * 8;
+    if (need <= ECC_M[v].data * 8) { ver = v; break; }
+  }
+  if (!ver) throw new Error('too long');
+  const spec = ECC_M[ver];
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0x4, 4);
+  pushBits(data.length, ver < 10 ? 8 : 16);
+  data.forEach(b => pushBits(b, 8));
+  const cap = spec.data * 8;
+  const term = Math.min(4, cap - bits.length);
+  for (let i = 0; i < term; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const bytes = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    bytes.push(b);
+  }
+  const pads = [0xEC, 0x11];
+  let pi = 0;
+  while (bytes.length < spec.data) bytes.push(pads[pi++ % 2]);
+  const exp = new Array(512), log = new Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const mul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+  function rsGen(n) {
+    let poly = [1];
+    for (let i = 0; i < n; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= mul(poly[j], exp[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  const gen = rsGen(spec.ec);
+  function rs(block) {
+    const res = block.concat(new Array(spec.ec).fill(0));
+    for (let i = 0; i < block.length; i++) {
+      const factor = res[i];
+      if (!factor) continue;
+      for (let j = 0; j < gen.length; j++) res[i + j] ^= mul(gen[j], factor);
+    }
+    return res.slice(block.length);
+  }
+  const blockCounts = spec.blocks;
+  const counts = [];
+  if (blockCounts.length === 1) {
+    for (let i = 0; i < blockCounts[0]; i++) counts.push(spec.data / blockCounts[0]);
+  } else {
+    const g1 = blockCounts[0], g2 = blockCounts[1];
+    const short = Math.floor((spec.data - g2) / (g1 + g2));
+    for (let i = 0; i < g1; i++) counts.push(short);
+    for (let i = 0; i < g2; i++) counts.push(short + 1);
+  }
+  let offset = 0;
+  const dataBlocks = [], ecBlocks = [];
+  counts.forEach(len => {
+    const block = bytes.slice(offset, offset + len);
+    offset += len;
+    dataBlocks.push(block);
+    ecBlocks.push(rs(block));
+  });
+  const interleaved = [];
+  const maxData = Math.max(...counts);
+  for (let i = 0; i < maxData; i++) dataBlocks.forEach(b => { if (i < b.length) interleaved.push(b[i]); });
+  for (let i = 0; i < spec.ec; i++) ecBlocks.forEach(b => interleaved.push(b[i]));
+  const size = ver * 4 + 17;
+  const mod = Array.from({ length: size }, () => Array(size).fill(null));
+  const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+  function setF(r, c, v) { if (r>=0&&c>=0&&r<size&&c<size) { mod[r][c] = v; reserved[r][c] = true; } }
+  function finder(r, c) {
+    for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+      const rr = r + dr, cc = c + dc;
+      if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+      const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+      setF(rr, cc, on ? 1 : 0);
+    }
+  }
+  finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+  for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0 ? 1 : 0); setF(i, 6, i % 2 === 0 ? 1 : 0); }
+  const aligns = ALIGN[ver];
+  for (const ar of aligns) for (const ac of aligns) {
+    if ((ar <= 8 && ac <= 8) || (ar <= 8 && ac >= size - 9) || (ar >= size - 9 && ac <= 8)) continue;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+      const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+      setF(ar + dr, ac + dc, on ? 1 : 0);
+    }
+  }
+  setF(size - 8, 8, 1);
+  for (let i = 0; i < 9; i++) { if (!reserved[8][i]) reserved[8][i] = true; if (!reserved[i][8]) reserved[i][8] = true; }
+  for (let i = 0; i < 8; i++) { reserved[8][size - 1 - i] = true; reserved[size - 1 - i][8] = true; }
+  const bitsAll = [];
+  interleaved.forEach(b => { for (let i = 7; i >= 0; i--) bitsAll.push((b >> i) & 1); });
+  let bi = 0;
+  let upward = true;
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    for (let i = 0; i < size; i++) {
+      const row = upward ? size - 1 - i : i;
+      for (let k = 0; k < 2; k++) {
+        const c = col - k;
+        if (reserved[row][c]) continue;
+        mod[row][c] = bi < bitsAll.length ? bitsAll[bi++] : 0;
+      }
+    }
+    upward = !upward;
+  }
+  function maskFn(id, r, c) {
+    switch (id) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return (r * c) % 2 + (r * c) % 3 === 0;
+      case 6: return ((r * c) % 2 + (r * c) % 3) % 2 === 0;
+      default: return ((r + c) % 2 + (r * c) % 3) % 2 === 0;
+    }
+  }
+  function applyMask(src, id) {
+    const out = src.map(row => row.slice());
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+      if (!reserved[r][c] && maskFn(id, r, c)) out[r][c] ^= 1;
+    }
+    return out;
+  }
+  function formatBits(mask) {
+    const ecc = 0;
+    let data5 = (ecc << 3) | mask;
+    let d = data5 << 10;
+    const g = 0x537;
+    for (let i = 14; i >= 10; i--) if ((d >> i) & 1) d ^= g << (i - 10);
+    return ((data5 << 10) | d) ^ 0x5412;
+  }
+  function placeFormat(grid, mask) {
+    const bitsF = formatBits(mask);
+    const bit = i => (bitsF >> (14 - i)) & 1;
+    for (let i = 0; i <= 5; i++) grid[8][i] = bit(i);
+    grid[8][7] = bit(6);
+    grid[8][8] = bit(7);
+    grid[7][8] = bit(8);
+    for (let i = 9; i <= 14; i++) grid[14 - i][8] = bit(i);
+    for (let i = 0; i <= 7; i++) grid[size - 1 - i][8] = bit(i);
+    for (let i = 8; i <= 14; i++) grid[8][size - 15 + i] = bit(i);
+    grid[size - 8][8] = 1;
+  }
+  let best = null, bestMask = 0;
+  // choose mask 0 for test first, also try all and let decoder decide? we'll output all masks
+  const outs = [];
+  for (let m = 0; m < 8; m++) {
+    const g = applyMask(mod, m);
+    placeFormat(g, m);
+    outs.push(g);
+  }
+  return { outs, ver, size };
+}
+
+function duchanQrSvg(text) {
+  const res = duchanQrMatrix(text);
+  const m = res.outs[0];
+  const n = m.length;
+  const quiet = 4;
+  const dim = n + quiet * 2;
+  let rects = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (m[r][c]) rects += '<rect x="' + (c + quiet) + '" y="' + (r + quiet) + '" width="1" height="1"/>';
+  }
+  return '<svg class="nfc-qr" viewBox="0 0 ' + dim + ' ' + dim + '" width="168" height="168" role="img" aria-label="NFC 专属链接二维码" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><g fill="#111111">' + rects + '</g></svg>';
+}
+
+
+  function pendingUploadCount() {
+    if (!ghIsDirty()) return 0;
+    return Math.max(1, (DB.orders || []).length ? 1 : 1);
+  }
+
+  function syncBannerHtml() {
+    if (!ghIsDirty() && GH_STATE.status !== 'error') return '';
+    if (!ghIsDirty() && navigator.onLine !== false) return '';
+    const n = pendingUploadCount();
+    const offline = navigator.onLine === false;
+    const state = offline ? '当前断网，修改尚未同步' : (GH_STATE.status === 'error' ? '同步失败，修改尚未上传' : '有未上传的修改');
+    return '<div class="sync-fixed-banner" id="syncFixedBanner" role="status"><span>' + state + ' · 待上传 ' + n + ' 单</span><button type="button" class="btn gold sm" data-act="retryPush">立即重试</button></div>';
+  }
+
+  function refreshSyncBanner() {
+    let el = document.getElementById('syncFixedBanner');
+    const html = syncBannerHtml();
+    if (!html) { if (el) el.remove(); return; }
+    if (!el) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      document.body.appendChild(wrap.firstElementChild);
+    } else {
+      el.outerHTML = html;
+    }
+  }
+
+  function downloadMemoryCard(code) {
+    const o = findOrder(code);
+    if (!o) return;
+    const cv = document.createElement('canvas');
+    cv.width = 900; cv.height = 1280;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 1280);
+    g.addColorStop(0, '#14110c');
+    g.addColorStop(1, '#090b10');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 900, 1280);
+    ctx.strokeStyle = 'rgba(214,182,118,0.7)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, 828, 1208);
+    ctx.fillStyle = '#e5c168';
+    ctx.font = '700 28px sans-serif';
+    ctx.fillText('DUCHAN 3D', 80, 120);
+    ctx.fillStyle = '#d6b676';
+    ctx.font = '500 20px sans-serif';
+    ctx.fillText('NFC DIGITAL PASSPORT', 80, 156);
+    ctx.fillStyle = '#f4efe4';
+    ctx.font = '700 46px sans-serif';
+    ctx.fillText((o.public_name || '尊贵客户') + ' · 专属纪念卡', 80, 240);
+    ctx.font = '500 26px sans-serif';
+    ctx.fillStyle = '#dbe1ef';
+    ctx.fillText(o.model || 'DUCHAN 3D 晶格定制鞋', 80, 290);
+    ctx.fillStyle = '#e5c168';
+    ctx.font = '600 24px sans-serif';
+    ctx.fillText('唯一铭牌编号  ' + (o.order_no || o.code), 80, 350);
+    ctx.fillText('闭环交付日期  ' + ((o.loop && o.loop.locked_at) || '—'), 80, 392);
+    const src = o.effect_left || o.effect_image || o.effect_right || '';
+    const note = o.design_note || '';
+    const story = (o.modules || []).find(m => m && m.type === 'story');
+    function finish(img) {
+      if (img) {
+        const maxW = 740, maxH = 520;
+        let w = img.width, h = img.height;
+        const sc = Math.min(maxW / w, maxH / h, 1);
+        w = Math.round(w * sc); h = Math.round(h * sc);
+        ctx.drawImage(img, (900 - w) / 2, 430, w, h);
+      }
+      ctx.fillStyle = '#f4efe4';
+      ctx.font = '500 24px sans-serif';
+      const lines = [];
+      const text = (note ? ('设计说明：' + note) : '') + (story ? ('\n' + (story.title || '') + '：' + (story.body || '')) : '');
+      text.split('\n').forEach(para => {
+        let line = '';
+        for (const ch of para) {
+          if (ctx.measureText(line + ch).width > 720) { lines.push(line); line = ch; }
+          else line += ch;
+        }
+        if (line) lines.push(line);
+      });
+      lines.slice(0, 6).forEach((ln, i) => ctx.fillText(ln, 80, 1000 + i * 36));
+      const url = cv.toDataURL('image/png');
+      window.__DUCHAN_MEMORY_CARD = url;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DUCHAN_' + (o.code || 'memory') + '_纪念卡.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showModal(
+        '<div class="modal-hd"><h3>专属纪念卡</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+        '<div class="modal-bd" style="text-align:center"><img id="memoryCardPreview" alt="专属纪念卡" src="' + url + '" style="width:100%;border-radius:12px;border:1px solid rgba(214,182,118,.4)" /><p style="color:var(--muted);font-size:12px;margin-top:8px">若未自动下载，可长按图片保存</p></div>',
+        true
+      );
+    }
+    if (src) {
+      const img = new Image();
+      img.onload = () => finish(img);
+      img.onerror = () => finish(null);
+      img.src = src;
+    } else finish(null);
+  }
+
+  function updateShareMeta(o) {
+    if (!o) return;
+    const title = (o.public_name || '专属') + ' · DUCHAN 3D NFC 数字护照';
+    document.title = title;
+    const desc = (o.design_note || 'DUCHAN 3D 高定数字护照') + '';
+    [['og:title', title], ['og:description', desc], ['description', desc]].forEach(([k, v]) => {
+      let el = document.querySelector('meta[property="' + k + '"], meta[name="' + k + '"]');
+      if (!el) {
+        el = document.createElement('meta');
+        if (k.indexOf('og:') === 0) el.setAttribute('property', k);
+        else el.setAttribute('name', k);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', v);
+    });
+  }
+
+
+  function bindZoomGestures(mask) {
+    const img = mask.querySelector('img');
+    if (!img) return;
+    let scale = 1, tx = 0, ty = 0;
+    let dragging = false, lx = 0, ly = 0;
+    let pinch = 0;
+    const apply = () => { img.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + scale + ')'; };
+    mask.querySelectorAll('[data-zoom]').forEach(btn => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const k = btn.getAttribute('data-zoom');
+        if (k === 'in') scale = Math.min(4, scale + 0.35);
+        else if (k === 'out') scale = Math.max(1, scale - 0.35);
+        else { scale = 1; tx = 0; ty = 0; }
+        apply();
+      });
+    });
+    img.addEventListener('pointerdown', (ev) => { dragging = true; lx = ev.clientX; ly = ev.clientY; img.setPointerCapture && img.setPointerCapture(ev.pointerId); });
+    img.addEventListener('pointermove', (ev) => {
+      if (!dragging || scale <= 1) return;
+      tx += ev.clientX - lx; ty += ev.clientY - ly; lx = ev.clientX; ly = ev.clientY; apply();
+    });
+    img.addEventListener('pointerup', () => { dragging = false; });
+    mask.addEventListener('touchstart', (ev) => {
+      if (ev.touches.length === 2) {
+        const a = ev.touches[0], b = ev.touches[1];
+        pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      }
+    }, { passive: true });
+    mask.addEventListener('touchmove', (ev) => {
+      if (ev.touches.length === 2) {
+        const a = ev.touches[0], b = ev.touches[1];
+        const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        if (pinch) scale = Math.max(1, Math.min(4, scale * (d / pinch)));
+        pinch = d;
+        apply();
+        if (ev.cancelable) ev.preventDefault();
+      }
+    }, { passive: false });
+  }
+
+  window.addEventListener('online', () => {
+    if (ghIsDirty()) ghPushNow().then(() => { refreshSyncBanner(); render(); });
+  });
+  setInterval(() => {
+    if (ghIsDirty() && navigator.onLine !== false) ghPushNow().then(() => refreshSyncBanner());
+  }, 30000);
 
   // ===== 9. Boot =====
   render();
