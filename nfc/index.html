@@ -8,7 +8,7 @@
 <meta property="og:type" content="website" />
 <meta name="description" content="DUCHAN 3D 高定数字护照，记录专属鞋款的工艺与交付。" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E%3Crect width=%2736%27 height=%2736%27 rx=%2710%27 fill=%27%2310131c%27/%3E%3Cpolygon points=%2718,4 30,11 30,25 18,32 6,25 6,11%27 fill=%27none%27 stroke=%27%23e5c168%27 stroke-width=%272.2%27/%3E%3Ctext x=%2718%27 y=%2723%27 text-anchor=%27middle%27 font-family=%27sans-serif%27 font-weight=%27900%27 font-size=%2715%27 fill=%27%23f5dc93%27%3ED%3C/text%3E%3C/svg%3E" />
-<!-- DUCHAN NFC v5.9.5 14 optimizations -->
+<!-- DUCHAN NFC v5.9.6 optional design note and egg -->
 <title>DUCHAN 3D · NFC 专属数字护照</title>
 <style>
 :root {
@@ -5428,7 +5428,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     }, 1000);
   }
 
-  async function completeStationStep(o, stepKey) {
+  async function completeStationStep(o, stepKey, softApproved = false) {
     ensureOrderShape(o);
     if (!skipApproved) {
       const missing = previousStepsMissing(o, stepKey);
@@ -5441,6 +5441,19 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     if (stepKey === 'gift') {
       const issues = lockIssues(o);
       if (issues.length) { showIssueModal('暂不能闭环锁单', issues); return; }
+      const reminder = lockSoftReminderHtml(o);
+      if (reminder && !softApproved) {
+        showModal(
+          '<div class="modal-hd"><h3>锁单前温馨提醒</h3><button type="button" class="btn sm" data-act="closeModal">✕</button></div>' +
+          '<div class="modal-bd">' + reminder + '</div>' +
+          '<div class="modal-ft">' +
+            '<button type="button" class="btn" data-act="closeModal">取消/稍后补填</button>' +
+            '<button type="button" class="btn gold" id="stationSoftLockBtn" data-act="confirmStationSoftLock" data-code="' + esc(o.code) + '">仍直接锁单</button>' +
+          '</div>',
+          true
+        );
+        return;
+      }
     }
     const sObj = STEPS.find(x => x.key === stepKey);
     const rec = o.loop.steps[stepKey] || {};
@@ -7923,6 +7936,14 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     );
   }
 
+  function lockSoftReminderHtml(o) {
+    const missing = [];
+    if (!String(o.design_note || '').trim()) missing.push('设计说明');
+    if (!String(getEggText(o) || '').trim()) missing.push('彩蛋文案');
+    if (!missing.length) return '';
+    return '<div id="lockSoftReminder" role="status" style="margin-top:12px;padding:10px 12px;border:1px solid rgba(214,182,118,.48);border-radius:10px;background:rgba(214,182,118,.12);color:#E8CD96;font-size:13px;line-height:1.65">温馨提醒：当前未填写' + esc(missing.join('、')) + '，客户页将不展示对应模块，您仍可直接确认锁单</div>';
+  }
+
   function openConfirmLockModal(code, note) {
     const o = findOrder(code);
     if (!o) return;
@@ -7931,6 +7952,7 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       '<div class="modal-bd">' +
         '<p style="margin:0 0 8px;font-size:14px">确认完成第 4 步「<b>礼盒包装</b>」并闭环锁单吗？</p>' +
         '<p style="margin:0;font-size:13px;color:var(--muted)">锁单后，手机碰 NFC 将<b>免密直接进入纯净客户展示页</b>，无法再修改工序（如需返工须使用最高权限密码解锁）。</p>' +
+        lockSoftReminderHtml(o) +
       '</div>' +
       '<div class="modal-ft">' +
         '<button type="button" class="btn" data-act="closeSubModal" data-back="' + esc(code) + '">再检查一下</button>' +
@@ -8478,6 +8500,17 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
       downloadMemoryCard(actEl.dataset.code);
       return;
     }
+    if (act === 'confirmStationSoftLock') {
+      const o = findOrder(actEl.dataset.code);
+      actEl.disabled = true;
+      closeModal();
+      if (!o || o.loop.locked) return;
+      // The original station action already passed its sequence check (including any admin approval).
+      // Revalidate required order data in completeStationStep before locking.
+      skipApproved = true;
+      await completeStationStep(o, 'gift', true);
+      return;
+    }
     if (act === 'doStep') {
       await handleStepComplete(actEl.dataset.code, actEl.dataset.step);
       return;
@@ -8808,15 +8841,6 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     '</div>';
   }
 
-  function textIsWeak(s) {
-    const v = String(s || '').trim();
-    if (!v) return true;
-    if (/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+$/u.test(v)) return true;
-    if (v.length <= 2) return true;
-    if (/^(hi|ok|test|测试)$/i.test(v)) return true;
-    return false;
-  }
-
   function lockIssues(o) {
     ensureOrderShape(o);
     const issues = [];
@@ -8828,8 +8852,6 @@ button:disabled:active, .btn:disabled:active, [disabled]:active, .st-lock-go.wai
     else if (name.length <= 1) issues.push('客户公开称呼过短');
     const hasEffect = !!(o.effect_left || o.effect_right || o.effect_image);
     if (!hasEffect) issues.push('至少需要上传 1 张效果图');
-    if (textIsWeak(o.design_note)) issues.push('设计说明为空、过短或仅为表情/测试字');
-    if (textIsWeak(getEggText(o))) issues.push('彩蛋文案为空、过短或仅为表情/测试字');
     return issues;
   }
 
